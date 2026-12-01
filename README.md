@@ -1,47 +1,62 @@
-# حواري — Arabic AI Conversation
+# Kheewar — Arabic Conversation Virtual World
 
-A pink-and-white Arabic conversation learning website powered by an AI assistant. Built with Next.js App Router and ready for GitHub + Vercel.
+Kheewar is a front-end prototype for a virtual world where people can practice Arabic conversation through private avatars and themed meeting places.
 
-## Features
-- Practice Arabic conversation with an AI partner.
-- CEFR-style levels A1, A2, B1, and B2 with adaptive AI responses.
-- Choose an AI persona: teacher, friend, or native-speaker simulation.
-- Microphone speech input (browser Web Speech API) and Arabic text-to-speech.
-- AI-generated text-based evaluation for grammar, vocabulary, and relevance.
-- Conversation history and vocabulary collection saved in browser localStorage.
-- Starter conversation examples for greetings, introductions, café visits, shopping, and asking directions.
-- Arabic-first RTL interface with optional Indonesian translations in example cards.
-- Suggested prompts, clear chat, and responsive layout.
-- API key stays on the server in a Vercel environment variable.
+## What's included in this prototype
+
+- Welcome / sign-up screen with name, Gmail address, password, and confirmation.
+- Avatar studio with Ikhwan / Akhwat characters, outfit choices, and accessories.
+- Illustrated virtual map with five selectable conversation destinations.
+- Room preview with a chat interface, Arabic starter phrases, and a simple local message composer.
+- Pink-and-white interface inspired by the supplied chibi avatar and fantasy map references.
+- Profile saved in the current browser's localStorage so the demo can be reopened on the same device.
 
 ## Run locally
-1. Install Node.js 18.17+.
-2. Copy `.env.example` to `.env.local`.
-3. Add your API key to `OPENAI_API_KEY`.
-4. Run:
-   ```bash
-   npm install
-   npm run dev
-   ```
-5. Open http://localhost:3000
+
+Requirements: Node.js 18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (normally http://localhost:5173).
 
 ## Deploy to Vercel
-1. Push this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Add `OPENAI_API_KEY` in **Settings → Environment Variables**.
-4. Optionally set `OPENAI_MODEL` (default: `gpt-4o-mini`).
-5. Deploy.
 
-Do not commit `.env.local` or expose your API key in client-side code.
+1. Create a GitHub repository named `kheewar` (or another name you prefer).
+2. Upload the contents of this folder to the repository root. `package.json` and `index.html` must be at the root.
+3. Import the repository in Vercel.
+4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
+5. Deploy. No environment variables are needed for this front-end prototype.
 
-## Customization
-- Main UI: `app/page.tsx`
-- Theme and layout: `app/globals.css`
-- AI system prompt and API: `app/api/chat/route.ts`
-- Conversation examples: `lib/examples.ts`
+## Important prototype limitations
 
-## Notes about learning features
-- Microphone input requires browser permission and works best in Chrome/Edge over HTTPS (Vercel provides HTTPS).
-- Text-to-speech voice availability depends on the browser and installed Arabic voices.
-- Speaking evaluation in this version is an AI estimate based on the speech-recognition transcript, not acoustic pronunciation scoring.
-- History and vocabulary are stored locally in the current browser/device. Add authentication and a database (e.g. Supabase/Postgres) if you need cross-device accounts and centralized student records.
+This version is a visual and interaction prototype, not yet a production multiplayer application:
+
+- Sign-up does not create a secure server account. The profile name and email are saved only in this browser. The password is validated in the form but is deliberately not stored or sent anywhere.
+- The room chat is local preview only. Messages are not broadcast to other visitors and the online counts are illustrative sample values.
+- Voice chat, real-time messaging, room presence, moderation, and cross-device profile sync are not connected yet.
+
+## Recommended next integration
+
+Connect Supabase (Auth + Postgres + Realtime + Storage) or an equivalent backend to provide secure email authentication, user profiles, avatar inventory, live room presence, and real-time person-to-person messages. Add moderation, reporting, blocking, and privacy controls before opening rooms to the public.
+
+## Project structure
+
+```text
+kheewar/
+├── index.html
+├── package.json
+├── vite.config.js
+├── public/
+│   ├── favicon.svg
+│   └── images/
+│       ├── avatar-akhwat.webp
+│       ├── avatar-ikhwan.webp
+│       └── kheewar-world-map.webp
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    └── styles.css
+```
