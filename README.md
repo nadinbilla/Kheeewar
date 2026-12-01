@@ -79,3 +79,10 @@ kheewar/
 - Selecting a map marker or destination card updates the selected location; double-clicking a map marker enters it.
 - Each destination opens a themed game-like scene with clickable objects. Clicking an object reveals an Arabic phrase, Indonesian meaning, and a button to place the phrase in the chat composer.
 - The room chat remains a local prototype. It is not yet connected to other users in real time; a realtime backend such as Supabase is a later integration step.
+
+
+## Immersive game home (reference-matched)
+
+The world screen now uses the supplied 16:9 Kheewar game-home artwork as its full-screen scene. Transparent accessible hit areas make the eight destination plaques clickable, while the left navigation, profile edit, coin/gem shortcuts, notifications, settings, and the large destination button open working prototype panels. The destination selector opens all eight rooms. Each room continues to use the existing interactive vocabulary scene and conversation UI.
+
+The map background is `public/images/kheewar-magical-learning-hub.webp`. The reference art includes baked-in decorative HUD elements; the profile name is overlaid dynamically, while the game-world illustration and decorative HUD are retained as the visual reference. Multiplayer and live currency persistence are not enabled in this frontend prototype.

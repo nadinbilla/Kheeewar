@@ -501,29 +501,152 @@ function AvatarSetup({ profile, onSave, onBack }) {
 }
 
 function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
-  const [selected, setSelected] = useState(places[0]);
+  const [showDestinations, setShowDestinations] = useState(false);
+  const [activePanel, setActivePanel] = useState(null);
+  const [toast, setToast] = useState('');
+
+  const showToast = (message) => {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const menuItems = [
+    { id: 'home', label: 'Beranda', emoji: '🏠' },
+    { id: 'missions', label: 'Misi', emoji: '📘' },
+    { id: 'store', label: 'Toko', emoji: '🏪' },
+    { id: 'ranking', label: 'Peringkat', emoji: '🏆' },
+    { id: 'inventory', label: 'Inventori', emoji: '🎒' },
+  ];
+
+  const panelContent = {
+    missions: {
+      eyebrow: 'PETUALANGAN HARI INI', title: 'Misi Kheewar', description: 'Selesaikan misi kecil sambil berlatih bahasa Arab.',
+      items: [
+        ['👋', 'Sapa teman baru', 'Ucapkan السَّلَامُ عَلَيْكُمْ kepada satu teman.', '0/1'],
+        ['☕', 'Pesan minuman di café', 'Gunakan أُرِيدُ قَهْوَةً مِنْ فَضْلِكَ.', '0/1'],
+        ['📚', 'Temukan kosakata baru', 'Pelajari lima kata dari perpustakaan.', '0/5'],
+      ],
+    },
+    store: {
+      eyebrow: 'KEEWARD & AKSESORI', title: 'Toko Kheewar', description: 'Koleksi demo untuk mempercantik avatarmu.',
+      items: [['🧢', 'Topi petualang', 'Aksesori avatar', '120 koin'], ['🎧', 'Headphone pastel', 'Aksesori avatar', '180 koin'], ['🎒', 'Tas penjelajah', 'Aksesori avatar', '150 koin']],
+    },
+    ranking: {
+      eyebrow: 'KOMUNITAS KHEEWAR', title: 'Peringkat petualang', description: 'Papan peringkat contoh untuk aktivitas belajar.',
+      items: [['🥇', 'Layla', 'Level 8 · 1.240 XP', '#1'], ['🥈', 'Omar', 'Level 6 · 980 XP', '#2'], ['🥉', profile.name, 'Level 3 · 420 XP', '#3']],
+    },
+    inventory: {
+      eyebrow: 'KOLEKSI AVATARMU', title: 'Inventori', description: 'Atur penampilan karakter sebelum memasuki dunia.',
+      items: [['👕', 'Pakaian', 'Warna dan gaya pakaian', 'Tersedia'], ['👖', 'Celana', 'Warna celana avatar', 'Tersedia'], ['✨', 'Aksesori', 'Topi, kacamata, tas, dan headphone', 'Tersedia']],
+    },
+    notifications: {
+      eyebrow: 'PEMBERITAHUAN', title: 'Kabar dari Kheewar', description: 'Aktivitas terbaru di dunia belajar.',
+      items: [['🌸', 'Selamat datang!', 'Dunia Kheewar siap kamu jelajahi.', 'Baru'], ['🗺️', 'Destinasi tersedia', 'Delapan tempat latihan sudah dibuka.', 'Hari ini']],
+    },
+    settings: {
+      eyebrow: 'PENGATURAN AKUN', title: 'Pengaturan', description: 'Kelola profil dan sesi Kheewar.',
+      items: [['👤', 'Profil & avatar', 'Ubah karakter dan penampilanmu.', 'Edit'], ['🔒', 'Privasi', 'Kamu tampil menggunakan avatar, bukan wajah asli.', 'Aktif']],
+    },
+  };
+
+  const handleMenu = (id) => {
+    if (id === 'home') {
+      setActivePanel(null);
+      setShowDestinations(false);
+      showToast('Kamu sedang berada di Beranda Kheewar.');
+      return;
+    }
+    setActivePanel(id);
+  };
+
   return (
-    <main className="world-page">
-      <header className="world-header"><Brand onClick={() => setSelected(places[0])} /><div className="world-breadcrumb"><Map size={15} /> <span>Dunia Kheewar</span><ChevronDown size={13} /></div><div className="world-user"><span className="world-online"><i /> Online</span><button className="profile-chip" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span><b>{profile.name}</b><small>Edit avatar</small></span><ChevronDown size={14} /></button><button className="logout-button" onClick={onLogout} title="Keluar"><LogOut size={17} /></button></div></header>
-      <section className="world-heading"><div><div className="eyebrow"><Compass size={14} /> EXPLORE THE WORLD</div><h1>Jelajahi dunia Kheewar!</h1><p>Sentuh bangunan di peta 3D atau pilih destinasi untuk masuk ke ruang latihan bahasa Arab.</p></div><div className="world-stats"><span><Globe2 size={16} /><b>{places.length}</b> destinasi</span><span><Users size={16} /><b>48</b> pengunjung demo</span></div></section>
-      <section className="world-layout">
-        <div className="map-column"><div className="map-topline"><span><MapPin size={15} /> KHEEWAR 3D WORLD</span><span className="map-legend"><i /> Tekan bangunan untuk memilih</span></div>
-          <div className="map-canvas game-map-canvas"><img className="world-map-image" src="/images/kheewar-world-map-3d.webp" alt="Dunia Kheewar bergaya game 3D dengan rumah, perpustakaan, cafe, lounge, plaza, souq, taman dan ruang belajar" />
-            <div className="map-world-gloss" />
-            {places.map((place) => <button key={place.id} className={`map-pin game-map-pin pin-${place.color} ${selected.id === place.id ? 'active' : ''}`} style={{ left: `${place.x}%`, top: `${place.y}%` }} onClick={() => setSelected(place)} onDoubleClick={() => onOpenRoom(place)} aria-label={`Pilih ${place.name}; klik dua kali untuk masuk`} title={`${place.name} — klik untuk memilih, klik dua kali untuk masuk`}><span className="pin-icon"><span>{place.icon}</span></span><span className="pin-label">{place.name}</span><span className="pin-count"><Users size={10} /> {place.count}</span></button>)}
-            <div className="map-you game-map-you"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="map-avatar" /><span>{profile.name}</span></div>
-            <div className="map-compass">N<br /><span>✦</span></div>
-            <div className="map-interaction-tip"><span className="tap-pulse" /> Klik ikon lokasi untuk melihat destinasi</div>
-          </div>
-          <div className="map-caption"><span>✦ Peta petualangan 3D Kheewar</span><span>Setiap bangunan adalah ruang latihan yang bisa dimasuki</span></div>
+    <main className="immersive-world">
+      <div className="immersive-scene">
+        <img
+          className="immersive-map-art"
+          src="/images/kheewar-magical-learning-hub.webp"
+          alt="Peta dunia Kheewar bergaya game 3D dengan home, perpustakaan, café, lounge, plaza, souq, taman, dan ruang belajar"
+        />
+        <div className="immersive-map-shade" />
+
+        {/* Dynamic profile text sits over the profile panel in the supplied game artwork. */}
+        <div className="immersive-profile-name" aria-label={`Profil ${profile.name}`}>
+          <b>{profile.name}</b>
+          <span>Level 3</span>
+          <i><em /></i>
         </div>
-        <aside className="destination-panel"><div className="destination-panel-head"><div><span className="panel-kicker">DESTINATION · WORLD 01</span><h2>Pilih tempat latihan</h2></div><span className="world-tag">8 PLACES</span></div>
-          <div className="place-list">{places.map((place) => <button key={place.id} className={selected.id === place.id ? 'place-row selected' : 'place-row'} onClick={() => setSelected(place)}><span className={`place-icon place-${place.color}`}>{place.icon}</span><span className="place-copy"><b>{place.name}</b><small>{place.subtitle}</small><em>{place.level}</em></span><span className="place-online"><i />{place.count}</span></button>)}</div>
-          <div className="selected-place-card game-selected-card"><div className={`selected-place-banner selected-${selected.color}`}><span>{selected.icon}</span><span className="selected-place-type">{selected.type}</span></div><div className="selected-place-info"><span className="panel-kicker">DESTINASI TERPILIH</span><h3>{selected.name}</h3><p>{selected.detail}</p><div className="room-meta"><span><Users size={14} /> {selected.count} pengunjung demo</span><span><BookOpen size={14} /> {selected.level}</span></div><button className="primary-button enter-room-button" onClick={() => onOpenRoom(selected)}>Masuk dunia 3D <ArrowRight size={16} /></button></div></div>
-          <div className="community-note"><Heart size={15} /><span>Jelajahi, pilih objek, lalu gunakan benda di sekitar sebagai bahan percakapan bahasa Arab.</span></div>
-        </aside>
-      </section>
-      <footer className="world-footer"><span>© 2026 Kheewar Virtual World</span><span>تَعَلَّمْ · تَحَدَّثْ · تَعَارَفْ</span><span>Prototype — multiplayer akan dikonfigurasi berikutnya</span></footer>
+        <button className="immersive-hotspot profile-edit-hotspot" onClick={onCustomize} aria-label="Edit avatar" title="Edit avatar" />
+
+        {/* The destination plaques are part of the map artwork; these transparent hit areas make each one interactive. */}
+        <div className="destination-hotspots" aria-label="Destinasi dunia Kheewar">
+          <button className="immersive-hotspot hotspot-home" onClick={() => onOpenRoom(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home" />
+          <button className="immersive-hotspot hotspot-library" onClick={() => onOpenRoom(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan" />
+          <button className="immersive-hotspot hotspot-cafe" onClick={() => onOpenRoom(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café" />
+          <button className="immersive-hotspot hotspot-lounge" onClick={() => onOpenRoom(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge" />
+          <button className="immersive-hotspot hotspot-plaza" onClick={() => onOpenRoom(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza" />
+          <button className="immersive-hotspot hotspot-souq" onClick={() => onOpenRoom(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq" />
+          <button className="immersive-hotspot hotspot-garden" onClick={() => onOpenRoom(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman" />
+          <button className="immersive-hotspot hotspot-study" onClick={() => onOpenRoom(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
+        </div>
+
+        <nav className="immersive-sidebar" aria-label="Menu utama">
+          {menuItems.map(item => (
+            <button key={item.id} className={`immersive-hotspot side-${item.id}`} onClick={() => handleMenu(item.id)} aria-label={item.label} title={item.label} />
+          ))}
+        </nav>
+
+        <button className="immersive-hotspot coins-hotspot" onClick={() => setActivePanel('store')} aria-label="Tambah koin" title="Toko koin" />
+        <button className="immersive-hotspot gems-hotspot" onClick={() => setActivePanel('store')} aria-label="Tambah diamond" title="Toko diamond" />
+        <button className="immersive-hotspot notifications-hotspot" onClick={() => setActivePanel('notifications')} aria-label="Notifikasi" title="Notifikasi" />
+        <button className="immersive-hotspot settings-hotspot" onClick={() => setActivePanel('settings')} aria-label="Pengaturan" title="Pengaturan" />
+        <button className="immersive-hotspot choose-destination-hotspot" onClick={() => setShowDestinations(true)} aria-label="Pilih destinasi" title="Pilih Destinasi" />
+
+        <div className="immersive-accessibility-hint">Pilih bangunan untuk masuk · Semua destinasi bisa diklik</div>
+      </div>
+
+      {showDestinations && (
+        <div className="game-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowDestinations(false); }}>
+          <section className="game-dialog destination-dialog" role="dialog" aria-modal="true" aria-labelledby="destination-dialog-title">
+            <button className="game-dialog-close" onClick={() => setShowDestinations(false)} aria-label="Tutup"><X size={19} /></button>
+            <span className="game-dialog-eyebrow">WORLD 01 · KHEEWAR</span>
+            <h2 id="destination-dialog-title">Mau pergi ke mana?</h2>
+            <p>Pilih tempat untuk memulai percakapan bahasa Arab.</p>
+            <div className="destination-dialog-grid">
+              {places.map(place => (
+                <button key={place.id} className="destination-dialog-place" onClick={() => { setShowDestinations(false); onOpenRoom(place); }}>
+                  <span>{place.icon}</span><b>{place.name}</b><small>{place.subtitle}</small><em>{place.level}</em><ArrowRight size={15} />
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {activePanel && panelContent[activePanel] && (
+        <div className="game-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActivePanel(null); }}>
+          <section className="game-dialog" role="dialog" aria-modal="true" aria-labelledby="game-dialog-title">
+            <button className="game-dialog-close" onClick={() => setActivePanel(null)} aria-label="Tutup"><X size={19} /></button>
+            <span className="game-dialog-eyebrow">{panelContent[activePanel].eyebrow}</span>
+            <h2 id="game-dialog-title">{panelContent[activePanel].title}</h2>
+            <p>{panelContent[activePanel].description}</p>
+            <div className="game-dialog-list">
+              {panelContent[activePanel].items.map((item, index) => (
+                <div className="game-dialog-row" key={`${activePanel}-${index}`}>
+                  <span className="game-dialog-emoji">{item[0]}</span>
+                  <span className="game-dialog-copy"><b>{item[1]}</b><small>{item[2]}</small></span>
+                  <em>{item[3]}</em>
+                </div>
+              ))}
+            </div>
+            <div className="game-dialog-actions">
+              {(activePanel === 'inventory' || activePanel === 'settings') && <button className="game-secondary-action" onClick={() => { setActivePanel(null); onCustomize(); }}>Edit avatar</button>}
+              {activePanel === 'settings' && <button className="game-logout-action" onClick={onLogout}>Keluar akun</button>}
+              <button className="game-primary-action" onClick={() => setActivePanel(null)}>Selesai <ArrowRight size={15} /></button>
+            </div>
+          </section>
+        </div>
+      )}
+      {toast && <div className="immersive-toast">✦ {toast}</div>}
     </main>
   );
 }

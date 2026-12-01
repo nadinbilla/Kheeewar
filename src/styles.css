@@ -73,3 +73,66 @@
 .scene-library .landmark-front{background:linear-gradient(90deg,#7c96ad,#e6e0d2 22%,#f2e9d8 78%,#73899d)}.scene-library .landmark-roof{border-radius:40% 40% 0 0}.scene-cafe .landmark-awning{height:18%;top:24%}.scene-cafe .landmark-front{background:linear-gradient(90deg,#a66c4e,#f2d6b5 25%,#f7e4c9 75%,#a66c4e)}.scene-lounge .landmark-front{background:linear-gradient(90deg,#877294,#e5d6e8 25%,#f2e8f2 75%,#776184)}.scene-plaza .landmark-front{background:linear-gradient(90deg,#799d8a,#e0e9d2 25%,#f4f0d8 75%,#6e8f7b)}.scene-souq .landmark-awning{background:repeating-linear-gradient(90deg,#fff0cf 0 12%,#d36f4c 12% 24%)}.scene-garden .landmark-front{background:linear-gradient(90deg,#72966c,#e4edcf 25%,#f4f1d5 75%,#668b5f)}.scene-study .landmark-front{background:linear-gradient(90deg,#8299ad,#e4e7e5 25%,#f5f0df 75%,#758b9f)}
 @media(max-width:820px){.game-map-canvas{max-width:540px}.game-room-layout{grid-template-columns:1fr}.game-room-stage{min-height:620px}.scene-object-detail{width:min(250px,55%)}}
 @media(max-width:560px){.game-map-canvas{aspect-ratio:1024/1792}.game-map-pin .pin-icon{width:34px;height:34px;border-radius:12px;font-size:19px}.game-map-pin .pin-label{font-size:6px;padding:4px 6px;max-width:86px}.game-map-pin .pin-count{font-size:5px}.map-interaction-tip{font-size:6px;bottom:8px;padding:6px 9px}.game-map-you{top:91%;left:43%}.game-room-stage{min-height:560px}.landmark-sign{font-size:7px}.scene-tree{font-size:42px}.scene-object{width:70px;min-height:72px}.object-icon{font-size:29px}.object-platform{width:58px;height:20px}.object-label{font-size:6px}.scene-player{bottom:13%;width:92px}.scene-player .avatar-wrap.room-avatar .avatar-art{width:61px;height:78px}.scene-object-detail{right:8px;top:80px;width:58%;padding:8px}.scene-object-detail>span{font-size:21px}.scene-object-detail strong{font-size:14px}.object-use-button{font-size:6px;padding:6px}.scene-objects-hint{font-size:7px;top:52px}.room-stage-bottom{font-size:6px}.room-stage-bottom span:last-child{display:none}}
+
+
+/* KHEEWAR IMMERSIVE GAME HOME — composed over the supplied 16:9 world artwork */
+.immersive-world{position:relative;width:100%;height:100vh;min-height:560px;overflow:hidden;background:#315f48;color:#fff;font-family:'Plus Jakarta Sans','DM Sans',sans-serif}
+.immersive-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#315f48}
+.immersive-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}
+.immersive-map-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#132a2710 0%,transparent 20%,transparent 78%,#1c33230b 100%)}
+.immersive-hotspot{position:absolute;z-index:4;display:block;border:2px solid transparent;border-radius:20px;background:transparent;padding:0;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.immersive-hotspot:hover{background:#ffffff16;border-color:#fff8;box-shadow:0 0 0 4px #ffffff20,0 5px 18px #1b352b25;transform:scale(1.025)}
+.immersive-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px;background:#ffffff25}
+.immersive-profile-name{position:absolute;z-index:3;left:21.15%;top:2.35%;width:11.15%;height:7.5%;padding:1.05% 1.15%;display:flex;flex-direction:column;justify-content:center;gap:3px;background:linear-gradient(100deg,#fffaf5f7,#fff7f0f5);border-radius:0 22px 22px 0;color:#3e2934;pointer-events:none}
+.immersive-profile-name b{font-size:clamp(11px,1.45vw,23px);line-height:1.1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.immersive-profile-name span{font-size:clamp(8px,.9vw,14px);font-weight:800;line-height:1.1}
+.immersive-profile-name i{display:block;width:90%;height:5px;margin-top:3px;border-radius:8px;background:#d5c5b4;overflow:hidden}.immersive-profile-name i em{display:block;width:43%;height:100%;border-radius:8px;background:linear-gradient(90deg,#f8ca70,#ed9b49)}
+.profile-edit-hotspot{left:31.7%;top:1.6%;width:3.7%;height:7.3%;border-radius:18px}
+.hotspot-home{left:15.3%;top:17.6%;width:13.2%;height:13.3%}
+.hotspot-library{left:33.1%;top:12.2%;width:16.2%;height:13.2%}
+.hotspot-cafe{left:55.8%;top:16.7%;width:15.4%;height:13.3%}
+.hotspot-lounge{left:77.1%;top:18.5%;width:16.2%;height:13.1%}
+.hotspot-plaza{left:43.3%;top:35.0%;width:14.2%;height:13.5%}
+.hotspot-souq{left:10.8%;top:44.5%;width:14.6%;height:13.7%}
+.hotspot-garden{left:27.0%;top:53.0%;width:15.1%;height:13.7%}
+.hotspot-study{left:74.9%;top:44.2%;width:19.4%;height:14.5%}
+.side-home{left:.7%;top:21.3%;width:8.1%;height:11.4%}
+.side-missions{left:.7%;top:32.5%;width:8.1%;height:10.2%}
+.side-store{left:.7%;top:43.2%;width:8.1%;height:10.2%}
+.side-ranking{left:.7%;top:54.2%;width:8.1%;height:10.2%}
+.side-inventory{left:.7%;top:65.0%;width:8.1%;height:10.2%}
+.coins-hotspot{left:72.2%;top:1.5%;width:4.3%;height:7.5%;border-radius:16px}
+.gems-hotspot{left:84.7%;top:1.5%;width:4.4%;height:7.5%;border-radius:16px}
+.notifications-hotspot{left:89.4%;top:1.1%;width:4.4%;height:8.4%;border-radius:50%}
+.settings-hotspot{left:94.0%;top:1.1%;width:4.5%;height:8.4%;border-radius:50%}
+.choose-destination-hotspot{right:2.3%;bottom:6.3%;width:23.2%;height:13.6%;border-radius:32px}
+.immersive-accessibility-hint{position:absolute;z-index:2;left:50%;bottom:1.4%;transform:translateX(-50%);padding:6px 12px;border:1px solid #fff8;border-radius:30px;background:#294a3c9c;color:#fff;font-size:clamp(7px,.65vw,10px);font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.immersive-scene:focus-within .immersive-accessibility-hint,.immersive-scene:hover .immersive-accessibility-hint{opacity:1}
+.game-overlay{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:#1c302c9c;backdrop-filter:blur(7px);animation:gameOverlayIn .18s ease-out}
+@keyframes gameOverlayIn{from{opacity:0}to{opacity:1}}
+.game-dialog{position:relative;width:min(490px,94vw);max-height:min(82vh,760px);overflow:auto;padding:27px;background:linear-gradient(145deg,#fff,#fff7fa);border:1px solid #fff;border-radius:25px;box-shadow:0 25px 80px #172e2c66;color:#493341}
+.game-dialog.destination-dialog{width:min(680px,95vw)}
+.game-dialog-close{position:absolute;right:16px;top:16px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff0f5;color:#c45c86}
+.game-dialog-eyebrow{display:block;margin-bottom:7px;color:#c36c91;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.game-dialog h2{margin:0 40px 7px 0;font-size:clamp(20px,3vw,27px);letter-spacing:-.8px}
+.game-dialog>p{margin:0 0 18px;color:#9c8491;font-size:11px;line-height:1.7}
+.destination-dialog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.destination-dialog-place{position:relative;display:grid;grid-template-columns:44px 1fr 18px;grid-template-rows:auto auto auto;align-items:center;column-gap:10px;text-align:left;padding:12px;border:1px solid #f1dce5;border-radius:15px;background:#fff;color:#594451;transition:transform .18s,border-color .18s,box-shadow .18s}
+.destination-dialog-place:hover{transform:translateY(-2px);border-color:#e98bb0;box-shadow:0 8px 20px #d94d8318}
+.destination-dialog-place>span{grid-row:1/4;width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#fff0f5;font-size:23px}
+.destination-dialog-place>b{font-size:11px;padding-right:4px}
+.destination-dialog-place>small{font-size:8px;color:#a28d98;margin-top:3px}
+.destination-dialog-place>em{font-size:8px;font-style:normal;color:#c16a8c;margin-top:5px}
+.destination-dialog-place>svg{grid-column:3;grid-row:1/4;color:#d75d8c}
+.game-dialog-list{display:grid;gap:8px}
+.game-dialog-row{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #f2e2e9;border-radius:13px;background:#fff}
+.game-dialog-emoji{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#fff1f6;font-size:20px;flex:none}
+.game-dialog-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.game-dialog-copy b{font-size:10px}.game-dialog-copy small{font-size:8px;color:#a18b97;line-height:1.5}
+.game-dialog-row>em{font-size:8px;font-style:normal;color:#c36a8d;font-weight:800;white-space:nowrap}
+.game-dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.game-primary-action,.game-secondary-action,.game-logout-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 15px;border:0;border-radius:11px;font-size:9px;font-weight:800}
+.game-primary-action{background:linear-gradient(135deg,#ed75a1,#d94d83);color:white}.game-secondary-action{background:#fff0f5;color:#bd5d86}.game-logout-action{background:#fff0ef;color:#b44f55}
+.immersive-toast{position:fixed;z-index:60;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;padding:11px 16px;border:1px solid #ffffff70;border-radius:30px;background:#244b3be8;color:white;box-shadow:0 10px 30px #1c332e40;font-size:10px;font-weight:800;text-align:center}
+@media(max-width:900px){.immersive-world{height:auto;min-height:100vh;overflow-x:hidden;overflow-y:auto}.immersive-scene{position:relative;width:100%;height:auto;aspect-ratio:1672/941}.immersive-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.immersive-profile-name{padding:.7% 1%;gap:1px}.immersive-profile-name i{height:3px}.immersive-hotspot{border-radius:12px}.game-dialog{padding:22px}.immersive-accessibility-hint{display:none}}
+@media(max-width:560px){.immersive-scene{min-height:310px;aspect-ratio:1672/941}.immersive-profile-name{border-radius:0 9px 9px 0}.immersive-profile-name b{font-size:clamp(7px,2vw,11px)}.immersive-profile-name span{font-size:clamp(6px,1.5vw,8px)}.profile-edit-hotspot{border-radius:8px}.choose-destination-hotspot{border-radius:14px}.game-dialog{padding:21px 16px;border-radius:19px}.destination-dialog-grid{gap:7px}.destination-dialog-place{grid-template-columns:34px 1fr 13px;column-gap:7px;padding:8px}.destination-dialog-place>span{width:34px;height:34px;font-size:18px;border-radius:10px}.destination-dialog-place>b{font-size:8px}.destination-dialog-place>small,.destination-dialog-place>em{font-size:6px}.destination-dialog-place>svg{width:12px}.game-dialog h2{font-size:20px}.game-dialog>p{font-size:9px}}
