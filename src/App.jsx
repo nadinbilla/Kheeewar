@@ -355,8 +355,8 @@ function Avatar({
 function Brand({ onClick }) {
   return (
     <button className="brand-lockup" onClick={onClick} aria-label="Kembali ke beranda">
-      <span className="brand-symbol"><MessageCircle size={21} strokeWidth={2.5} /></span>
-      <span className="brand-wordmark"><b>Kheewar</b><small>عَالَمُ الْحِوَارِ</small></span>
+      <img className="brand-logo-3d" src="/images/kheewar-logo-3d.svg" alt="Kheewar" />
+      <span className="brand-tagline-3d">عَالَمُ الْحِوَارِ</span>
     </button>
   );
 }
@@ -399,7 +399,7 @@ function WelcomeScreen({ onContinue }) {
     <main className="welcome-page">
       <div className="welcome-nav">
         <Brand onClick={() => setMode('signup')} />
-        <div className="nav-caption"><span className="status-dot" /> Dunia percakapan bahasa Arab</div>
+        <div className="nav-caption"><span className="nav-world-icon" aria-hidden="true">🌍</span><span className="status-dot" /> Dunia percakapan bahasa Arab</div>
       </div>
       <section className="welcome-hero">
         <div className="welcome-copy">
@@ -407,27 +407,27 @@ function WelcomeScreen({ onContinue }) {
           <h1>Bahasa Arab jadi lebih seru saat <em>bertemu teman baru.</em></h1>
           <p>Jelajahi dunia virtual, temukan teman dari berbagai negara, dan latih percakapan bahasa Arab tanpa perlu menampilkan wajah asli.</p>
           <div className="welcome-benefits">
-            <span><ShieldCheck size={16} /> Identitas lewat avatar</span>
-            <span><Globe2 size={16} /> Teman lintas negara</span>
-            <span><MessageCircle size={16} /> Praktik percakapan nyata</span>
+            <div className="welcome-benefit"><span className="benefit-icon benefit-shield" aria-hidden="true">🛡️</span><span>Identitas lewat avatar</span></div>
+            <div className="welcome-benefit"><span className="benefit-icon benefit-globe" aria-hidden="true">🌍</span><span>Teman lintas negara</span></div>
+            <div className="welcome-benefit"><span className="benefit-icon benefit-chat" aria-hidden="true">💬</span><span>Praktik percakapan nyata</span></div>
           </div>
           <div className="welcome-art-note"><span className="note-stars">✦ ✧</span><span>اِفْتَحْ عَالَمَكَ وَتَحَدَّثْ بِالْعَرَبِيَّةِ</span></div>
         </div>
         <div className="auth-card">
           <div className="auth-card-top">
-            <div className="auth-icon"><Globe2 size={23} /></div>
+            <div className="auth-icon"><span className="auth-icon-3d" aria-hidden="true">🌐</span><i aria-hidden="true" /></div>
             <div><h2>{mode === 'signup' ? 'Mulai petualanganmu' : 'Selamat datang kembali'}</h2><p>{mode === 'signup' ? 'Buat akun Kheewar untuk masuk ke dunia virtual.' : 'Masuk ke akun demo Kheewar milikmu.'}</p></div>
           </div>
           <div className="auth-tabs"><button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); }}>Daftar</button><button className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); }}>Masuk</button></div>
           <form onSubmit={submit} className="auth-form">
-            {mode === 'signup' && <label><span>Nama panggilan</span><div className="input-wrap"><UserRound size={17} /><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Aisyah" autoComplete="name" /></div></label>}
-            <label><span>Alamat Gmail</span><div className="input-wrap"><Mail size={17} /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@gmail.com" autoComplete="email" /></div></label>
-            <label><span>Kata sandi</span><div className="input-wrap"><LockKeyhole size={17} /><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></div></label>
-            {mode === 'signup' && <label><span>Ulangi kata sandi</span><div className="input-wrap"><LockKeyhole size={17} /><input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Masukkan ulang kata sandi" autoComplete="new-password" /></div></label>}
+            {mode === 'signup' && <label><span>Nama panggilan</span><div className="input-wrap"><span className="input-icon-3d"><UserRound size={15} /></span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Aisyah" autoComplete="name" /></div></label>}
+            <label><span>Alamat Gmail</span><div className="input-wrap"><span className="input-icon-3d"><Mail size={15} /></span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@gmail.com" autoComplete="email" /></div></label>
+            <label><span>Kata sandi</span><div className="input-wrap"><span className="input-icon-3d"><LockKeyhole size={15} /></span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></div></label>
+            {mode === 'signup' && <label><span>Ulangi kata sandi</span><div className="input-wrap"><span className="input-icon-3d"><LockKeyhole size={15} /></span><input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Masukkan ulang kata sandi" autoComplete="new-password" /></div></label>}
             {error && <div className="form-error">{error}</div>}
             <button className="primary-button auth-submit" type="submit">{mode === 'signup' ? 'Buat akun & pilih avatar' : 'Masuk ke Kheewar'} <ArrowRight size={17} /></button>
           </form>
-          <div className="privacy-note"><ShieldCheck size={15} /><span>Prototype: profil disimpan di browser ini. Kata sandi tidak disimpan atau dikirim. Autentikasi akun sungguhan akan dihubungkan ke backend pada tahap berikutnya.</span></div>
+          <div className="privacy-note"><span className="privacy-icon-3d"><ShieldCheck size={14} /></span><span>Prototype: profil disimpan di browser ini. Kata sandi tidak disimpan atau dikirim. Autentikasi akun sungguhan akan dihubungkan ke backend pada tahap berikutnya.</span></div>
         </div>
       </section>
       <div className="welcome-bottom"><span>© 2026 Kheewar Virtual World</span><span>تعَلَّمْ · تَحَدَّثْ · تَعَارَفْ</span></div>

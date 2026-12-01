@@ -94,3 +94,9 @@ The desktop game home keeps the original map artwork at its native 16:9 aspect r
 The image and all transparent destination/menu hit areas now share one centered artboard,
 so the browser no longer crops the top and bottom of the map while leaving click targets
 behind. Wide screens use a softly blurred map backdrop to fill the side margins.
+
+
+## 3D welcome branding update
+- Replaced the flat Kheewar text mark with a custom embossed gold 3D SVG logo inspired by the game-world logo artwork.
+- Restyled the welcome-screen globe, avatar privacy, community, and chat icons with glossy gradients, raised bases, and dimensional shadows.
+- Added matching dimensional icon badges to the registration inputs and privacy note while keeping the existing signup/login behavior intact.
