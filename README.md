@@ -65,3 +65,9 @@ kheewar/
     ├── main.jsx
     └── styles.css
 ```
+
+### Avatar accessory sizing update
+- Cap crown and brim are widened to fit both Ikhwan and Akhwat head silhouettes.
+- Ikhwan glasses are lowered slightly; Akhwat glasses retain their previous approved position.
+- Ikhwan headphones use a wider headband and larger ear cups; Akhwat headphone sizing remains unchanged.
+- Compact avatar previews use a wider SVG viewBox so the enlarged accessories are not clipped.

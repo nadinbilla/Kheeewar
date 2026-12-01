@@ -119,7 +119,7 @@ function Avatar({
       <div className={`avatar-art ${type}`}>
         <svg
           className="avatar-svg"
-          viewBox={compact ? "48 4 164 184" : "0 0 260 360"}
+          viewBox={compact ? "34 0 192 184" : "0 0 260 360"}
           role="img"
           aria-label={type === 'ikhwan' ? 'Avatar chibi laki-laki' : 'Avatar chibi perempuan berhijab'}
         >
@@ -241,17 +241,19 @@ function Avatar({
           {/* Accessory overlays are drawn as real avatar details, not floating stickers */}
           {accessory === 'glasses' && (
             <g fill="none" stroke={accessoryColor} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="77" y="102" width="43" height="28" rx="10" />
-              <rect x="140" y="102" width="43" height="28" rx="10" />
-              <path d="M120 113 Q130 108 140 113" />
-              <path d="M77 111 L68 106 M183 111 L192 106" strokeWidth="3" />
+              {/* The Ikhwan frames sit slightly lower; the Akhwat position is kept unchanged. */}
+              <rect x="77" y={type === 'ikhwan' ? 109 : 102} width="43" height="28" rx="10" />
+              <rect x="140" y={type === 'ikhwan' ? 109 : 102} width="43" height="28" rx="10" />
+              <path d={type === 'ikhwan' ? 'M120 120 Q130 115 140 120' : 'M120 113 Q130 108 140 113'} />
+              <path d={type === 'ikhwan' ? 'M77 118 L68 113 M183 118 L192 113' : 'M77 111 L68 106 M183 111 L192 106'} strokeWidth="3" />
             </g>
           )}
           {accessory === 'cap' && (
             <g>
-              <path d="M73 63 Q91 25 132 22 Q172 23 190 62 Q134 53 73 63Z" fill={accessoryColor} stroke="#7f4c69" strokeWidth="2" />
-              <path d="M70 64 Q130 48 198 67 Q187 83 135 79 Q91 78 70 64Z" fill={selectedOutfit.light} stroke={accessoryColor} strokeWidth="2" />
-              <path d="M129 27 L129 49" stroke="#fff" strokeWidth="3" opacity=".5" />
+              {/* A wider cap crown and brim are scaled to fit both head silhouettes. */}
+              <path d="M42 69 Q49 10 130 8 Q211 10 218 69 Q130 51 42 69Z" fill={accessoryColor} stroke="#7f4c69" strokeWidth="2.5" />
+              <path d="M37 69 Q130 49 223 72 Q211 90 130 88 Q49 86 37 69Z" fill={selectedOutfit.light} stroke={accessoryColor} strokeWidth="2.5" />
+              <path d="M130 14 L130 49" stroke="#fff" strokeWidth="3.5" opacity=".5" />
             </g>
           )}
           {accessory === 'bag' && (
@@ -271,8 +273,19 @@ function Avatar({
           )}
           {accessory === 'headphones' && (
             <g fill="none" stroke={accessoryColor} strokeWidth="7" strokeLinecap="round">
-              <path d="M65 111 Q57 32 130 29 Q203 32 195 111" />
-              <path d="M64 99 L64 131 M196 99 L196 131" strokeWidth="12" />
+              {type === 'ikhwan' ? (
+                <>
+                  {/* Larger band and ear cups follow the wider Ikhwan head. */}
+                  <path d="M47 113 Q37 9 130 8 Q223 9 213 113" />
+                  <path d="M47 93 L47 134 M213 93 L213 134" strokeWidth="14" />
+                </>
+              ) : (
+                <>
+                  {/* Keep the Akhwat headphone size and placement as in the approved version. */}
+                  <path d="M65 111 Q57 32 130 29 Q203 32 195 111" />
+                  <path d="M64 99 L64 131 M196 99 L196 131" strokeWidth="12" />
+                </>
+              )}
             </g>
           )}
         </svg>
