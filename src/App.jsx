@@ -196,7 +196,7 @@ function Avatar({
               <circle cx="96" cy="115" r="3.5" fill="#fff" />
               <circle cx="154" cy="115" r="3.5" fill="#fff" />
               <ellipse cx="130" cy="145" rx="6" ry="4" fill="#e99b83" opacity=".7" />
-              <path d="M119 164 Q130 158 141 164" fill="none" stroke="#bd7774" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M119 160 Q130 173 141 160" fill="none" stroke="#bd7774" strokeWidth="2.8" strokeLinecap="round" />
               {/* Hair sits above the eyes so the character's expression stays visible. */}
               {hairStyle === 'side' ? (
                 <>
