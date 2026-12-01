@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
   Compass, DoorOpen, Glasses, Globe2, Heart, LockKeyhole, LogOut, Mail,
-  Map, MapPin, MessageCircle, Mic, Send, ShieldCheck, Shirt, Sparkles,
+  Map, MapPin, MessageCircle, Mic, Pencil, Send, ShieldCheck, Shirt, Sparkles,
   Store, UserRound, Users, Waves, X,
 } from 'lucide-react';
 
@@ -162,6 +162,7 @@ function Avatar({
   const selectedOutfit = outfits.find((item) => item.id === outfit) || outfits[0];
   const selectedPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
   const compact = size === 'tiny' || size === 'map-avatar';
+  const profileCrop = size === 'profile-avatar';
   const shirtGradient = `shirt-${type}-${selectedOutfit.id}`;
   const skinGradient = `skin-${type}`;
   const hairGradient = `hair-${type}`;
@@ -176,7 +177,7 @@ function Avatar({
       <div className={`avatar-art ${type}`}>
         <svg
           className="avatar-svg"
-          viewBox={compact ? "34 0 192 184" : "0 0 260 360"}
+          viewBox={profileCrop ? "34 0 192 220" : compact ? "34 0 192 184" : "0 0 260 360"}
           role="img"
           aria-label={type === 'ikhwan' ? 'Avatar chibi laki-laki' : 'Avatar chibi perempuan berhijab'}
         >
@@ -356,7 +357,6 @@ function Brand({ onClick }) {
   return (
     <button className="brand-lockup" onClick={onClick} aria-label="Kembali ke beranda">
       <img className="brand-logo-3d" src="/images/kheewar-logo-3d.svg" alt="Kheewar" />
-      <span className="brand-tagline-3d">عَالَمُ الْحِوَارِ</span>
     </button>
   );
 }
@@ -569,13 +569,27 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
         />
         <div className="immersive-map-shade" />
 
-        {/* Dynamic profile text sits over the profile panel in the supplied game artwork. */}
-        <div className="immersive-profile-name" aria-label={`Profil ${profile.name}`}>
-          <b>{profile.name}</b>
-          <span>Level 3</span>
-          <i><em /></i>
-        </div>
-        <button className="immersive-hotspot profile-edit-hotspot" onClick={onCustomize} aria-label="Edit avatar" title="Edit avatar" />
+        {/* Native profile card replaces the fixed sample profile baked into the map artwork. */}
+        <section className="game-profile-card" aria-label={`Profil ${profile.name}`}>
+          <button className="game-profile-avatar" onClick={onCustomize} aria-label="Ubah avatar">
+            <Avatar
+              type={profile.avatar}
+              outfit={profile.outfit}
+              accessory={profile.accessory}
+              accessoryColor={profile.accessoryColor}
+              hijabColor={profile.hijabColor}
+              pantsColor={profile.pantsColor}
+              hairStyle={profile.hairStyle}
+              size="profile-avatar"
+            />
+          </button>
+          <div className="game-profile-copy">
+            <b>{profile.name}</b>
+            <div className="game-profile-level"><span>Level 3</span><small>420 XP</small></div>
+            <div className="game-profile-xp" aria-label="Progress pengalaman"><i /></div>
+          </div>
+          <button className="game-profile-edit" onClick={onCustomize} aria-label="Edit profil dan avatar" title="Edit avatar"><Pencil size={17} strokeWidth={2.8} /></button>
+        </section>
 
         {/* The destination plaques are part of the map artwork; these transparent hit areas make each one interactive. */}
         <div className="destination-hotspots" aria-label="Destinasi dunia Kheewar">

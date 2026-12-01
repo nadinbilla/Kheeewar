@@ -83,9 +83,9 @@ kheewar/
 
 ## Immersive game home (reference-matched)
 
-The world screen now uses the supplied 16:9 Kheewar game-home artwork as its full-screen scene. Transparent accessible hit areas make the eight destination plaques clickable, while the left navigation, profile edit, coin/gem shortcuts, notifications, settings, and the large destination button open working prototype panels. The destination selector opens all eight rooms. Each room continues to use the existing interactive vocabulary scene and conversation UI.
+The world screen uses the supplied 16:9 Kheewar game-home artwork as its full-screen scene. Transparent accessible hit areas make the eight destination plaques clickable, while the left navigation, profile edit, coin/gem shortcuts, notifications, settings, and the large destination button open working prototype panels. The destination selector opens all eight rooms. Each room continues to use the existing interactive vocabulary scene and conversation UI.
 
-The map background is `public/images/kheewar-magical-learning-hub.webp`. The reference art includes baked-in decorative HUD elements; the profile name is overlaid dynamically, while the game-world illustration and decorative HUD are retained as the visual reference. Multiplayer and live currency persistence are not enabled in this frontend prototype.
+The map background is `public/images/kheewar-magical-learning-hub.webp`. The reference artwork contains a sample profile card; the application covers that sample with a native, responsive profile component that displays the signed-in demo user's actual inline-SVG avatar, name, level, XP progress, and edit action. The welcome-page logo uses a matching cream-and-brown embossed game wordmark with crown details. Multiplayer and live currency persistence are not enabled in this frontend prototype.
 
 
 ## Full-map alignment fix
@@ -96,7 +96,9 @@ so the browser no longer crops the top and bottom of the map while leaving click
 behind. Wide screens use a softly blurred map backdrop to fill the side margins.
 
 
-## 3D welcome branding update
-- Replaced the flat Kheewar text mark with a custom embossed gold 3D SVG logo inspired by the game-world logo artwork.
-- Restyled the welcome-screen globe, avatar privacy, community, and chat icons with glossy gradients, raised bases, and dimensional shadows.
-- Added matching dimensional icon badges to the registration inputs and privacy note while keeping the existing signup/login behavior intact.
+## 3D welcome branding and native profile card update
+- Matched the welcome-page Kheewar logo to the in-game wordmark: cream-gold rounded letters, thick dark outline, crown, and sparkle.
+- Removed the small Arabic tagline from the wordmark lockup so the logo reads like the map logo.
+- Replaced the fixed sample profile visible in the map artwork with a native responsive profile card.
+- The native profile card uses the user's current inline-SVG avatar, name, level, XP bar, and a working edit-avatar button; it no longer displays the sample avatar baked into the artwork.
+- Kept all map destinations and their transparent hit areas aligned to the same 16:9 scene.
