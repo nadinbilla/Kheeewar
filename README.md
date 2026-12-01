@@ -1,13 +1,17 @@
 # Kheewar — Arabic Conversation Virtual World
 
-Kheewar is a front-end prototype for a virtual world where people can practice Arabic conversation through private avatars and themed meeting places.
+Kheewar is a front-end prototype for a virtual world where people can practice Arabic conversation through private chibi-style avatars and themed meeting places.
 
-## What's included in this prototype
+## What's included
 
 - Welcome / sign-up screen with name, Gmail address, password, and confirmation.
-- Avatar studio with Ikhwan / Akhwat characters, outfit choices, and accessories.
+- Avatar studio with custom inline SVG characters (Ikhwan and Akhwat). Avatars are drawn on a transparent canvas, not cropped from the supplied white-background reference photos.
+- Eight editable outfit colors for the upper clothing.
+- Six hijab colors for the Akhwat avatar.
+- Six accessory choices (none, glasses, cap, bag, flower, headphones) and five accessory colors. Accessories are drawn as part of the avatar SVG.
+- Live avatar preview that updates immediately when character, clothing, hijab, or accessory options change.
 - Illustrated virtual map with five selectable conversation destinations.
-- Room preview with a chat interface, Arabic starter phrases, and a simple local message composer.
+- Room preview with a chat interface, Arabic starter phrases, and a local message composer.
 - Pink-and-white interface inspired by the supplied chibi avatar and fantasy map references.
 - Profile saved in the current browser's localStorage so the demo can be reopened on the same device.
 
@@ -49,11 +53,10 @@ kheewar/
 ├── index.html
 ├── package.json
 ├── vite.config.js
+├── vercel.json
 ├── public/
 │   ├── favicon.svg
 │   └── images/
-│       ├── avatar-akhwat.webp
-│       ├── avatar-ikhwan.webp
 │       └── kheewar-world-map.webp
 └── src/
     ├── App.jsx
