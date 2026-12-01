@@ -102,3 +102,12 @@ behind. Wide screens use a softly blurred map backdrop to fill the side margins.
 - Replaced the fixed sample profile visible in the map artwork with a native responsive profile card.
 - The native profile card uses the user's current inline-SVG avatar, name, level, XP bar, and a working edit-avatar button; it no longer displays the sample avatar baked into the artwork.
 - Kept all map destinations and their transparent hit areas aligned to the same 16:9 scene.
+
+
+## World avatar and travel update
+
+- The in-world map character now uses full-body chibi image assets instead of the flat avatar-editor SVG.
+- The map sprite switches automatically: Ikhwan selection shows the boy; Akhwat selection shows the hijab girl.
+- Clicking a destination label or choosing a place from the destination dialog animates the avatar walking across the map, then opens that destination.
+- The same gender-matched 3D-style avatar is shown inside the destination scene and in the small world profile.
+- The avatar editor remains available for character selection and appearance settings. The current full-body world sprites use their own default outfit artwork; recoloring those 3D sprites is a later asset-customization step.

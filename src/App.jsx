@@ -19,6 +19,17 @@ const places = [
   { id: 'study', name: 'Study Hall', subtitle: 'Belajar & diskusi kelompok', type: 'Learning room', count: 3, x: 70, y: 82, icon: '🎓', color: 'indigo', level: 'B1–B2', detail: 'Latihan diskusi, bertanya, menjelaskan ide, dan menyampaikan pendapat.' },
 ];
 
+const destinationWalkPositions = {
+  home:    { x: 23, y: 39, scale: 0.76 },
+  library: { x: 42, y: 38, scale: 0.76 },
+  cafe:    { x: 65, y: 40, scale: 0.76 },
+  lounge:  { x: 85, y: 40, scale: 0.76 },
+  plaza:   { x: 51, y: 55, scale: 0.86 },
+  souq:    { x: 19, y: 66, scale: 0.91 },
+  garden:  { x: 35, y: 70, scale: 0.93 },
+  study:   { x: 82, y: 68, scale: 0.91 },
+};
+
 const roomThemes = {
   home:    { sky: '#f9d9c8', horizon: '#f4c5a5', floor: '#9eaa78', roof: '#b66b4e', accent: '#f2c37b', title: 'Rumah hangat' },
   library: { sky: '#b9d5ed', horizon: '#d6e6ed', floor: '#a8a18c', roof: '#47698d', accent: '#e7c47b', title: 'Perpustakaan klasik' },
@@ -353,6 +364,19 @@ function Avatar({
   );
 }
 
+function WorldAvatar({ type = 'akhwat', className = '', alt }) {
+  const isBoy = type === 'ikhwan';
+  const src = isBoy ? '/images/kheewar-world-boy.png' : '/images/kheewar-world-girl.png';
+  return (
+    <img
+      className={`world-avatar-image ${isBoy ? 'world-avatar-boy' : 'world-avatar-girl'} ${className}`}
+      src={src}
+      alt={alt || (isBoy ? 'Avatar chibi laki-laki Kheewar' : 'Avatar chibi perempuan Kheewar')}
+      draggable="false"
+    />
+  );
+}
+
 function Brand({ onClick }) {
   return (
     <button className="brand-lockup" onClick={onClick} aria-label="Kembali ke beranda">
@@ -504,11 +528,33 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   const [showDestinations, setShowDestinations] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
+  const [walkingTo, setWalkingTo] = useState(null);
+  const [playerPosition, setPlayerPosition] = useState({ x: 53.8, y: 93, scale: 1 });
 
   const showToast = (message) => {
     setToast(message);
     window.setTimeout(() => setToast(''), 2600);
   };
+
+  const walkToDestination = (place) => {
+    if (!place) return;
+    const target = destinationWalkPositions[place.id] || destinationWalkPositions.plaza;
+    setShowDestinations(false);
+    setActivePanel(null);
+    setWalkingTo(place);
+    setPlayerPosition(target);
+    showToast(`Avatar berjalan menuju ${place.name}...`);
+  };
+
+  useEffect(() => {
+    if (!walkingTo) return undefined;
+    const timer = window.setTimeout(() => {
+      const destination = walkingTo;
+      setWalkingTo(null);
+      onOpenRoom(destination);
+    }, 1550);
+    return () => window.clearTimeout(timer);
+  }, [walkingTo, onOpenRoom]);
 
   const menuItems = [
     { id: 'home', label: 'Beranda', emoji: '🏠' },
@@ -569,19 +615,21 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
         />
         <div className="immersive-map-shade" />
 
+        {/* The full-body character is selected from the user's avatar gender and moves to the chosen destination. */}
+        <div
+          className={`world-avatar-runner ${profile.avatar === 'ikhwan' ? 'runner-boy' : 'runner-girl'} ${walkingTo ? 'is-walking' : ''}`}
+          style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--runner-scale': playerPosition.scale }}
+          aria-label={`${profile.name} sedang ${walkingTo ? `berjalan ke ${walkingTo.name}` : 'berada di dunia Kheewar'}`}
+        >
+          <span className="world-avatar-ground-shadow" />
+          <WorldAvatar type={profile.avatar} className="world-avatar-sprite" />
+        </div>
+        {walkingTo && <div className="world-walking-status"><span className="walking-status-icon">✦</span> Menuju {walkingTo.name}...</div>}
+
         {/* Native profile card replaces the fixed sample profile baked into the map artwork. */}
         <section className="game-profile-card" aria-label={`Profil ${profile.name}`}>
           <button className="game-profile-avatar" onClick={onCustomize} aria-label="Ubah avatar">
-            <Avatar
-              type={profile.avatar}
-              outfit={profile.outfit}
-              accessory={profile.accessory}
-              accessoryColor={profile.accessoryColor}
-              hijabColor={profile.hijabColor}
-              pantsColor={profile.pantsColor}
-              hairStyle={profile.hairStyle}
-              size="profile-avatar"
-            />
+            <WorldAvatar type={profile.avatar} className="profile-world-avatar" />
           </button>
           <div className="game-profile-copy">
             <b>{profile.name}</b>
@@ -593,14 +641,14 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
 
         {/* The destination plaques are part of the map artwork; these transparent hit areas make each one interactive. */}
         <div className="destination-hotspots" aria-label="Destinasi dunia Kheewar">
-          <button className="immersive-hotspot hotspot-home" onClick={() => onOpenRoom(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home" />
-          <button className="immersive-hotspot hotspot-library" onClick={() => onOpenRoom(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan" />
-          <button className="immersive-hotspot hotspot-cafe" onClick={() => onOpenRoom(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café" />
-          <button className="immersive-hotspot hotspot-lounge" onClick={() => onOpenRoom(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge" />
-          <button className="immersive-hotspot hotspot-plaza" onClick={() => onOpenRoom(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza" />
-          <button className="immersive-hotspot hotspot-souq" onClick={() => onOpenRoom(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq" />
-          <button className="immersive-hotspot hotspot-garden" onClick={() => onOpenRoom(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman" />
-          <button className="immersive-hotspot hotspot-study" onClick={() => onOpenRoom(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
+          <button className="immersive-hotspot hotspot-home" onClick={() => walkToDestination(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home" />
+          <button className="immersive-hotspot hotspot-library" onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan" />
+          <button className="immersive-hotspot hotspot-cafe" onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café" />
+          <button className="immersive-hotspot hotspot-lounge" onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge" />
+          <button className="immersive-hotspot hotspot-plaza" onClick={() => walkToDestination(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza" />
+          <button className="immersive-hotspot hotspot-souq" onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq" />
+          <button className="immersive-hotspot hotspot-garden" onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman" />
+          <button className="immersive-hotspot hotspot-study" onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
         </div>
 
         <nav className="immersive-sidebar" aria-label="Menu utama">
@@ -627,7 +675,7 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
             <p>Pilih tempat untuk memulai percakapan bahasa Arab.</p>
             <div className="destination-dialog-grid">
               {places.map(place => (
-                <button key={place.id} className="destination-dialog-place" onClick={() => { setShowDestinations(false); onOpenRoom(place); }}>
+                <button key={place.id} className="destination-dialog-place" onClick={() => walkToDestination(place)}>
                   <span>{place.icon}</span><b>{place.name}</b><small>{place.subtitle}</small><em>{place.level}</em><ArrowRight size={15} />
                 </button>
               ))}
@@ -683,7 +731,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }
 
   return (
-    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span>{profile.name}</span></button></header>
+    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><WorldAvatar type={profile.avatar} className="room-profile-world-avatar" /><span>{profile.name}</span></button></header>
       <section className="room-layout game-room-layout">
         <div className={`room-world-stage game-room-stage scene-${place.id}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
           <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
@@ -697,7 +745,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           <div className="scene-scene-title"><span className="scene-live-dot" /> 3D INTERACTIVE DESTINATION <b>{place.name}</b></div>
           <div className="scene-objects-hint">✦ Klik objek di sekitarmu untuk berinteraksi</div>
           {objects.map((object) => <button key={object.id} className={activeObject?.id === object.id ? 'scene-object active' : 'scene-object'} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`}><span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span><span className="object-label">{object.label}</span></button>)}
-          <div className="scene-player"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="room-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
+          <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`}><WorldAvatar type={profile.avatar} className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
           {activeObject && <div className="scene-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
           <div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span><span>✦ Scene 3D interaktif</span></div>
         </div>
