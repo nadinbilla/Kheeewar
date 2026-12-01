@@ -36,6 +36,22 @@ const hijabColors = [
   { id: 'charcoal', name: 'Charcoal', color: '#44424c' },
 ];
 
+const pantsColors = [
+  { id: 'denim', name: 'Denim blue', color: '#617b9a', light: '#91a8c2', dark: '#354b68' },
+  { id: 'charcoal', name: 'Charcoal', color: '#5b5964', light: '#8b8793', dark: '#393741' },
+  { id: 'sand', name: 'Sand beige', color: '#b99d78', light: '#dfc9a8', dark: '#8c704f' },
+  { id: 'sage', name: 'Sage green', color: '#7f9d8b', light: '#b8d0bd', dark: '#526e60' },
+  { id: 'plum', name: 'Soft plum', color: '#887493', light: '#b9a4c4', dark: '#5c4a68' },
+  { id: 'rose', name: 'Dusty rose', color: '#bd8198', light: '#e3b8c8', dark: '#8c5369' },
+];
+
+const hairStyles = [
+  { id: 'classic', name: 'Poni lembut', desc: 'Rambut depan natural', icon: '〰️' },
+  { id: 'side', name: 'Belah samping', desc: 'Samping rapi', icon: '↗️' },
+  { id: 'curly', name: 'Keriting', desc: 'Ikal natural', icon: '🌀' },
+  { id: 'short', name: 'Short crop', desc: 'Pendek modern', icon: '✂️' },
+];
+
 const accessoryColors = [
   { id: 'pink', name: 'Pink', color: '#e95d91' },
   { id: 'blue', name: 'Biru', color: '#6d9fcf' },
@@ -59,9 +75,13 @@ function getInitialProfile() {
     if (!raw) return null;
     const saved = JSON.parse(raw);
     const validOutfit = outfits.some((item) => item.id === saved.outfit);
+    const validPantsColor = pantsColors.some((item) => item.color === saved.pantsColor);
+    const validHairStyle = hairStyles.some((item) => item.id === saved.hairStyle);
     return {
       ...saved,
       outfit: validOutfit ? saved.outfit : 'rose',
+      pantsColor: validPantsColor ? saved.pantsColor : pantsColors[0].color,
+      hairStyle: validHairStyle ? saved.hairStyle : 'classic',
       accessoryColor: saved.accessoryColor || '#e95d91',
       hijabColor: saved.hijabColor || '#263b5b',
     };
@@ -76,16 +96,19 @@ function Avatar({
   accessory = 'none',
   accessoryColor = '#e95d91',
   hijabColor = '#263b5b',
+  pantsColor = '#617b9a',
+  hairStyle = 'classic',
   size = 'normal',
   showName = false,
   name = '',
 }) {
   const selectedOutfit = outfits.find((item) => item.id === outfit) || outfits[0];
+  const selectedPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
   const compact = size === 'tiny' || size === 'map-avatar';
   const shirtGradient = `shirt-${type}-${selectedOutfit.id}`;
   const skinGradient = `skin-${type}`;
   const hairGradient = `hair-${type}`;
-  const pantsGradient = `pants-${type}`;
+  const pantsGradient = `pants-${type}-${selectedPants.id}`;
   const shirtFill = `url(#${shirtGradient})`;
   const skinFill = `url(#${skinGradient})`;
   const hairFill = `url(#${hairGradient})`;
@@ -115,8 +138,9 @@ function Avatar({
               <stop offset="100%" stopColor="#09090d" />
             </linearGradient>
             <linearGradient id={pantsGradient} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#7186a2" />
-              <stop offset="100%" stopColor="#35475f" />
+              <stop offset="0%" stopColor={selectedPants.light} />
+              <stop offset="55%" stopColor={selectedPants.color} />
+              <stop offset="100%" stopColor={selectedPants.dark} />
             </linearGradient>
           </defs>
 
@@ -173,9 +197,25 @@ function Avatar({
               <circle cx="154" cy="115" r="3.5" fill="#fff" />
               <ellipse cx="130" cy="145" rx="6" ry="4" fill="#e99b83" opacity=".7" />
               <path d="M119 164 Q130 158 141 164" fill="none" stroke="#bd7774" strokeWidth="2.5" strokeLinecap="round" />
-              {/* Soft tousled hair */}
-              <path d="M49 112 Q39 68 66 39 Q84 17 112 23 Q127 10 144 22 Q166 11 184 30 Q219 55 211 111 Q201 132 190 117 Q181 138 166 119 Q153 140 139 119 Q126 143 111 120 Q96 139 82 119 Q68 137 59 119Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
-              <path d="M68 66 Q93 35 124 35 M143 34 Q173 31 194 65" fill="none" stroke="#6a6269" strokeWidth="5" strokeLinecap="round" opacity=".12" />
+              {/* Hair sits above the eyes so the character's expression stays visible. */}
+              {hairStyle === 'side' ? (
+                <>
+                  <path d="M49 111 Q40 67 67 39 Q88 17 116 23 Q132 9 151 23 Q180 15 196 42 Q217 68 211 111 Q198 105 187 96 Q174 106 160 96 Q146 107 132 96 Q117 107 101 96 Q82 107 58 103Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
+                  <path d="M69 67 Q104 31 153 43 Q126 49 105 82 Q94 94 82 96" fill="none" stroke="#6a6269" strokeWidth="5" strokeLinecap="round" opacity=".16" />
+                </>
+              ) : hairStyle === 'curly' ? (
+                <path d="M49 111 Q37 98 44 80 Q34 61 52 49 Q47 29 71 31 Q82 12 105 24 Q119 8 137 22 Q154 9 170 25 Q194 19 202 42 Q220 54 214 78 Q219 96 211 111 Q198 104 188 96 Q176 108 163 96 Q150 108 137 96 Q124 108 111 96 Q96 108 82 96 Q67 108 58 103Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
+              ) : hairStyle === 'short' ? (
+                <>
+                  <path d="M49 111 Q44 70 71 43 Q96 20 130 23 Q165 18 190 43 Q214 66 211 111 Q198 104 185 97 Q170 105 155 96 Q141 105 127 96 Q111 105 96 96 Q78 105 58 104Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
+                  <path d="M71 57 Q105 26 148 34" fill="none" stroke="#6a6269" strokeWidth="5" strokeLinecap="round" opacity=".13" />
+                </>
+              ) : (
+                <>
+                  <path d="M49 111 Q39 68 66 39 Q84 17 112 23 Q127 10 144 22 Q166 11 184 30 Q219 55 211 111 Q199 104 189 95 Q178 106 165 96 Q151 107 138 96 Q125 107 111 95 Q96 107 82 95 Q67 107 58 103Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
+                  <path d="M68 66 Q93 35 124 35 M143 34 Q173 31 194 65" fill="none" stroke="#6a6269" strokeWidth="5" strokeLinecap="round" opacity=".12" />
+                </>
+              )}
             </>
           ) : (
             <>
@@ -191,7 +231,7 @@ function Avatar({
               <circle cx="98" cy="111" r="3.5" fill="#fff" />
               <circle cx="152" cy="111" r="3.5" fill="#fff" />
               <ellipse cx="130" cy="141" rx="6" ry="4" fill="#e99b83" opacity=".7" />
-              <path d="M119 160 Q130 154 141 160" fill="none" stroke="#bd7774" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M118 158 Q130 171 142 158" fill="none" stroke="#bd7774" strokeWidth="2.8" strokeLinecap="round" />
               <path d="M61 112 Q60 37 130 25 Q201 35 202 113 Q193 83 178 76 Q154 61 130 63 Q103 61 82 78 Q68 88 61 112Z" fill={hijabColor} stroke="#1e3049" strokeWidth="2" />
               <path d="M58 130 Q59 179 84 206 Q112 233 167 226 Q204 222 221 202 Q210 236 177 245 Q112 258 74 225 Q48 198 58 130Z" fill={hijabColor} stroke="#1e3049" strokeWidth="2" />
               <path d="M73 84 Q83 53 111 43" fill="none" stroke="#ffffff" strokeWidth="5" opacity=".1" strokeLinecap="round" />
@@ -274,7 +314,7 @@ function WelcomeScreen({ onContinue }) {
     if (mode === 'signup') {
       if (!name.trim()) { setError('Nama panggilan harus diisi.'); return; }
       if (password !== confirm) { setError('Konfirmasi kata sandi belum sama.'); return; }
-      onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
+      onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', pantsColor: pantsColors[0].color, hairStyle: 'classic', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
       return;
     }
     const existing = getInitialProfile();
@@ -330,9 +370,13 @@ function AvatarSetup({ profile, onSave, onBack }) {
   const [outfit, setOutfit] = useState(outfits.some((item) => item.id === profile.outfit) ? profile.outfit : 'rose');
   const [accessory, setAccessory] = useState(profile.accessory || 'none');
   const [hijabColor, setHijabColor] = useState(profile.hijabColor || '#263b5b');
+  const [pantsColor, setPantsColor] = useState(profile.pantsColor || pantsColors[0].color);
+  const [hairStyle, setHairStyle] = useState(profile.hairStyle || 'classic');
   const [accessoryColor, setAccessoryColor] = useState(profile.accessoryColor || '#e95d91');
   const chosenOutfit = outfits.find((item) => item.id === outfit);
   const chosenHijab = hijabColors.find((item) => item.color === hijabColor) || hijabColors[0];
+  const chosenPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
+  const chosenHair = hairStyles.find((item) => item.id === hairStyle) || hairStyles[0];
   const chosenAccessoryColor = accessoryColors.find((item) => item.color === accessoryColor) || accessoryColors[0];
   return (
     <main className="setup-page">
@@ -343,7 +387,7 @@ function AvatarSetup({ profile, onSave, onBack }) {
           <div className="preview-label"><span>PREVIEW AVATAR</span><span className="preview-live"><i /> LIVE PREVIEW</span></div>
           <div className="avatar-preview-stage">
             <div className="preview-orbit orbit-a" /><div className="preview-orbit orbit-b" />
-            <Avatar type={type} outfit={outfit} accessory={accessory} accessoryColor={accessoryColor} hijabColor={hijabColor} size="hero-avatar" />
+            <Avatar type={type} outfit={outfit} accessory={accessory} accessoryColor={accessoryColor} hijabColor={hijabColor} pantsColor={pantsColor} hairStyle={hairStyle} size="hero-avatar" />
             <div className="preview-spark spark-a">✦</div><div className="preview-spark spark-b">✧</div>
           </div>
           <div className="preview-user"><div><b>{profile.name}</b><span>{profile.email}</span></div><span className="ready-pill"><Check size={13} /> Siap menjelajah</span></div>
@@ -352,23 +396,34 @@ function AvatarSetup({ profile, onSave, onBack }) {
         <div className="customize-panel">
           <div className="customize-section"><div className="section-title"><span>01</span><div><b>Pilih karakter</b><small>Pilih avatar yang ingin kamu gunakan</small></div></div>
             <div className="character-choices">
-              <button className={type === 'ikhwan' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('ikhwan')}><Avatar type="ikhwan" outfit={outfit} size="choice-avatar" /><span><b>Ikhwan</b><small>Karakter laki-laki</small></span>{type === 'ikhwan' && <Check size={17} />}</button>
-              <button className={type === 'akhwat' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('akhwat')}><Avatar type="akhwat" outfit={outfit} hijabColor={hijabColor} size="choice-avatar" /><span><b>Akhwat</b><small>Karakter perempuan</small></span>{type === 'akhwat' && <Check size={17} />}</button>
+              <button className={type === 'ikhwan' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('ikhwan')}><Avatar type="ikhwan" outfit={outfit} pantsColor={pantsColor} hairStyle={hairStyle} size="choice-avatar" /><span><b>Ikhwan</b><small>Karakter laki-laki</small></span>{type === 'ikhwan' && <Check size={17} />}</button>
+              <button className={type === 'akhwat' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('akhwat')}><Avatar type="akhwat" outfit={outfit} hijabColor={hijabColor} pantsColor={pantsColor} hairStyle={hairStyle} size="choice-avatar" /><span><b>Akhwat</b><small>Karakter perempuan</small></span>{type === 'akhwat' && <Check size={17} />}</button>
             </div>
           </div>
           <div className="customize-section"><div className="section-title"><span>02</span><div><b>Pilih pakaian</b><small>Gaya yang cocok untuk petualanganmu</small></div></div>
             <div className="outfit-choices">{outfits.map((item) => <button key={item.id} className={outfit === item.id ? 'outfit-choice selected' : 'outfit-choice'} onClick={() => setOutfit(item.id)}><i style={{ background: item.swatch }} /><span><b>{item.name}</b><small>{item.desc}</small></span>{outfit === item.id && <Check size={15} />}</button>)}</div>
             <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenOutfit?.color }} /> Warna pilihan: <b>{chosenOutfit?.name}</b></div>
           </div>
-          {type === 'akhwat' && <div className="customize-section"><div className="section-title"><span>03</span><div><b>Warna hijab</b><small>Pilih warna hijab yang kamu suka</small></div></div>
-            <div className="color-swatch-row">{hijabColors.map((item) => <button key={item.id} className={hijabColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setHijabColor(item.color)} title={item.name} aria-label={`Warna hijab ${item.name}`}><i style={{ background: item.color }} />{hijabColor === item.color && <Check size={12} />}</button>)}</div>
-            <div className="outfit-selected-note"><span className="color-dot" style={{ background: hijabColor }} /> Warna hijab: <b>{chosenHijab.name}</b></div>
-          </div>}
-          <div className="customize-section"><div className="section-title"><span>{type === 'akhwat' ? '04' : '03'}</span><div><b>Pilih aksesori</b><small>Tambahkan detail pada avatarmu</small></div></div>
+          <div className="customize-section"><div className="section-title"><span>03</span><div><b>Warna celana</b><small>Pilih warna celana avatarmu</small></div></div>
+            <div className="color-swatch-row">{pantsColors.map((item) => <button key={item.id} className={pantsColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setPantsColor(item.color)} title={item.name} aria-label={`Warna celana ${item.name}`}><i style={{ background: item.color }} />{pantsColor === item.color && <Check size={12} />}</button>)}</div>
+            <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenPants.color }} /> Warna celana: <b>{chosenPants.name}</b></div>
+          </div>
+          {type === 'akhwat' ? (
+            <div className="customize-section"><div className="section-title"><span>04</span><div><b>Warna kerudung</b><small>Pilih warna hijab yang kamu suka</small></div></div>
+              <div className="color-swatch-row">{hijabColors.map((item) => <button key={item.id} className={hijabColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setHijabColor(item.color)} title={item.name} aria-label={`Warna kerudung ${item.name}`}><i style={{ background: item.color }} />{hijabColor === item.color && <Check size={12} />}</button>)}</div>
+              <div className="outfit-selected-note"><span className="color-dot" style={{ background: hijabColor }} /> Warna kerudung: <b>{chosenHijab.name}</b></div>
+            </div>
+          ) : (
+            <div className="customize-section"><div className="section-title"><span>04</span><div><b>Style rambut</b><small>Pilih model rambut karakter laki-laki</small></div></div>
+              <div className="hair-style-choices">{hairStyles.map((item) => <button key={item.id} className={hairStyle === item.id ? 'hair-style-choice selected' : 'hair-style-choice'} onClick={() => setHairStyle(item.id)}><span>{item.icon}</span><b>{item.name}</b><small>{item.desc}</small>{hairStyle === item.id && <Check size={13} />}</button>)}</div>
+              <div className="outfit-selected-note"><span className="color-dot" style={{ background: '#29262d' }} /> Model rambut: <b>{chosenHair.name}</b></div>
+            </div>
+          )}
+          <div className="customize-section"><div className="section-title"><span>05</span><div><b>Pilih aksesori</b><small>Tambahkan detail pada avatarmu</small></div></div>
             <div className="accessory-choices">{accessories.map((item) => <button key={item.id} className={accessory === item.id ? 'accessory-choice selected' : 'accessory-choice'} onClick={() => setAccessory(item.id)}><span>{item.icon}</span><small>{item.name}</small></button>)}</div>
             {accessory !== 'none' && <><div className="accessory-color-title">Warna aksesori</div><div className="color-swatch-row">{accessoryColors.map((item) => <button key={item.id} className={accessoryColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setAccessoryColor(item.color)} title={item.name} aria-label={`Warna aksesori ${item.name}`}><i style={{ background: item.color }} />{accessoryColor === item.color && <Check size={12} />}</button>)}</div><div className="outfit-selected-note"><span className="color-dot" style={{ background: accessoryColor }} /> Warna aksesori: <b>{chosenAccessoryColor.name}</b></div></>}
           </div>
-          <button className="primary-button save-avatar-button" onClick={() => onSave({ ...profile, avatar: type, outfit, accessory, accessoryColor, hijabColor })}>Simpan avatar & masuk dunia <ArrowRight size={17} /></button>
+          <button className="primary-button save-avatar-button" onClick={() => onSave({ ...profile, avatar: type, outfit, pantsColor, hairStyle, accessory, accessoryColor, hijabColor })}>Simpan avatar & masuk dunia <ArrowRight size={17} /></button>
         </div>
       </section>
     </main>
@@ -379,14 +434,14 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   const [selected, setSelected] = useState(places[0]);
   return (
     <main className="world-page">
-      <header className="world-header"><Brand onClick={() => setSelected(places[0])} /><div className="world-breadcrumb"><Map size={15} /> <span>Dunia Kheewar</span><ChevronDown size={13} /></div><div className="world-user"><span className="world-online"><i /> Online</span><button className="profile-chip" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} size="tiny" /><span><b>{profile.name}</b><small>Edit avatar</small></span><ChevronDown size={14} /></button><button className="logout-button" onClick={onLogout} title="Keluar"><LogOut size={17} /></button></div></header>
+      <header className="world-header"><Brand onClick={() => setSelected(places[0])} /><div className="world-breadcrumb"><Map size={15} /> <span>Dunia Kheewar</span><ChevronDown size={13} /></div><div className="world-user"><span className="world-online"><i /> Online</span><button className="profile-chip" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span><b>{profile.name}</b><small>Edit avatar</small></span><ChevronDown size={14} /></button><button className="logout-button" onClick={onLogout} title="Keluar"><LogOut size={17} /></button></div></header>
       <section className="world-heading"><div><div className="eyebrow"><Compass size={14} /> EXPLORE THE WORLD</div><h1>Ke mana kita ngobrol hari ini?</h1><p>Pilih tempat di peta, masuk ke ruang percakapan, dan temukan teman latihan bahasa Arab.</p></div><div className="world-stats"><span><Globe2 size={16} /><b>5</b> lokasi</span><span><Users size={16} /><b>26</b> pengunjung demo</span></div></section>
       <section className="world-layout">
         <div className="map-column"><div className="map-topline"><span><MapPin size={15} /> PETA DUNIA KHEEWAR</span><span className="map-legend"><i /> Lokasi latihan</span></div>
           <div className="map-canvas"><img className="world-map-image" src="/images/kheewar-world-map.webp" alt="Peta dunia virtual Kheewar dengan desa, jembatan, air terjun, dan kastil" />
             <div className="map-overlay-vignette" />
             {places.map((place) => <button key={place.id} className={`map-pin pin-${place.color} ${selected.id === place.id ? 'active' : ''}`} style={{ left: `${place.x}%`, top: `${place.y}%` }} onClick={() => setSelected(place)} aria-label={`Pilih ${place.name}`}><span className="pin-icon">{place.icon}</span><span className="pin-label">{place.name}</span><span className="pin-count"><Users size={10} /> {place.count}</span></button>)}
-            <div className="map-you"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} size="map-avatar" /><span>Kamu di sini</span></div>
+            <div className="map-you"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="map-avatar" /><span>Kamu di sini</span></div>
             <div className="map-compass">N<br /><span>✦</span></div>
           </div>
           <div className="map-caption"><span>✦ Peta ilustrasi dunia Kheewar</span><span>Geser dan pilih lokasi untuk melihat ruang</span></div>
@@ -415,8 +470,8 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     setDraft('');
   }
   return (
-    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Ruang latihan · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} size="tiny" /><span>{profile.name}</span></button></header>
-      <section className="room-layout"><div className="room-world-stage"><img src="/images/kheewar-world-map.webp" alt="Latar dunia Kheewar" /><div className="room-stage-shade" /><div className="room-scene-label"><span className="scene-live-dot" /> VIRTUAL MEETING PLACE</div><div className="room-stage-content"><div className="room-place-emblem">{place.icon}</div><h1>{place.name}</h1><p>{place.subtitle}</p><div className="room-character-stage"><div className="room-character-card"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} size="room-avatar" /><b>{profile.name}</b><small>Kamu · siap berbicara</small></div><div className="room-character-placeholder"><div className="placeholder-people"><span>👤</span><span>👤</span><span>👤</span></div><b>Teman bicara akan muncul di sini</b><small>Ruang ini menunggu pengguna lain bergabung</small></div></div></div><div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span></div></div>
+    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Ruang latihan · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span>{profile.name}</span></button></header>
+      <section className="room-layout"><div className="room-world-stage"><img src="/images/kheewar-world-map.webp" alt="Latar dunia Kheewar" /><div className="room-stage-shade" /><div className="room-scene-label"><span className="scene-live-dot" /> VIRTUAL MEETING PLACE</div><div className="room-stage-content"><div className="room-place-emblem">{place.icon}</div><h1>{place.name}</h1><p>{place.subtitle}</p><div className="room-character-stage"><div className="room-character-card"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="room-avatar" /><b>{profile.name}</b><small>Kamu · siap berbicara</small></div><div className="room-character-placeholder"><div className="placeholder-people"><span>👤</span><span>👤</span><span>👤</span></div><b>Teman bicara akan muncul di sini</b><small>Ruang ini menunggu pengguna lain bergabung</small></div></div></div><div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span></div></div>
         <aside className="room-chat-panel"><div className="room-chat-head"><div><span className="panel-kicker">LIVE CONVERSATION</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> 1 / 8</span></div><div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div><div className="room-messages">{messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : 'Baru saja'}</small></div></div>)}</div><div className="room-prompt"><span>IDE KALIMAT</span><button onClick={() => setDraft('السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟')}>السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟</button><button onClick={() => setDraft('مِنْ أَيْنَ أَنْتَ؟')}>مِنْ أَيْنَ أَنْتَ؟</button></div><div className="room-composer"><button className={micHint ? 'room-mic active' : 'room-mic'} onClick={() => setMicHint((v) => !v)} title="Fitur suara akan dikonfigurasi"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Fitur mikrofon dan audio akan dihubungkan pada tahap konfigurasi berikutnya.</div>}<div className="room-prototype-warning">Mode pratinjau: pesan hanya tampil di browser ini, belum terkirim ke pengguna lain.</div></aside></section>
     </main>
   );

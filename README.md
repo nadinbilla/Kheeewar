@@ -7,9 +7,11 @@ Kheewar is a front-end prototype for a virtual world where people can practice A
 - Welcome / sign-up screen with name, Gmail address, password, and confirmation.
 - Avatar studio with custom inline SVG characters (Ikhwan and Akhwat). Avatars are drawn on a transparent canvas, not cropped from the supplied white-background reference photos.
 - Eight editable outfit colors for the upper clothing.
+- Six separate trouser colors for both avatars.
 - Six hijab colors for the Akhwat avatar.
+- Four hairstyle presets for the Ikhwan avatar; the eyes remain visible with every style.
 - Six accessory choices (none, glasses, cap, bag, flower, headphones) and five accessory colors. Accessories are drawn as part of the avatar SVG.
-- Live avatar preview that updates immediately when character, clothing, hijab, or accessory options change.
+- Live avatar preview that updates immediately when character, upper clothing, trouser color, hijab color, hairstyle, or accessory options change. The Akhwat avatar has a friendly smile and the Ikhwan avatar's fringe is positioned above the eyes.
 - Illustrated virtual map with five selectable conversation destinations.
 - Room preview with a chat interface, Arabic starter phrases, and a local message composer.
 - Pink-and-white interface inspired by the supplied chibi avatar and fantasy map references.
