@@ -9,12 +9,69 @@ import {
 const PROFILE_KEY = 'kheewar-demo-profile-v1';
 
 const places = [
-  { id: 'village', name: 'Al-Madinah Village', subtitle: 'Perkenalan & obrolan ringan', type: 'Beginner friendly', count: 8, x: 52, y: 12, icon: '🏘️', color: 'rose', level: 'A1–A2', detail: 'Mulai berkenalan, menyapa, dan bercerita tentang diri sendiri.' },
-  { id: 'bridge', name: 'Friendship Bridge', subtitle: 'Temui teman baru', type: 'Open conversation', count: 5, x: 24, y: 34, icon: '🌉', color: 'blue', level: 'A1–B1', detail: 'Latihan menyapa dan bertanya kepada teman dari negara lain.' },
-  { id: 'cafe', name: 'Waterfall Café', subtitle: 'Pesan makanan & minuman', type: 'Daily conversation', count: 6, x: 69, y: 39, icon: '☕', color: 'peach', level: 'A1–B1', detail: 'Berlatih memesan makanan, bertanya menu, dan berbasa-basi.' },
-  { id: 'market', name: 'Souq Al-Lughah', subtitle: 'Belanja & tawar-menawar', type: 'Roleplay room', count: 4, x: 68, y: 59, icon: '🛍️', color: 'gold', level: 'A2–B2', detail: 'Simulasikan percakapan di pasar, menyebut harga, dan menawar.' },
-  { id: 'castle', name: 'Qasr Al-Hiwar', subtitle: 'Diskusi & cerita', type: 'Advanced room', count: 3, x: 49, y: 84, icon: '🏰', color: 'purple', level: 'B1–B2', detail: 'Ruang untuk berdiskusi, bertukar pendapat, dan bercerita lebih panjang.' },
+  { id: 'home', name: 'Home', subtitle: 'Salam, keluarga & perkenalan', type: 'Beginner friendly', count: 8, x: 19, y: 16, icon: '🏡', color: 'rose', level: 'A1–A2', detail: 'Mulai dari rumah: berkenalan, menyebut anggota keluarga, dan bercerita tentang kegiatan sehari-hari.' },
+  { id: 'library', name: 'Perpustakaan', subtitle: 'Buku, cerita & pengetahuan', type: 'Quiet conversation', count: 6, x: 76, y: 16, icon: '📚', color: 'blue', level: 'A1–B2', detail: 'Bicarakan buku favorit, kegiatan membaca, pelajaran, dan pengetahuan baru.' },
+  { id: 'cafe', name: 'Café', subtitle: 'Pesan makanan & minuman', type: 'Daily conversation', count: 7, x: 19, y: 39, icon: '☕', color: 'peach', level: 'A1–B1', detail: 'Latihan memesan minuman, membaca menu, dan mengobrol santai dengan teman.' },
+  { id: 'lounge', name: 'Lounge', subtitle: 'Santai & bertukar cerita', type: 'Social hangout', count: 5, x: 78, y: 39, icon: '🛋️', color: 'purple', level: 'A2–B2', detail: 'Duduk santai, bertukar cerita, membahas hobi, dan mengenal teman baru.' },
+  { id: 'plaza', name: 'Plaza', subtitle: 'Bertemu komunitas', type: 'Open conversation', count: 9, x: 50, y: 51, icon: '⛲', color: 'mint', level: 'A1–B2', detail: 'Tempat berkumpul untuk menyapa banyak orang dan mengikuti obrolan komunitas.' },
+  { id: 'souq', name: 'Souq / Market', subtitle: 'Belanja & tawar-menawar', type: 'Roleplay room', count: 4, x: 17, y: 63, icon: '🛍️', color: 'gold', level: 'A2–B2', detail: 'Simulasikan percakapan di pasar: bertanya harga, memilih barang, dan menawar.' },
+  { id: 'garden', name: 'Garden', subtitle: 'Alam, tanaman & suasana', type: 'Relaxed conversation', count: 6, x: 78, y: 64, icon: '🌳', color: 'green', level: 'A1–B1', detail: 'Ngobrol santai tentang alam, cuaca, tanaman, dan aktivitas di luar ruangan.' },
+  { id: 'study', name: 'Study Hall', subtitle: 'Belajar & diskusi kelompok', type: 'Learning room', count: 3, x: 70, y: 82, icon: '🎓', color: 'indigo', level: 'B1–B2', detail: 'Latihan diskusi, bertanya, menjelaskan ide, dan menyampaikan pendapat.' },
 ];
+
+const roomThemes = {
+  home:    { sky: '#f9d9c8', horizon: '#f4c5a5', floor: '#9eaa78', roof: '#b66b4e', accent: '#f2c37b', title: 'Rumah hangat' },
+  library: { sky: '#b9d5ed', horizon: '#d6e6ed', floor: '#a8a18c', roof: '#47698d', accent: '#e7c47b', title: 'Perpustakaan klasik' },
+  cafe:    { sky: '#f8d7c4', horizon: '#f2bca1', floor: '#bd9676', roof: '#c76e59', accent: '#f5d18a', title: 'Café taman' },
+  lounge:  { sky: '#d9c9ed', horizon: '#e9d9ef', floor: '#9d8b9f', roof: '#75618c', accent: '#f2c1d2', title: 'Lounge nyaman' },
+  plaza:   { sky: '#b9dfd1', horizon: '#d7e9c9', floor: '#c9b78e', roof: '#7b9c84', accent: '#83cfc0', title: 'Plaza komunitas' },
+  souq:    { sky: '#f3d39b', horizon: '#f6e0b7', floor: '#c49b65', roof: '#b86a43', accent: '#e6ad54', title: 'Pasar tradisional' },
+  garden:  { sky: '#bfe3c7', horizon: '#d9ecc8', floor: '#91b27c', roof: '#54876a', accent: '#f0b2c9', title: 'Taman bunga' },
+  study:   { sky: '#c6d9eb', horizon: '#e5e8d8', floor: '#b8a98c', roof: '#657e9c', accent: '#e8c77f', title: 'Ruang belajar' },
+};
+
+const roomObjects = {
+  home: [
+    { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 21, y: 57, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
+    { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 50, y: 69, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
+    { id: 'plant', label: 'Tanaman', icon: '🪴', x: 79, y: 56, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
+  ],
+  library: [
+    { id: 'books', label: 'Rak buku', icon: '📚', x: 20, y: 55, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
+    { id: 'table', label: 'Meja baca', icon: '📖', x: 50, y: 69, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
+    { id: 'globe', label: 'Globe', icon: '🌍', x: 80, y: 55, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
+  ],
+  cafe: [
+    { id: 'menu', label: 'Menu café', icon: '📋', x: 20, y: 55, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
+    { id: 'coffee', label: 'Kopi', icon: '☕', x: 50, y: 68, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
+    { id: 'cake', label: 'Kue', icon: '🍰', x: 80, y: 55, arabic: 'هَلْ عِنْدَكُمْ كَعْكٌ؟', meaning: 'Apakah kalian punya kue?' },
+  ],
+  lounge: [
+    { id: 'sofa', label: 'Sofa', icon: '🛋️', x: 20, y: 57, arabic: 'هَذَا أَرِيْكَةٌ مُرِيحَةٌ', meaning: 'Ini sofa yang nyaman.' },
+    { id: 'lamp', label: 'Lampu', icon: '💡', x: 50, y: 68, arabic: 'الْمَصْبَاحُ جَمِيلٌ', meaning: 'Lampunya indah.' },
+    { id: 'tea', label: 'Teh hangat', icon: '🫖', x: 80, y: 56, arabic: 'هَلْ تُرِيدُ شَايًا؟', meaning: 'Apakah kamu ingin teh?' },
+  ],
+  plaza: [
+    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 50, y: 53, arabic: 'الْبِرْكَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
+    { id: 'bench', label: 'Bangku taman', icon: '🪑', x: 22, y: 68, arabic: 'هَيَّا نَجْلِسُ هُنَا', meaning: 'Ayo kita duduk di sini.' },
+    { id: 'flag', label: 'Bendera', icon: '🚩', x: 78, y: 65, arabic: 'مِنْ أَيْنَ أَنْتَ؟', meaning: 'Kamu berasal dari mana?' },
+  ],
+  souq: [
+    { id: 'fruit', label: 'Buah-buahan', icon: '🍎', x: 20, y: 56, arabic: 'بِكَمْ هَذِهِ التُّفَّاحَةُ؟', meaning: 'Berapa harga apel ini?' },
+    { id: 'basket', label: 'Keranjang', icon: '🧺', x: 50, y: 68, arabic: 'أُرِيدُ سَلَّةً مِنَ الْفَوَاكِهِ', meaning: 'Saya ingin sekeranjang buah.' },
+    { id: 'spices', label: 'Rempah-rempah', icon: '🫙', x: 80, y: 56, arabic: 'هَلْ يُمْكِنُ أَنْ تُخَفِّضَ السِّعْرَ؟', meaning: 'Bisakah harganya dikurangi?' },
+  ],
+  garden: [
+    { id: 'flowers', label: 'Bunga', icon: '🌷', x: 20, y: 56, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
+    { id: 'tree', label: 'Pohon', icon: '🌳', x: 50, y: 68, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
+    { id: 'bench', label: 'Bangku', icon: '🪑', x: 80, y: 56, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
+  ],
+  study: [
+    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 20, y: 55, arabic: 'مَاذَا تَعَلَّمْنَا الْيَوْمَ؟', meaning: 'Apa yang kita pelajari hari ini?' },
+    { id: 'desk', label: 'Meja belajar', icon: '📝', x: 50, y: 68, arabic: 'أَكْتُبُ الْوَاجِبَ', meaning: 'Saya menulis tugas.' },
+    { id: 'book', label: 'Buku catatan', icon: '📓', x: 80, y: 55, arabic: 'هَلْ يُمْكِنُكَ أَنْ تُسَاعِدَنِي؟', meaning: 'Bisakah kamu membantuku?' },
+  ],
+};
 
 const outfits = [
   { id: 'rose', name: 'Rose pink', desc: 'Lembut & ceria', color: '#ed8fb4', light: '#ffd0e1', dark: '#bd5d86', swatch: '#ed8fb4' },
@@ -448,44 +505,69 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   return (
     <main className="world-page">
       <header className="world-header"><Brand onClick={() => setSelected(places[0])} /><div className="world-breadcrumb"><Map size={15} /> <span>Dunia Kheewar</span><ChevronDown size={13} /></div><div className="world-user"><span className="world-online"><i /> Online</span><button className="profile-chip" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span><b>{profile.name}</b><small>Edit avatar</small></span><ChevronDown size={14} /></button><button className="logout-button" onClick={onLogout} title="Keluar"><LogOut size={17} /></button></div></header>
-      <section className="world-heading"><div><div className="eyebrow"><Compass size={14} /> EXPLORE THE WORLD</div><h1>Ke mana kita ngobrol hari ini?</h1><p>Pilih tempat di peta, masuk ke ruang percakapan, dan temukan teman latihan bahasa Arab.</p></div><div className="world-stats"><span><Globe2 size={16} /><b>5</b> lokasi</span><span><Users size={16} /><b>26</b> pengunjung demo</span></div></section>
+      <section className="world-heading"><div><div className="eyebrow"><Compass size={14} /> EXPLORE THE WORLD</div><h1>Jelajahi dunia Kheewar!</h1><p>Sentuh bangunan di peta 3D atau pilih destinasi untuk masuk ke ruang latihan bahasa Arab.</p></div><div className="world-stats"><span><Globe2 size={16} /><b>{places.length}</b> destinasi</span><span><Users size={16} /><b>48</b> pengunjung demo</span></div></section>
       <section className="world-layout">
-        <div className="map-column"><div className="map-topline"><span><MapPin size={15} /> PETA DUNIA KHEEWAR</span><span className="map-legend"><i /> Lokasi latihan</span></div>
-          <div className="map-canvas"><img className="world-map-image" src="/images/kheewar-world-map.webp" alt="Peta dunia virtual Kheewar dengan desa, jembatan, air terjun, dan kastil" />
-            <div className="map-overlay-vignette" />
-            {places.map((place) => <button key={place.id} className={`map-pin pin-${place.color} ${selected.id === place.id ? 'active' : ''}`} style={{ left: `${place.x}%`, top: `${place.y}%` }} onClick={() => setSelected(place)} aria-label={`Pilih ${place.name}`}><span className="pin-icon">{place.icon}</span><span className="pin-label">{place.name}</span><span className="pin-count"><Users size={10} /> {place.count}</span></button>)}
-            <div className="map-you"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="map-avatar" /><span>Kamu di sini</span></div>
+        <div className="map-column"><div className="map-topline"><span><MapPin size={15} /> KHEEWAR 3D WORLD</span><span className="map-legend"><i /> Tekan bangunan untuk memilih</span></div>
+          <div className="map-canvas game-map-canvas"><img className="world-map-image" src="/images/kheewar-world-map-3d.webp" alt="Dunia Kheewar bergaya game 3D dengan rumah, perpustakaan, cafe, lounge, plaza, souq, taman dan ruang belajar" />
+            <div className="map-world-gloss" />
+            {places.map((place) => <button key={place.id} className={`map-pin game-map-pin pin-${place.color} ${selected.id === place.id ? 'active' : ''}`} style={{ left: `${place.x}%`, top: `${place.y}%` }} onClick={() => setSelected(place)} onDoubleClick={() => onOpenRoom(place)} aria-label={`Pilih ${place.name}; klik dua kali untuk masuk`} title={`${place.name} — klik untuk memilih, klik dua kali untuk masuk`}><span className="pin-icon"><span>{place.icon}</span></span><span className="pin-label">{place.name}</span><span className="pin-count"><Users size={10} /> {place.count}</span></button>)}
+            <div className="map-you game-map-you"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="map-avatar" /><span>{profile.name}</span></div>
             <div className="map-compass">N<br /><span>✦</span></div>
+            <div className="map-interaction-tip"><span className="tap-pulse" /> Klik ikon lokasi untuk melihat destinasi</div>
           </div>
-          <div className="map-caption"><span>✦ Peta ilustrasi dunia Kheewar</span><span>Geser dan pilih lokasi untuk melihat ruang</span></div>
+          <div className="map-caption"><span>✦ Peta petualangan 3D Kheewar</span><span>Setiap bangunan adalah ruang latihan yang bisa dimasuki</span></div>
         </div>
-        <aside className="destination-panel"><div className="destination-panel-head"><div><span className="panel-kicker">DESTINATION</span><h2>Tempat latihan</h2></div><span className="world-tag">WORLD 01</span></div>
+        <aside className="destination-panel"><div className="destination-panel-head"><div><span className="panel-kicker">DESTINATION · WORLD 01</span><h2>Pilih tempat latihan</h2></div><span className="world-tag">8 PLACES</span></div>
           <div className="place-list">{places.map((place) => <button key={place.id} className={selected.id === place.id ? 'place-row selected' : 'place-row'} onClick={() => setSelected(place)}><span className={`place-icon place-${place.color}`}>{place.icon}</span><span className="place-copy"><b>{place.name}</b><small>{place.subtitle}</small><em>{place.level}</em></span><span className="place-online"><i />{place.count}</span></button>)}</div>
-          <div className="selected-place-card"><div className="selected-place-banner"><span>{selected.icon}</span><span className="selected-place-type">{selected.type}</span></div><div className="selected-place-info"><span className="panel-kicker">RUANG TERPILIH</span><h3>{selected.name}</h3><p>{selected.detail}</p><div className="room-meta"><span><Users size={14} /> {selected.count} pengunjung demo</span><span><BookOpen size={14} /> {selected.level}</span></div><button className="primary-button enter-room-button" onClick={() => onOpenRoom(selected)}>Masuk ruang percakapan <ArrowRight size={16} /></button></div></div>
-          <div className="community-note"><Heart size={15} /><span>Jadilah teman bicara yang ramah. Hormati setiap pengguna dari negara dan latar belakang berbeda.</span></div>
+          <div className="selected-place-card game-selected-card"><div className={`selected-place-banner selected-${selected.color}`}><span>{selected.icon}</span><span className="selected-place-type">{selected.type}</span></div><div className="selected-place-info"><span className="panel-kicker">DESTINASI TERPILIH</span><h3>{selected.name}</h3><p>{selected.detail}</p><div className="room-meta"><span><Users size={14} /> {selected.count} pengunjung demo</span><span><BookOpen size={14} /> {selected.level}</span></div><button className="primary-button enter-room-button" onClick={() => onOpenRoom(selected)}>Masuk dunia 3D <ArrowRight size={16} /></button></div></div>
+          <div className="community-note"><Heart size={15} /><span>Jelajahi, pilih objek, lalu gunakan benda di sekitar sebagai bahan percakapan bahasa Arab.</span></div>
         </aside>
       </section>
-      <footer className="world-footer"><span>© 2026 Kheewar Virtual World</span><span>تعَلَّمْ · تَحَدَّثْ · تَعَارَفْ</span><span>Versi prototipe — ruang belum tersambung real-time</span></footer>
+      <footer className="world-footer"><span>© 2026 Kheewar Virtual World</span><span>تَعَلَّمْ · تَحَدَّثْ · تَعَارَفْ</span><span>Prototype — multiplayer akan dikonfigurasi berikutnya</span></footer>
     </main>
   );
 }
 
 function RoomScreen({ profile, place, onBack, onCustomize }) {
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'Kheewar Guide', text: 'أَهْلًا وَسَهْلًا! Selamat datang di ruang latihan. Coba mulai dengan salam dalam bahasa Arab.', system: true },
+    { id: 1, sender: 'Kheewar Guide', text: 'أَهْلًا وَسَهْلًا! Selamat datang. Klik benda-benda di dalam tempat ini untuk menemukan kosakata dan ide percakapan bahasa Arab.', system: true },
   ]);
   const [draft, setDraft] = useState('');
   const [micHint, setMicHint] = useState(false);
+  const [activeObject, setActiveObject] = useState(null);
+  const theme = roomThemes[place.id] || roomThemes.plaza;
+  const objects = roomObjects[place.id] || roomObjects.plaza;
+
   function send() {
     const text = draft.trim();
     if (!text) return;
     setMessages((old) => [...old, { id: Date.now(), sender: profile.name, text, own: true }]);
     setDraft('');
   }
+
   return (
-    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Ruang latihan · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span>{profile.name}</span></button></header>
-      <section className="room-layout"><div className="room-world-stage"><img src="/images/kheewar-world-map.webp" alt="Latar dunia Kheewar" /><div className="room-stage-shade" /><div className="room-scene-label"><span className="scene-live-dot" /> VIRTUAL MEETING PLACE</div><div className="room-stage-content"><div className="room-place-emblem">{place.icon}</div><h1>{place.name}</h1><p>{place.subtitle}</p><div className="room-character-stage"><div className="room-character-card"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="room-avatar" /><b>{profile.name}</b><small>Kamu · siap berbicara</small></div><div className="room-character-placeholder"><div className="placeholder-people"><span>👤</span><span>👤</span><span>👤</span></div><b>Teman bicara akan muncul di sini</b><small>Ruang ini menunggu pengguna lain bergabung</small></div></div></div><div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span></div></div>
-        <aside className="room-chat-panel"><div className="room-chat-head"><div><span className="panel-kicker">LIVE CONVERSATION</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> 1 / 8</span></div><div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div><div className="room-messages">{messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : 'Baru saja'}</small></div></div>)}</div><div className="room-prompt"><span>IDE KALIMAT</span><button onClick={() => setDraft('السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟')}>السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟</button><button onClick={() => setDraft('مِنْ أَيْنَ أَنْتَ؟')}>مِنْ أَيْنَ أَنْتَ؟</button></div><div className="room-composer"><button className={micHint ? 'room-mic active' : 'room-mic'} onClick={() => setMicHint((v) => !v)} title="Fitur suara akan dikonfigurasi"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Fitur mikrofon dan audio akan dihubungkan pada tahap konfigurasi berikutnya.</div>}<div className="room-prototype-warning">Mode pratinjau: pesan hanya tampil di browser ini, belum terkirim ke pengguna lain.</div></aside></section>
+    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="tiny" /><span>{profile.name}</span></button></header>
+      <section className="room-layout game-room-layout">
+        <div className={`room-world-stage game-room-stage scene-${place.id}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
+          <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
+          <div className="scene-far-hills" /><div className="scene-ground" /><div className="scene-pathway" />
+          <div className="scene-landmark">
+            <div className="landmark-roof" /><div className="landmark-awning" />
+            <div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div>
+            <div className="landmark-side" />
+          </div>
+          <div className="scene-tree tree-left">🌳</div><div className="scene-tree tree-right">🌲</div>
+          <div className="scene-scene-title"><span className="scene-live-dot" /> 3D INTERACTIVE DESTINATION <b>{place.name}</b></div>
+          <div className="scene-objects-hint">✦ Klik objek di sekitarmu untuk berinteraksi</div>
+          {objects.map((object) => <button key={object.id} className={activeObject?.id === object.id ? 'scene-object active' : 'scene-object'} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`}><span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span><span className="object-label">{object.label}</span></button>)}
+          <div className="scene-player"><Avatar type={profile.avatar} outfit={profile.outfit} accessory={profile.accessory} accessoryColor={profile.accessoryColor} hijabColor={profile.hijabColor} pantsColor={profile.pantsColor} hairStyle={profile.hairStyle} size="room-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
+          {activeObject && <div className="scene-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
+          <div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span><span>✦ Scene 3D interaktif</span></div>
+        </div>
+        <aside className="room-chat-panel"><div className="room-chat-head"><div><span className="panel-kicker">PRAKTIK BAHASA ARAB</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> 1 / 8</span></div><div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div><div className="room-messages">{messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : 'Baru saja'}</small></div></div>)}</div>
+          {activeObject && <div className="room-object-prompt"><span>OBJEK DIPILIH · {activeObject.label}</span><b dir="rtl">{activeObject.arabic}</b><small>{activeObject.meaning}</small></div>}
+          <div className="room-prompt"><span>IDE KALIMAT</span><button onClick={() => setDraft('السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟')}>السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟</button><button onClick={() => setDraft('مِنْ أَيْنَ أَنْتَ؟')}>مِنْ أَيْنَ أَنْتَ؟</button></div><div className="room-composer"><button className={micHint ? 'room-mic active' : 'room-mic'} onClick={() => setMicHint((v) => !v)} title="Fitur suara akan dikonfigurasi"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Fitur mikrofon dan audio akan dihubungkan pada tahap konfigurasi berikutnya.</div>}<div className="room-prototype-warning">Mode pratinjau: pesan masih tersimpan lokal, belum terkirim ke pengguna lain.</div></aside>
+      </section>
     </main>
   );
 }

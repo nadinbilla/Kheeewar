@@ -71,3 +71,11 @@ kheewar/
 - Ikhwan glasses are lowered slightly; Akhwat glasses retain their previous approved position.
 - Ikhwan headphones use a wider headband and larger ear cups; Akhwat headphone sizing remains unchanged.
 - Compact avatar previews use a wider SVG viewBox so the enlarged accessories are not clipped.
+
+
+## Kheewar 3D World Prototype
+- Replaced the old map with a custom low-poly 3D-style world illustration.
+- Eight clickable destinations: Home, Perpustakaan, Café, Lounge, Plaza, Souq/Market, Garden, and Study Hall.
+- Selecting a map marker or destination card updates the selected location; double-clicking a map marker enters it.
+- Each destination opens a themed game-like scene with clickable objects. Clicking an object reveals an Arabic phrase, Indonesian meaning, and a button to place the phrase in the chat composer.
+- The room chat remains a local prototype. It is not yet connected to other users in real time; a realtime backend such as Supabase is a later integration step.
