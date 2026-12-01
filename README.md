@@ -86,3 +86,11 @@ kheewar/
 The world screen now uses the supplied 16:9 Kheewar game-home artwork as its full-screen scene. Transparent accessible hit areas make the eight destination plaques clickable, while the left navigation, profile edit, coin/gem shortcuts, notifications, settings, and the large destination button open working prototype panels. The destination selector opens all eight rooms. Each room continues to use the existing interactive vocabulary scene and conversation UI.
 
 The map background is `public/images/kheewar-magical-learning-hub.webp`. The reference art includes baked-in decorative HUD elements; the profile name is overlaid dynamically, while the game-world illustration and decorative HUD are retained as the visual reference. Multiplayer and live currency persistence are not enabled in this frontend prototype.
+
+
+## Full-map alignment fix
+
+The desktop game home keeps the original map artwork at its native 16:9 aspect ratio.
+The image and all transparent destination/menu hit areas now share one centered artboard,
+so the browser no longer crops the top and bottom of the map while leaving click targets
+behind. Wide screens use a softly blurred map backdrop to fill the side margins.

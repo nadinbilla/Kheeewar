@@ -136,3 +136,80 @@
 .immersive-toast{position:fixed;z-index:60;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;padding:11px 16px;border:1px solid #ffffff70;border-radius:30px;background:#244b3be8;color:white;box-shadow:0 10px 30px #1c332e40;font-size:10px;font-weight:800;text-align:center}
 @media(max-width:900px){.immersive-world{height:auto;min-height:100vh;overflow-x:hidden;overflow-y:auto}.immersive-scene{position:relative;width:100%;height:auto;aspect-ratio:1672/941}.immersive-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.immersive-profile-name{padding:.7% 1%;gap:1px}.immersive-profile-name i{height:3px}.immersive-hotspot{border-radius:12px}.game-dialog{padding:22px}.immersive-accessibility-hint{display:none}}
 @media(max-width:560px){.immersive-scene{min-height:310px;aspect-ratio:1672/941}.immersive-profile-name{border-radius:0 9px 9px 0}.immersive-profile-name b{font-size:clamp(7px,2vw,11px)}.immersive-profile-name span{font-size:clamp(6px,1.5vw,8px)}.profile-edit-hotspot{border-radius:8px}.choose-destination-hotspot{border-radius:14px}.game-dialog{padding:21px 16px;border-radius:19px}.destination-dialog-grid{gap:7px}.destination-dialog-place{grid-template-columns:34px 1fr 13px;column-gap:7px;padding:8px}.destination-dialog-place>span{width:34px;height:34px;font-size:18px;border-radius:10px}.destination-dialog-place>b{font-size:8px}.destination-dialog-place>small,.destination-dialog-place>em{font-size:6px}.destination-dialog-place>svg{width:12px}.game-dialog h2{font-size:20px}.game-dialog>p{font-size:9px}}
+
+
+/* Desktop game canvas: preserve the original 16:9 map artwork and keep every
+   transparent hit target in the exact same coordinate system as the image. */
+@media (min-width: 901px) {
+  .immersive-world {
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #234a38;
+  }
+
+  .immersive-world::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: -28px;
+    background: url("/images/kheewar-magical-learning-hub.webp") center / cover no-repeat;
+    filter: blur(18px) brightness(.58) saturate(.9);
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .immersive-scene {
+    position: absolute;
+    z-index: 1;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: min(100vw, 177.79vh);
+    height: min(100vh, 56.28vw);
+    aspect-ratio: 1672 / 941;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    isolation: isolate;
+    background: #315f48;
+    box-shadow: 0 18px 70px #102b1f66;
+  }
+
+  .immersive-map-art {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: center;
+  }
+
+  .immersive-profile-name,
+  .immersive-hotspot,
+  .destination-hotspots,
+  .immersive-sidebar {
+    box-sizing: border-box;
+  }
+}
+
+/* Keep the full game artwork visible on compact screens too. */
+@media (max-width: 900px) {
+  .immersive-world {
+    background: #234a38;
+  }
+
+  .immersive-scene {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1672 / 941;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .immersive-map-art {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: center;
+  }
+}
