@@ -34,15 +34,15 @@ Open the local URL printed by Vite (normally http://localhost:5173).
 2. Upload the contents of this folder to the repository root. `package.json` and `index.html` must be at the root.
 3. Import the repository in Vercel.
 4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`. These settings are also declared in `vercel.json`.
-5. Deploy. No environment variables are needed for this front-end prototype.
+5. Deploy. The visual prototype can run without environment variables; Supabase environment variables are required to activate live room presence, chat, and voice-call signaling.
 
 ## Important prototype limitations
 
 This version is a visual and interaction prototype, not yet a production multiplayer application:
 
 - Sign-up does not create a secure server account. The profile name and email are saved only in this browser. The password is validated in the form but is deliberately not stored or sent anywhere.
-- The room chat is local preview only. Messages are not broadcast to other visitors and the online counts are illustrative sample values.
-- Voice chat, real-time messaging, room presence, moderation, and cross-device profile sync are not connected yet.
+- Without Supabase environment variables, room chat stays in local preview mode and the app does not fabricate online users.
+- Live room presence, broadcast chat, and one-to-one voice calling activate after the Supabase setup described below. Production moderation, account persistence, and stronger abuse controls remain additional deployment tasks.
 
 ## Recommended next integration
 
@@ -136,3 +136,44 @@ Peta juga menerima lapisan warna lembut dari palet avatar yang dipilih. Ketika p
 5. Klik salah satu destinasi dan amati jalur, tiga petunjuk langkah, serta pergerakan karakter.
 6. Jalankan `npm run build` sebelum mengunggah isi folder proyek ke repository GitHub.
 
+
+
+## Study Hall 3D artwork and destination-only multiplayer
+
+The Study Hall scene now uses a dedicated 3D classroom illustration in `public/images/study-hall-3d.png`, matching the warm, polished game-art direction of the Kheewar home screen. Interactive hotspots sit over real classroom objects rather than displaying large emoji props. The room includes the classroom board, wall clock, teacher desk, student desks, books, stationery, paper plane, backpack, bookshelf, and windows.
+
+### Enable real users in each destination
+
+The frontend uses Supabase Auth and Supabase Realtime. Every destination has a separate channel named `destination:<place-id>`. Presence, chat messages, and voice-call signaling travel only through the active destination channel. Leaving a destination unsubscribes from that channel. The room member list is populated from live presence; the application does not invent sample online users.
+
+1. Create a Supabase project.
+2. In Supabase, enable **Anonymous Sign-Ins** under Authentication providers. The current Kheewar prototype still uses its local profile form, while Supabase issues a separate anonymous realtime identity for each browser session.
+3. Open the Supabase SQL Editor and run `supabase/realtime-policies.sql`.
+4. Copy `.env.example` to `.env` and fill in the Supabase project URL and publishable/anon key:
+
+   ```env
+   VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+   ```
+
+5. Install and run the project again:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+6. Add the same two environment variables in Vercel Project Settings > Environment Variables, then redeploy.
+
+### Voice calling
+
+A user can call another user only when both users appear in the same destination's live member list. The prototype uses browser WebRTC audio with Supabase Realtime as the signaling channel. The recipient must accept the incoming call and grant microphone permission. Calls are one-to-one; the room chat and member presence support multiple users.
+
+The included WebRTC configuration uses a public STUN server for initial testing. Some networks and restrictive NAT/firewall environments require a TURN relay server for reliable calls. For production, configure a TURN service and issue short-lived TURN credentials from a server endpoint. Do not place permanent TURN secrets or Supabase service-role keys in `VITE_` variables or browser code.
+
+### Current integration boundaries
+
+- Real-time presence and chat require the Supabase project settings above. Without them, the app explicitly shows preview mode.
+- Voice calls use one-to-one WebRTC and require HTTPS (Vercel provides HTTPS), microphone permission, and a working network path between peers.
+- The current signup form is still a local prototype. Supabase anonymous auth supplies the realtime identity, not a permanent email/password account. A production release should connect the signup form to Supabase Auth and add profile persistence, blocking/reporting, moderation, rate limits, and destination membership controls.
+- The SQL policies permit authenticated app users to use Kheewar destination topics. A production deployment should add stronger authorization, abuse controls, and a TURN relay before opening the rooms publicly.

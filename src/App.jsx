@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { joinDestinationRoom } from './lib/roomRealtime.js';
 import {
   ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
   Compass, DoorOpen, Glasses, Globe2, Heart, LockKeyhole, LogOut, Mail,
@@ -113,17 +114,17 @@ const roomObjects = {
     { id: 'bench', label: 'Bangku', icon: '🪑', x: 80, y: 56, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
   ],
   study: [
-    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 24, y: 28, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
-    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 50, y: 16, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
-    { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 49, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
-    { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 31, y: 64, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
-    { id: 'books', label: 'Tumpukan buku', icon: '📚', x: 70, y: 59, arabic: 'هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ', meaning: 'Ini tumpukan buku pelajaran yang tebal.' },
-    { id: 'notes', label: 'Kertas catatan', icon: '📝', x: 44, y: 73, arabic: 'هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ', meaning: 'Ini catatan kecil untuk menulis poin penting.' },
-    { id: 'paperPlane', label: 'Pesawat kertas', icon: '🛩️', x: 63, y: 71, arabic: 'لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ', meaning: 'Jangan melempar pesawat kertas di kelas.' },
-    { id: 'stationery', label: 'Pensil & penggaris', icon: '✏️', x: 20, y: 79, arabic: 'عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ', meaning: 'Saya punya pensil dan penggaris di atas meja.' },
-    { id: 'bag', label: 'Tas ransel', icon: '🎒', x: 79, y: 78, arabic: 'الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ', meaning: 'Tas ransel berada di bawah kursi.' },
-    { id: 'bookshelf', label: 'Rak buku', icon: '🗃️', x: 86, y: 46, arabic: 'تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ', meaning: 'Rak buku berada di sisi ruangan.' },
-    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 14, y: 43, arabic: 'أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا', meaning: 'Aku melihat ke luar jendela dan sedikit melamun.' },
+    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 28, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
+    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 50, y: 11, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
+    { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 44, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
+    { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 48, y: 68, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
+    { id: 'books', label: 'Tumpukan buku', icon: '📚', x: 77, y: 60, arabic: 'هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ', meaning: 'Ini tumpukan buku pelajaran yang tebal.' },
+    { id: 'notes', label: 'Kertas catatan', icon: '📝', x: 33, y: 70, arabic: 'هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ', meaning: 'Ini catatan kecil untuk menulis poin penting.' },
+    { id: 'paperPlane', label: 'Pesawat kertas', icon: '🛩️', x: 64, y: 69, arabic: 'لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ', meaning: 'Jangan melempar pesawat kertas di kelas.' },
+    { id: 'stationery', label: 'Pensil & penggaris', icon: '✏️', x: 19, y: 82, arabic: 'عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ', meaning: 'Saya punya pensil dan penggaris di atas meja.' },
+    { id: 'bag', label: 'Tas ransel', icon: '🎒', x: 82, y: 82, arabic: 'الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ', meaning: 'Tas ransel berada di bawah kursi.' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '🗃️', x: 91, y: 45, arabic: 'تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ', meaning: 'Rak buku berada di sisi ruangan.' },
+    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 9, y: 36, arabic: 'أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا', meaning: 'Aku melihat ke luar jendela dan sedikit melamun.' },
   ],
 };
 
@@ -146,24 +147,7 @@ const practiceScenarios = {
   },
 };
 
-const callPartners = [
-  {
-    id: 'native',
-    title: 'Teman luar negeri',
-    tag: 'Arab speaker',
-    desc: 'Mode telepon dengan penutur Arab ramah untuk melatih speaking dan listening.',
-    starter: 'مَرْحَبًا! أَنَا صَدِيقُكَ مِنْ خَارِجِ إِنْدُونِيسِيَا. مَاذَا تَدْرُسُ الْيَوْمَ؟',
-    preview: 'Halo! Saya temanmu dari luar Indonesia. Apa yang kamu pelajari hari ini?',
-  },
-  {
-    id: 'indo',
-    title: 'Partner Indonesia',
-    tag: 'Practice buddy',
-    desc: 'Latihan santai dengan teman Indonesia yang juga sedang belajar bahasa Arab.',
-    starter: 'هَلْ نَتَدَرَّبُ عَلَى الْمُحَادَثَةِ الْيَوْمَ؟ أُرِيدُ أَنْ أُحَسِّنَ نُطْقِي.',
-    preview: 'Ayo latihan percakapan hari ini. Aku ingin memperbaiki pengucapanku.',
-  },
-];
+
 
 const outfits = [
   { id: 'rose', name: 'Rose pink', desc: 'Lembut & ceria', color: '#ed8fb4', light: '#ffd0e1', dark: '#bd5d86', swatch: '#ed8fb4' },
@@ -900,17 +884,36 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
 function RoomScreen({ profile, place, onBack, onCustomize }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Klik benda-benda di dalam tempat ini untuk menemukan kosakata, ide percakapan, dan latihan speaking.`, system: true },
+    { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Pilih objek untuk mempelajari kosakata, lalu ajak teman yang sedang berada di ruangan ini untuk bercakap-cakap.`, system: true },
   ]);
   const [draft, setDraft] = useState('');
-  const [micHint, setMicHint] = useState(false);
   const [activeObject, setActiveObject] = useState(null);
-  const [selectedPartner, setSelectedPartner] = useState(callPartners[0]);
-  const [callActive, setCallActive] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [roomUserId, setRoomUserId] = useState('');
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [connectionMessage, setConnectionMessage] = useState('Menghubungkan ke ruang bersama...');
+  const [voiceState, setVoiceState] = useState('idle');
+  const [voicePeerName, setVoicePeerName] = useState('');
+  const [incomingCall, setIncomingCall] = useState(null);
+  const [muted, setMuted] = useState(false);
+  const [remoteStream, setRemoteStream] = useState(null);
+  const [micHint, setMicHint] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [toast, setToast] = useState('');
   const theme = roomThemes[place.id] || roomThemes.plaza;
   const objects = roomObjects[place.id] || roomObjects.plaza;
   const recognitionRef = useRef(null);
+  const roomConnectionRef = useRef(null);
+  const signalHandlerRef = useRef(null);
+  const roomUserIdRef = useRef('');
+  const peerConnectionRef = useRef(null);
+  const localStreamRef = useRef(null);
+  const remoteAudioRef = useRef(null);
+  const voiceCallRef = useRef(null);
+  const pendingIceRef = useRef([]);
+  const isStudyHall = place.id === 'study';
+
+  roomUserIdRef.current = roomUserId;
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -934,14 +937,215 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }, []);
 
   useEffect(() => {
-    setMessages([
-      { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Klik benda-benda di dalam tempat ini untuk menemukan kosakata, ide percakapan, dan latihan speaking.`, system: true },
-    ]);
-    setDraft('');
-    setActiveObject(null);
-    setCallActive(false);
-    setSelectedPartner(callPartners[0]);
-  }, [place.id, place.name]);
+    if (remoteAudioRef.current && remoteStream) {
+      remoteAudioRef.current.srcObject = remoteStream;
+      remoteAudioRef.current.play?.().catch(() => {});
+    }
+  }, [remoteStream]);
+
+  function sendVoiceSignal(payload) {
+    const connection = roomConnectionRef.current;
+    if (!connection?.connected) return Promise.resolve(false);
+    return connection.sendSignal({
+      ...payload,
+      from: roomUserIdRef.current,
+      roomId: place.id,
+    });
+  }
+
+  function closeVoiceCall(notifyPeer = false) {
+    const currentCall = voiceCallRef.current;
+    if (notifyPeer && currentCall) {
+      sendVoiceSignal({ type: 'call-end', to: currentCall.peerId, callId: currentCall.callId }).catch(() => {});
+    }
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.onicecandidate = null;
+      peerConnectionRef.current.ontrack = null;
+      peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
+    }
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => track.stop());
+      localStreamRef.current = null;
+    }
+    if (remoteAudioRef.current) remoteAudioRef.current.srcObject = null;
+    setRemoteStream(null);
+    setIncomingCall(null);
+    setVoiceState('idle');
+    setVoicePeerName('');
+    setMuted(false);
+    voiceCallRef.current = null;
+    pendingIceRef.current = [];
+  }
+
+  async function createPeerConnection(peerId, callId) {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Browser ini belum mendukung akses mikrofon. Gunakan Chrome atau Edge melalui HTTPS.');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+    localStreamRef.current = stream;
+    const pc = new RTCPeerConnection({
+      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+    });
+    peerConnectionRef.current = pc;
+    stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    pc.onicecandidate = (event) => {
+      if (!event.candidate || voiceCallRef.current?.callId !== callId) return;
+      sendVoiceSignal({
+        type: 'ice',
+        to: peerId,
+        callId,
+        candidate: event.candidate.toJSON(),
+      }).catch(() => {});
+    };
+    pc.ontrack = (event) => {
+      const streamFromPeer = event.streams?.[0];
+      if (streamFromPeer) {
+        setRemoteStream(streamFromPeer);
+        setVoiceState('active');
+      }
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') setVoiceState('active');
+      if (pc.connectionState === 'failed') {
+        setToast('Koneksi suara gagal. Coba panggil ulang.');
+        closeVoiceCall(false);
+      }
+    };
+    return pc;
+  }
+
+  async function flushPendingIce(pc) {
+    if (!pc?.remoteDescription) return;
+    const pending = [...pendingIceRef.current];
+    pendingIceRef.current = [];
+    for (const candidate of pending) {
+      try { await pc.addIceCandidate(candidate); } catch {}
+    }
+  }
+
+  async function handleVoiceSignal(payload) {
+    if (!payload || payload.to !== roomUserIdRef.current) return;
+    try {
+      if (payload.type === 'call-invite') {
+        if (voiceCallRef.current || incomingCall) {
+          sendVoiceSignal({ type: 'call-reject', to: payload.from, callId: payload.callId, reason: 'busy' }).catch(() => {});
+          return;
+        }
+        setIncomingCall(payload);
+        return;
+      }
+
+      if (payload.type === 'call-accept') {
+        if (voiceCallRef.current?.callId !== payload.callId || voiceCallRef.current.role !== 'caller') return;
+        setVoiceState('connecting');
+        const pc = await createPeerConnection(payload.from, payload.callId);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await sendVoiceSignal({ type: 'offer', to: payload.from, callId: payload.callId, sdp: pc.localDescription });
+        return;
+      }
+
+      if (payload.type === 'offer') {
+        if (voiceCallRef.current?.callId !== payload.callId || voiceCallRef.current.role !== 'callee') return;
+        const pc = peerConnectionRef.current;
+        if (!pc) return;
+        await pc.setRemoteDescription(payload.sdp);
+        await flushPendingIce(pc);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await sendVoiceSignal({ type: 'answer', to: payload.from, callId: payload.callId, sdp: pc.localDescription });
+        return;
+      }
+
+      if (payload.type === 'answer') {
+        if (voiceCallRef.current?.callId !== payload.callId) return;
+        const pc = peerConnectionRef.current;
+        if (!pc) return;
+        await pc.setRemoteDescription(payload.sdp);
+        await flushPendingIce(pc);
+        setVoiceState('active');
+        return;
+      }
+
+      if (payload.type === 'ice') {
+        if (voiceCallRef.current?.callId !== payload.callId) return;
+        const pc = peerConnectionRef.current;
+        if (!pc || !payload.candidate) return;
+        if (pc.remoteDescription) await pc.addIceCandidate(payload.candidate);
+        else pendingIceRef.current.push(payload.candidate);
+        return;
+      }
+
+      if (payload.type === 'call-reject') {
+        setToast('Panggilan ditolak atau pengguna sedang sibuk.');
+        closeVoiceCall(false);
+        return;
+      }
+
+      if (payload.type === 'call-end') {
+        setToast('Panggilan telah berakhir.');
+        closeVoiceCall(false);
+      }
+    } catch (error) {
+      setToast(error?.message || 'Terjadi masalah saat menghubungkan panggilan.');
+      closeVoiceCall(false);
+    }
+  }
+
+  signalHandlerRef.current = handleVoiceSignal;
+
+  useEffect(() => {
+    let active = true;
+    setConnectionStatus('connecting');
+    setConnectionMessage('Menghubungkan ke ruang bersama...');
+    setMembers([]);
+    setRoomUserId('');
+    setMessages([{ id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Percakapan di sini hanya ditujukan kepada anggota yang sedang berada di destinasi ini.`, system: true }]);
+
+    joinDestinationRoom({
+      placeId: place.id,
+      profile,
+      onMembers: (nextMembers) => { if (active) setMembers(nextMembers); },
+      onMessage: (payload) => {
+        if (!active) return;
+        setMessages((old) => [...old, {
+          id: payload.id || `${payload.userId}-${Date.now()}`,
+          sender: payload.sender || 'Pengguna Kheewar',
+          text: payload.text || '',
+          own: false,
+        }]);
+      },
+      onSignal: (payload) => signalHandlerRef.current?.(payload),
+    }).then((connection) => {
+      if (!active) { connection.leave(); return; }
+      roomConnectionRef.current = connection;
+      setRoomUserId(connection.userId);
+      if (connection.connected) {
+        setConnectionStatus('connected');
+        setConnectionMessage('Kamu terhubung dengan anggota di destinasi ini.');
+      } else {
+        setConnectionStatus('offline');
+        setConnectionMessage('Mode pratinjau. Hubungkan Supabase untuk melihat pengguna lain secara langsung.');
+      }
+    }).catch((error) => {
+      if (!active) return;
+      setConnectionStatus('error');
+      setConnectionMessage(error?.message || 'Koneksi ruang belum berhasil. Periksa konfigurasi Supabase.');
+    });
+
+    return () => {
+      active = false;
+      closeVoiceCall(true);
+      if (roomConnectionRef.current) {
+        roomConnectionRef.current.leave();
+        roomConnectionRef.current = null;
+      }
+    };
+  }, [place.id]);
 
   useEffect(() => {
     if (!activeObject) return;
@@ -950,24 +1154,37 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       return [...old, {
         id: `${activeObject.id}-${Date.now()}`,
         sender: 'Kheewar Guide',
-        text: `${activeObject.arabic}
-${activeObject.meaning}`,
+        text: `${activeObject.arabic}\n${activeObject.meaning}`,
         system: true,
         objectId: activeObject.id,
       }];
     });
   }, [activeObject]);
 
-  function send() {
+  async function send() {
     const text = draft.trim();
     if (!text) return;
-    setMessages((old) => [...old, { id: Date.now(), sender: profile.name, text, own: true }]);
+    const message = {
+      id: `${roomUserId || 'local'}-${Date.now()}`,
+      userId: roomUserId,
+      sender: profile.name,
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    setMessages((old) => [...old, { ...message, own: true }]);
     setDraft('');
+    if (roomConnectionRef.current?.connected) {
+      try { await roomConnectionRef.current.sendMessage(message); }
+      catch { setToast('Pesan belum terkirim. Periksa koneksi internet.'); }
+    } else {
+      setToast('Pesan tersimpan di pratinjau perangkat ini. Hubungkan Supabase untuk chat bersama.');
+    }
   }
 
   function toggleMic() {
     if (!recognitionRef.current) {
       setMicHint(true);
+      setToast('Browser belum mendukung pengenalan suara Arab.');
       return;
     }
     if (isListening) {
@@ -977,27 +1194,66 @@ ${activeObject.meaning}`,
     }
     setMicHint(true);
     setIsListening(true);
+    try { recognitionRef.current.start(); }
+    catch { setIsListening(false); }
+  }
+
+  async function callMember(member) {
+    if (!roomConnectionRef.current?.connected) {
+      setToast('Hubungkan Supabase terlebih dahulu untuk menelepon anggota ruangan.');
+      return;
+    }
+    if (voiceCallRef.current || incomingCall) {
+      setToast('Selesaikan panggilan yang sedang berlangsung terlebih dahulu.');
+      return;
+    }
+    const callId = `${roomUserIdRef.current}-${Date.now()}`;
+    voiceCallRef.current = { callId, peerId: member.userId, role: 'caller' };
+    setVoicePeerName(member.name || 'Teman Kheewar');
+    setVoiceState('calling');
     try {
-      recognitionRef.current.start();
+      await sendVoiceSignal({ type: 'call-invite', to: member.userId, callId, fromName: profile.name });
     } catch {
-      setIsListening(false);
+      closeVoiceCall(false);
+      setToast('Undangan panggilan gagal dikirim.');
     }
   }
 
-  function startCall(partner) {
-    setSelectedPartner(partner);
-    setCallActive(true);
-    setMessages((old) => [
-      ...old,
-      { id: `call-${Date.now()}`, sender: partner.title, text: partner.starter, remote: true },
-    ]);
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      const utterance = new SpeechSynthesisUtterance(partner.starter);
-      utterance.lang = 'ar-SA';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
+  async function acceptCall() {
+    if (!incomingCall) return;
+    const invite = incomingCall;
+    voiceCallRef.current = { callId: invite.callId, peerId: invite.from, role: 'callee' };
+    setVoicePeerName(invite.fromName || 'Teman Kheewar');
+    setVoiceState('connecting');
+    setIncomingCall(null);
+    try {
+      await createPeerConnection(invite.from, invite.callId);
+      await sendVoiceSignal({ type: 'call-accept', to: invite.from, callId: invite.callId });
+    } catch (error) {
+      sendVoiceSignal({ type: 'call-reject', to: invite.from, callId: invite.callId, reason: 'microphone-unavailable' }).catch(() => {});
+      closeVoiceCall(false);
+      setToast(error?.message || 'Mikrofon tidak dapat diakses.');
     }
   }
+
+  function rejectCall() {
+    if (!incomingCall) return;
+    sendVoiceSignal({ type: 'call-reject', to: incomingCall.from, callId: incomingCall.callId }).catch(() => {});
+    setIncomingCall(null);
+  }
+
+  function hangUp() {
+    closeVoiceCall(true);
+  }
+
+  function toggleMute() {
+    const nextMuted = !muted;
+    localStreamRef.current?.getAudioTracks().forEach((track) => { track.enabled = !nextMuted; });
+    setMuted(nextMuted);
+  }
+
+  const otherMembers = members.filter((member) => member.userId && member.userId !== roomUserId);
+  const roomStatusLabel = connectionStatus === 'connected' ? 'LIVE' : connectionStatus === 'connecting' ? 'MENGHUBUNGKAN' : connectionStatus === 'error' ? 'KONEKSI GAGAL' : 'PRATINJAU';
 
   return (
     <main className="room-page">
@@ -1007,94 +1263,90 @@ ${activeObject.meaning}`,
         <button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name}</span></button>
       </header>
 
-      <section className="room-layout game-room-layout">
-        <div className={`room-world-stage game-room-stage scene-${place.id}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
-          <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
-          <div className="scene-far-hills" /><div className="scene-ground" />
-          {place.id === 'study' ? (
-            <div className="study-room-set" aria-hidden="true">
-              <div className="study-back-wall" />
-              <div className="study-floor" />
-              <div className="study-board-panel">
-                <div className="study-clock"><span>10:10</span></div>
-                <div className="study-board">TENANG <small>QUIET</small></div>
-                <div className="teacher-desk"><span className="teacher-desk-top" /><span className="teacher-desk-front" /><span className="teacher-book-stack" /></div>
-              </div>
-              <div className="study-window window-a"><div className="window-sky" /></div>
-              <div className="study-window window-b"><div className="window-sky" /></div>
-              <div className="study-bookshelf"><span className="shelf-label">Rak buku</span></div>
-              <div className="study-row row-a"><span className="student-desk" /><span className="student-desk" /><span className="student-desk" /></div>
-              <div className="study-row row-b"><span className="student-desk" /><span className="student-desk" /><span className="student-desk" /></div>
-              <div className="study-row row-c"><span className="student-desk" /><span className="student-desk" /></div>
-              <div className="paper-plane-trail"><i className="plane-dot" /><i className="plane-dot" /><i className="plane-dot" /></div>
-            </div>
+      <section className="room-layout game-room-layout multiplayer-room-layout">
+        <div className={`room-world-stage game-room-stage scene-${place.id} ${isStudyHall ? 'study-hall-stage' : ''}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
+          {isStudyHall ? (
+            <img className="study-hall-backdrop" src="/images/study-hall-3d.png" alt="Interior 3D Study Hall Kheewar" />
           ) : (
             <>
-              <div className="scene-pathway" />
-              <div className="scene-landmark">
-                <div className="landmark-roof" /><div className="landmark-awning" />
-                <div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div>
-                <div className="landmark-side" />
-              </div>
+              <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
+              <div className="scene-far-hills" /><div className="scene-ground" /><div className="scene-pathway" />
+              <div className="scene-landmark"><div className="landmark-roof" /><div className="landmark-awning" /><div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div><div className="landmark-side" /></div>
               <div className="scene-tree tree-left">🌳</div><div className="scene-tree tree-right">🌲</div>
             </>
           )}
-          <div className="scene-scene-title"><span className="scene-live-dot" /> 3D INTERACTIVE DESTINATION <b>{place.name}</b></div>
-          <div className="scene-objects-hint">✦ Klik objek di sekitarmu untuk berinteraksi</div>
+
+          <div className={`scene-scene-title ${isStudyHall ? 'study-scene-title' : ''}`}><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
+          <div className={`scene-objects-hint ${isStudyHall ? 'study-scene-hint' : ''}`}>✦ Klik benda untuk belajar kosakata dan kalimat Arab</div>
+
           {objects.map((object) => (
-            <button key={object.id} className={activeObject?.id === object.id ? 'scene-object active' : 'scene-object'} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`}>
-              <span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span><span className="object-label">{object.label}</span>
+            <button key={object.id} className={`${isStudyHall ? 'study-hotspot' : 'scene-object'} ${activeObject?.id === object.id ? 'active' : ''}`} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`} title={object.label}>
+              {!isStudyHall && <><span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span></>}
+              <span className="object-label">{object.label}</span>
             </button>
           ))}
-          <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'} ${place.id === 'study' ? 'study-player' : ''}`}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
-          {activeObject && <div className="scene-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
-          <div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span><span>✦ Scene 3D interaktif</span></div>
-        </div>
 
-        <aside className="room-chat-panel">
-          <div className="room-chat-head"><div><span className="panel-kicker">PRAKTIK BAHASA ARAB</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> {callActive ? '2 / 8' : '1 / 8'}</span></div>
-          <div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div>
-
-          <div className="practice-call-card">
-            <div className="practice-call-head">
-              <div><span>VOICE PRACTICE</span><b>Latihan lewat mikrofon seperti telepon</b></div>
-              <em>{callActive ? 'Tersambung' : 'Siap'}</em>
-            </div>
-            <div className="partner-pills">
-              {callPartners.map((partner) => (
-                <button key={partner.id} className={selectedPartner.id === partner.id ? 'partner-pill active' : 'partner-pill'} onClick={() => setSelectedPartner(partner)}>
-                  <b>{partner.title}</b><small>{partner.tag}</small>
-                </button>
+          {isStudyHall ? (
+            <div className="study-players-layer">
+              <div className="study-person current-person"><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu</small></div>
+              {otherMembers.slice(0, 3).map((member, index) => (
+                <div className={`study-person guest-person guest-${index + 1}`} key={member.userId}>
+                  <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
+                  <b>{member.name || 'Teman Kheewar'}</b><small>{member.avatar === 'ikhwan' ? 'Ikhwan' : 'Akhwat'}</small>
+                </div>
               ))}
             </div>
-            <p>{selectedPartner.desc}</p>
-            <div className="call-actions-row">
-              <button className="call-action primary" onClick={() => startCall(selectedPartner)}>📞 Mulai telepon</button>
-              <button className="call-action" onClick={toggleMic}>{isListening ? '🎙️ Mendengarkan...' : '🎤 Aktifkan mic'}</button>
-            </div>
-            <small className="call-preview">Contoh partner: {selectedPartner.preview}</small>
-          </div>
+          ) : (
+            <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
+          )}
 
-          <div className="scenario-card">
-            <span>{scenario.title}</span>
+          {activeObject && <div className={`scene-object-detail ${isStudyHall ? 'study-object-detail' : ''}`}><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
+
+          <div className={`room-stage-bottom ${isStudyHall ? 'study-stage-bottom' : ''}`}><span><Users size={15} /> {members.length || 1} orang di ruangan</span><span><ShieldCheck size={15} /> Ruang {place.name}</span><span>✦ Interaksi bahasa Arab</span></div>
+        </div>
+
+        <aside className="room-chat-panel multiplayer-chat-panel">
+          <div className="room-chat-head"><div><span className="panel-kicker">DESTINASI · {place.name.toUpperCase()}</span><h2>Teman satu ruangan</h2></div><span className={`room-count ${connectionStatus}`}><i /> {members.length || 1} orang</span></div>
+          <div className="room-safety-note"><ShieldCheck size={15} /><span>Chat dan panggilan hanya dikirim melalui kanal destinasi {place.name}. Saat keluar, koneksi ruangan terputus.</span></div>
+
+          <section className="room-members-card">
+            <div className="room-members-heading"><b><Users size={14} /> Anggota sedang online</b><span>{members.length || 1}/8</span></div>
+            <div className="room-member-row self-member"><WorldAvatar profile={profile} size="tiny" /><div className="room-member-copy"><b>{profile.name} <small>• Kamu</small></b><span>Sedang berada di {place.name}</span></div><span className="member-online-dot" /></div>
+            {otherMembers.map((member) => (
+              <div className="room-member-row" key={member.userId}>
+                <WorldAvatar profile={member} size="tiny" />
+                <div className="room-member-copy"><b>{member.name || 'Teman Kheewar'}</b><span>Anggota {place.name}</span></div>
+                <button className="member-call-button" onClick={() => callMember(member)} disabled={voiceState !== 'idle' || connectionStatus !== 'connected'} title={`Panggil ${member.name}`}> <Mic size={13} /> Panggil</button>
+              </div>
+            ))}
+            {otherMembers.length === 0 && <p className="room-empty-members">Belum ada teman lain di sini. Saat pengguna lain masuk ke {place.name}, namanya akan muncul otomatis.</p>}
+            {connectionStatus !== 'connected' && <p className="room-connection-note">{connectionMessage}</p>}
+          </section>
+
+          {incomingCall && <div className="incoming-call-card"><span>📞 Panggilan masuk</span><b>{incomingCall.fromName || 'Teman Kheewar'} ingin berbicara</b><div><button onClick={acceptCall}>Terima</button><button onClick={rejectCall}>Tolak</button></div></div>}
+          {voiceState !== 'idle' && <div className="active-call-card"><div><span className="call-wave">●</span><b>{voiceState === 'calling' ? 'Memanggil' : voiceState === 'connecting' ? 'Menghubungkan suara' : 'Sedang berbicara'}</b><small>{voicePeerName}</small></div><div className="active-call-actions"><button onClick={toggleMute} className={muted ? 'muted' : ''}>{muted ? 'Buka mic' : 'Mute'}</button><button onClick={hangUp} className="hangup-button">Akhiri</button></div></div>}
+          <audio ref={remoteAudioRef} autoPlay playsInline className="remote-audio-element" />
+
+          <div className="scenario-card multiplayer-scenario-card">
+            <span>CONTOH PERCAKAPAN · LATIHAN PEMBUKA</span>
             <div className="scenario-samples">
-              {scenario.samples.map((item, index) => (
-                <button key={`${item.arabic}-${index}`} className="scenario-chip" onClick={() => setDraft(item.arabic)}>
-                  <b dir="rtl">{item.arabic}</b>
-                  <small>{item.meaning}</small>
-                </button>
+              {scenario.samples.slice(0, 3).map((item, index) => (
+                <button key={`${item.arabic}-${index}`} className="scenario-chip" onClick={() => setDraft(item.arabic)}><b dir="rtl">{item.arabic}</b><small>{item.meaning}</small></button>
               ))}
             </div>
           </div>
 
           <div className="room-messages">
-            {messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : message.remote ? 'room-message remote' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : message.remote ? '📞' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : message.remote ? 'Partner telepon' : 'Baru saja'}</small></div></div>)}
+            {messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : message.own ? 'Kamu' : 'Anggota ruangan'}</small></div></div>)}
           </div>
           {activeObject && <div className="room-object-prompt"><span>OBJEK DIPILIH · {activeObject.label}</span><b dir="rtl">{activeObject.arabic}</b><small>{activeObject.meaning}</small></div>}
-          <div className="room-prompt"><span>IDE KALIMAT</span>{scenario.prompts.map((prompt) => <button key={prompt} onClick={() => setDraft(prompt)}>{prompt}</button>)}</div>
-          <div className="room-composer"><button className={micHint || isListening ? 'room-mic active' : 'room-mic'} onClick={toggleMic} title="Gunakan mikrofon untuk latihan suara"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis atau ucapkan pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Mic aktif untuk latihan suara. Jika browser mendukung, ucapanmu akan masuk ke kolom chat secara otomatis.</div>}<div className="room-prototype-warning">Mode pratinjau: percakapan telepon dan chat masih simulasi lokal, tetapi alur UI sudah siap dikembangkan ke realtime.</div>
+          <div className="room-prompt"><span>IDE KALIMAT</span>{scenario.prompts.slice(0, 3).map((prompt) => <button key={prompt} onClick={() => setDraft(prompt)}>{prompt}</button>)}</div>
+          <div className="room-composer"><button className={isListening ? 'room-mic active' : 'room-mic'} onClick={toggleMic} title="Dikte bahasa Arab"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis pesan untuk teman di ruangan ini..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>
+          {micHint && <div className="mic-placeholder-note">Gunakan mikrofon untuk mendikte kalimat bahasa Arab. Panggilan suara langsung tersedia melalui tombol Panggil pada anggota ruangan.</div>}
+          <div className="room-prototype-warning">{connectionStatus === 'connected' ? `Kamu terhubung ke kanal ${place.id}. Pesan dan sinyal panggilan hanya diteruskan ke anggota kanal ini.` : 'Mode pratinjau lokal. Tambahkan konfigurasi Supabase untuk mengaktifkan anggota online, chat realtime, dan panggilan suara antarpengguna.'}</div>
         </aside>
       </section>
+      {toast && <div className="toast"><Check size={16} />{toast}<button onClick={() => setToast('')} aria-label="Tutup notifikasi"><X size={13} /></button></div>}
     </main>
   );
 }
@@ -1110,8 +1362,10 @@ export default function App() {
   }, [profile]);
 
   function continueFromAuth(nextProfile) {
-    setProfile(nextProfile);
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
+    const identity = nextProfile.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    const profileWithIdentity = { ...nextProfile, id: identity };
+    setProfile(profileWithIdentity);
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profileWithIdentity));
     setScreen('customize');
   }
 
