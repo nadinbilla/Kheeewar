@@ -119,3 +119,20 @@ behind. Wide screens use a softly blurred map backdrop to fill the side margins.
 - The current user's full-body avatar is rendered once by `MapScreen` as the single in-world player sprite.
 - Selecting a destination moves that same sprite from its current position to the selected map position; it does not create a second character.
 - The profile portrait remains a separate small UI element and is not a second in-world character.
+
+
+## Preview pembaruan avatar dan perjalanan
+
+Pembaruan ini menghubungkan avatar yang dipilih pada Avatar Studio dengan karakter di peta, kartu profil, dan ruang destinasi. Karakter dunia menggunakan data avatar yang sama, termasuk jenis karakter, warna pakaian, warna celana, hijab atau gaya rambut, serta aksesori.
+
+Peta juga menerima lapisan warna lembut dari palet avatar yang dipilih. Ketika pengguna memilih destinasi, aplikasi menampilkan jalur bertitik, penanda langkah, panel petunjuk perjalanan, dan animasi avatar yang mengikuti titik-titik rute sebelum membuka ruang tujuan.
+
+### Uji sebelum deployment
+
+1. Jalankan `npm install`.
+2. Jalankan `npm run dev` untuk memeriksa aplikasi secara lokal.
+3. Buat akun atau buka profil yang sudah tersimpan, lalu pilih avatar dan warna yang berbeda.
+4. Masuk ke peta dan pastikan avatar utama, avatar profil, serta avatar di ruang tujuan memakai tampilan yang sama.
+5. Klik salah satu destinasi dan amati jalur, tiga petunjuk langkah, serta pergerakan karakter.
+6. Jalankan `npm run build` sebelum mengunggah isi folder proyek ke repository GitHub.
+

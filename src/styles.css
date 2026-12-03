@@ -345,3 +345,320 @@
     font-size: 5.5px;
   }
 }
+
+
+
+/* Avatar Studio appearance is reused everywhere: map, profile badge, and destination room. */
+.avatar-wrap.world-avatar {
+  width: 100%;
+  height: 100%;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+.avatar-wrap.world-avatar .avatar-art {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: visible;
+}
+.avatar-wrap.world-avatar .avatar-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 7px 5px #203b2c40);
+}
+.game-profile-avatar .profile-world-avatar {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: initial;
+}
+.room-profile .room-profile-world-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff0f5;
+  border: 1px solid #f5d9e5;
+}
+.room-profile .room-profile-world-avatar .avatar-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.scene-player .room-world-avatar {
+  width: 82px;
+  height: 104px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 7px 6px #34223828);
+}
+.scene-player .room-world-avatar .avatar-art {
+  width: 100%;
+  height: 100%;
+}
+
+/* The selected avatar's palette subtly tints the shared world map. */
+.immersive-avatar-atmosphere {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .78;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(ellipse at 53% 87%, color-mix(in srgb, var(--avatar-world-color, #ed8fb4) 20%, transparent), transparent 43%),
+    linear-gradient(125deg, color-mix(in srgb, var(--avatar-world-secondary, #263b5b) 11%, transparent), transparent 48%, color-mix(in srgb, var(--avatar-world-color, #ed8fb4) 12%, transparent));
+}
+
+/* A visible dotted route, numbered waypoints, and a step-by-step travel guide. */
+.journey-route-svg {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.journey-route-line {
+  fill: none;
+  stroke: var(--avatar-world-color, #ed8fb4);
+  stroke-width: .78;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1.7 1.55;
+  opacity: .98;
+  filter: drop-shadow(0 0 .7px #fff) drop-shadow(0 0 1.5px var(--avatar-world-color, #ed8fb4));
+  animation: journeyRouteDash .72s linear infinite;
+}
+@keyframes journeyRouteDash {
+  to { stroke-dashoffset: -6.5; }
+}
+.journey-route-marker circle {
+  fill: var(--avatar-world-color, #ed8fb4);
+  stroke: #fff;
+  stroke-width: .55;
+  filter: drop-shadow(0 1px 1px #2c3b3155);
+}
+.journey-route-marker text {
+  fill: #fff;
+  font-size: 2.45px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.journey-route-marker.is-reached circle {
+  fill: #278b69;
+}
+.journey-guide {
+  position: absolute;
+  z-index: 9;
+  right: 2%;
+  bottom: 15%;
+  width: min(290px, 27%);
+  box-sizing: border-box;
+  padding: 11px 13px 12px;
+  border: 1px solid #fff9;
+  border-radius: 17px;
+  background: #fffaf0ed;
+  color: #514039;
+  box-shadow: 0 9px 24px #263a2e45, inset 0 1px 0 #fff;
+  backdrop-filter: blur(9px);
+  animation: journeyGuideIn .22s ease-out;
+}
+@keyframes journeyGuideIn {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.journey-guide-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.journey-guide-compass {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--avatar-world-color, #ed8fb4) 18%, white);
+  font-size: 17px;
+}
+.journey-guide-title {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.journey-guide-title b {
+  overflow: hidden;
+  color: #4d392f;
+  font-size: 10px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.journey-guide-title small {
+  color: #9a8174;
+  font-size: 8px;
+  font-weight: 700;
+}
+.journey-guide-heading>strong {
+  color: #8f5a76;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.journey-guide-progress {
+  height: 5px;
+  margin: 9px 0 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eadfd3;
+}
+.journey-guide-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--avatar-world-color, #ed8fb4), #d49b52);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--avatar-world-color, #ed8fb4) 55%, transparent);
+  transition: width .12s linear;
+}
+.journey-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-step-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  opacity: .52;
+  transition: opacity .18s, transform .18s;
+}
+.journey-step-list li.is-current,
+.journey-step-list li.is-complete {
+  opacity: 1;
+}
+.journey-step-list li.is-current {
+  transform: translateX(2px);
+}
+.journey-step-number {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9c9bc;
+  border-radius: 50%;
+  background: #fff;
+  color: #8c776a;
+  font-size: 8px;
+  font-weight: 900;
+}
+.journey-step-list li.is-current .journey-step-number {
+  border-color: var(--avatar-world-color, #ed8fb4);
+  background: var(--avatar-world-color, #ed8fb4);
+  color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--avatar-world-color, #ed8fb4) 18%, transparent);
+}
+.journey-step-list li.is-complete .journey-step-number {
+  border-color: #278b69;
+  background: #278b69;
+  color: #fff;
+}
+.journey-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.journey-step-copy b {
+  color: #786252;
+  font-size: 7px;
+  font-weight: 900;
+}
+.journey-step-copy small {
+  color: #8f7e72;
+  font-size: 7px;
+  line-height: 1.25;
+}
+.journey-guide.is-arrived {
+  border-color: #a6d7bd;
+  background: #f4fff7ef;
+}
+.journey-guide.is-arrived .journey-guide-title b {
+  color: #277a57;
+}
+
+.world-avatar-runner {
+  width: auto;
+  aspect-ratio: 260 / 360;
+  transition: left .12s linear, top .12s linear, transform .12s linear;
+}
+.world-avatar-runner .world-avatar-sprite {
+  width: 100%;
+  height: 100%;
+  flex: 0 0 auto;
+  max-width: none;
+}
+.world-avatar-runner .world-avatar-sprite .avatar-art {
+  width: 100%;
+  height: 100%;
+}
+.world-avatar-runner.runner-boy::before,
+.world-avatar-runner.runner-boy::after {
+  content: none;
+}
+.world-avatar-runner.is-walking .world-avatar-sprite {
+  animation: worldAvatarWalk .22s ease-in-out infinite alternate;
+}
+.world-avatar-runner:not(.is-walking) .world-avatar-sprite {
+  animation: worldAvatarIdle 2.8s ease-in-out infinite;
+}
+
+@media (max-width: 900px) {
+  .journey-guide {
+    right: 2%;
+    bottom: 16%;
+    width: min(260px, 35%);
+    padding: 8px 10px;
+  }
+  .journey-guide-title b { font-size: 9px; }
+  .journey-step-copy small { font-size: 6.5px; }
+}
+@media (max-width: 560px) {
+  .journey-guide {
+    right: 2%;
+    bottom: 17%;
+    width: min(235px, 53%);
+    padding: 7px 8px;
+    border-radius: 12px;
+  }
+  .journey-guide-compass { width: 24px; height: 24px; flex-basis: 24px; font-size: 14px; }
+  .journey-step-list { gap: 4px; }
+  .journey-step-number { width: 16px; height: 16px; flex-basis: 16px; font-size: 7px; }
+  .journey-step-copy small { font-size: 6px; }
+  .journey-guide-progress { margin: 6px 0; }
+}
+
+@media (min-width: 561px) {
+  .world-avatar-runner {
+    height: min(31.2%, 30vw);
+    width: auto;
+    aspect-ratio: 260 / 360;
+  }
+}
+@media (max-width: 560px) {
+  .world-avatar-runner {
+    height: min(30%, 30vw);
+    width: auto;
+    aspect-ratio: 260 / 360;
+  }
+}
