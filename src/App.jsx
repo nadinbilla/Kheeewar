@@ -881,6 +881,12 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
 }
 
 
+const studyGuestSlots = [
+  { x: 31, y: 73 },
+  { x: 67, y: 71 },
+  { x: 80, y: 63 },
+];
+
 function RoomScreen({ profile, place, onBack, onCustomize }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
@@ -912,6 +918,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const voiceCallRef = useRef(null);
   const pendingIceRef = useRef([]);
   const isStudyHall = place.id === 'study';
+  const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front' });
 
   roomUserIdRef.current = roomUserId;
 
@@ -942,6 +949,47 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       remoteAudioRef.current.play?.().catch(() => {});
     }
   }, [remoteStream]);
+
+  useEffect(() => {
+    setPlayerPosition({ x: 50, y: isStudyHall ? 84 : 82, facing: 'front' });
+  }, [place.id, isStudyHall]);
+
+  function movePlayer(direction) {
+    setPlayerPosition((current) => {
+      const stepX = isStudyHall ? 3.2 : 2.8;
+      const stepY = isStudyHall ? 2.8 : 2.4;
+      let nextX = current.x;
+      let nextY = current.y;
+      let facing = current.facing;
+      if (direction === 'left') { nextX -= stepX; facing = 'left'; }
+      if (direction === 'right') { nextX += stepX; facing = 'right'; }
+      if (direction === 'up') { nextY -= stepY; facing = 'back'; }
+      if (direction === 'down') { nextY += stepY; facing = 'front'; }
+      const bounds = isStudyHall
+        ? { minX: 14, maxX: 87, minY: 55, maxY: 88 }
+        : { minX: 24, maxX: 76, minY: 58, maxY: 89 };
+      return {
+        x: Math.min(bounds.maxX, Math.max(bounds.minX, nextX)),
+        y: Math.min(bounds.maxY, Math.max(bounds.minY, nextY)),
+        facing,
+      };
+    });
+  }
+
+  useEffect(() => {
+    const handler = (event) => {
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const key = event.key.toLowerCase();
+      const map = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' };
+      const direction = map[key];
+      if (!direction) return;
+      event.preventDefault();
+      movePlayer(direction);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [isStudyHall]);
 
   function sendVoiceSignal(payload) {
     const connection = roomConnectionRef.current;
@@ -1254,6 +1302,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 
   const otherMembers = members.filter((member) => member.userId && member.userId !== roomUserId);
   const roomStatusLabel = connectionStatus === 'connected' ? 'LIVE' : connectionStatus === 'connecting' ? 'MENGHUBUNGKAN' : connectionStatus === 'error' ? 'KONEKSI GAGAL' : 'PRATINJAU';
+  const playerScale = isStudyHall ? (0.82 + ((playerPosition.y - 55) / (88 - 55)) * 0.38).toFixed(3) : '1';
 
   return (
     <main className="room-page">
@@ -1287,17 +1336,38 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           ))}
 
           {isStudyHall ? (
-            <div className="study-players-layer">
-              <div className="study-person current-person"><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu</small></div>
-              {otherMembers.slice(0, 3).map((member, index) => (
-                <div className={`study-person guest-person guest-${index + 1}`} key={member.userId}>
-                  <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
-                  <b>{member.name || 'Teman Kheewar'}</b><small>{member.avatar === 'ikhwan' ? 'Ikhwan' : 'Akhwat'}</small>
+            <>
+              <div className="study-players-layer">
+                <div
+                  className={`study-person current-person facing-${playerPosition.facing}`}
+                  style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
+                >
+                  <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
+                  <WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />
                 </div>
-              ))}
-            </div>
+                {otherMembers.slice(0, 3).map((member, index) => {
+                  const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
+                  const guestScale = (0.82 + ((slot.y - 55) / (88 - 55)) * 0.38).toFixed(3);
+                  return (
+                    <div className={`study-person guest-person guest-${index + 1}`} key={member.userId} style={{ left: `${slot.x}%`, top: `${slot.y}%`, '--player-scale': guestScale, zIndex: Math.round(slot.y * 10) }}>
+                      <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
+                      <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="study-move-pad" aria-label="Kontrol gerak avatar">
+                <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>
+                <div>
+                  <button onClick={() => movePlayer('left')} aria-label="Kiri">←</button>
+                  <button onClick={() => movePlayer('down')} aria-label="Mundur">↓</button>
+                  <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
+                </div>
+                <small>Gerak: tombol panah / WASD</small>
+              </div>
+            </>
           ) : (
-            <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
+            <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`} style={{ left: `${playerPosition.x}%`, bottom: `${100 - playerPosition.y}%` }}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Online</small></div>
           )}
 
           {activeObject && <div className={`scene-object-detail ${isStudyHall ? 'study-object-detail' : ''}`}><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
