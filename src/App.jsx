@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
   Compass, DoorOpen, Glasses, Globe2, Heart, LockKeyhole, LogOut, Mail,
@@ -113,11 +113,57 @@ const roomObjects = {
     { id: 'bench', label: 'Bangku', icon: '🪑', x: 80, y: 56, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
   ],
   study: [
-    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 20, y: 55, arabic: 'مَاذَا تَعَلَّمْنَا الْيَوْمَ؟', meaning: 'Apa yang kita pelajari hari ini?' },
-    { id: 'desk', label: 'Meja belajar', icon: '📝', x: 50, y: 68, arabic: 'أَكْتُبُ الْوَاجِبَ', meaning: 'Saya menulis tugas.' },
-    { id: 'book', label: 'Buku catatan', icon: '📓', x: 80, y: 55, arabic: 'هَلْ يُمْكِنُكَ أَنْ تُسَاعِدَنِي؟', meaning: 'Bisakah kamu membantuku?' },
+    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 24, y: 28, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
+    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 50, y: 16, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
+    { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 49, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
+    { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 31, y: 64, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
+    { id: 'books', label: 'Tumpukan buku', icon: '📚', x: 70, y: 59, arabic: 'هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ', meaning: 'Ini tumpukan buku pelajaran yang tebal.' },
+    { id: 'notes', label: 'Kertas catatan', icon: '📝', x: 44, y: 73, arabic: 'هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ', meaning: 'Ini catatan kecil untuk menulis poin penting.' },
+    { id: 'paperPlane', label: 'Pesawat kertas', icon: '🛩️', x: 63, y: 71, arabic: 'لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ', meaning: 'Jangan melempar pesawat kertas di kelas.' },
+    { id: 'stationery', label: 'Pensil & penggaris', icon: '✏️', x: 20, y: 79, arabic: 'عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ', meaning: 'Saya punya pensil dan penggaris di atas meja.' },
+    { id: 'bag', label: 'Tas ransel', icon: '🎒', x: 79, y: 78, arabic: 'الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ', meaning: 'Tas ransel berada di bawah kursi.' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '🗃️', x: 86, y: 46, arabic: 'تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ', meaning: 'Rak buku berada di sisi ruangan.' },
+    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 14, y: 43, arabic: 'أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا', meaning: 'Aku melihat ke luar jendela dan sedikit melamun.' },
   ],
 };
+
+
+const practiceScenarios = {
+  study: {
+    title: 'Latihan di Study Hall',
+    samples: [
+      { arabic: 'السَّلَامُ عَلَيْكُمْ، هَلْ تُرِيدُ أَنْ نَدْرُسَ مَعًا؟', meaning: 'Assalamualaikum, mau belajar bersama?' },
+      { arabic: 'نَعَمْ، مَا الْمَادَّةُ الَّتِي تُحِبُّهَا؟', meaning: 'Ya, pelajaran apa yang kamu suka?' },
+      { arabic: 'أُحِبُّ اللُّغَةَ الْعَرَبِيَّةَ، وَلَكِنِّي أَحْتَاجُ إِلَى مُسَاعَدَةٍ.', meaning: 'Saya suka bahasa Arab, tetapi saya butuh bantuan.' },
+      { arabic: 'لَا بَأْسَ، سَأُسَاعِدُكَ فِي الْمُفْرَدَاتِ وَالْمُحَادَثَةِ.', meaning: 'Tidak apa-apa, saya akan membantumu dalam kosakata dan percakapan.' },
+    ],
+    prompts: [
+      'السَّلَامُ عَلَيْكُمْ، هَلْ نُرَاجِعُ الدَّرْسَ الْيَوْمَ؟',
+      'أَيْنَ دَفْتَرُكَ؟ أُرِيدُ أَنْ أَرَى الْوَاجِبَ.',
+      'هَلْ يُمْكِنُنِي أَنْ أَجْلِسَ بِجَانِبِ النَّافِذَةِ؟',
+      'مَنْ يُمْكِنُهُ مُسَاعَدَتِي فِي هَذَا السُّؤَالِ؟',
+    ],
+  },
+};
+
+const callPartners = [
+  {
+    id: 'native',
+    title: 'Teman luar negeri',
+    tag: 'Arab speaker',
+    desc: 'Mode telepon dengan penutur Arab ramah untuk melatih speaking dan listening.',
+    starter: 'مَرْحَبًا! أَنَا صَدِيقُكَ مِنْ خَارِجِ إِنْدُونِيسِيَا. مَاذَا تَدْرُسُ الْيَوْمَ؟',
+    preview: 'Halo! Saya temanmu dari luar Indonesia. Apa yang kamu pelajari hari ini?',
+  },
+  {
+    id: 'indo',
+    title: 'Partner Indonesia',
+    tag: 'Practice buddy',
+    desc: 'Latihan santai dengan teman Indonesia yang juga sedang belajar bahasa Arab.',
+    starter: 'هَلْ نَتَدَرَّبُ عَلَى الْمُحَادَثَةِ الْيَوْمَ؟ أُرِيدُ أَنْ أُحَسِّنَ نُطْقِي.',
+    preview: 'Ayo latihan percakapan hari ini. Aku ingin memperbaiki pengucapanku.',
+  },
+];
 
 const outfits = [
   { id: 'rose', name: 'Rose pink', desc: 'Lembut & ceria', color: '#ed8fb4', light: '#ffd0e1', dark: '#bd5d86', swatch: '#ed8fb4' },
@@ -850,15 +896,67 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   );
 }
 
+
 function RoomScreen({ profile, place, onBack, onCustomize }) {
+  const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'Kheewar Guide', text: 'أَهْلًا وَسَهْلًا! Selamat datang. Klik benda-benda di dalam tempat ini untuk menemukan kosakata dan ide percakapan bahasa Arab.', system: true },
+    { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Klik benda-benda di dalam tempat ini untuk menemukan kosakata, ide percakapan, dan latihan speaking.`, system: true },
   ]);
   const [draft, setDraft] = useState('');
   const [micHint, setMicHint] = useState(false);
   const [activeObject, setActiveObject] = useState(null);
+  const [selectedPartner, setSelectedPartner] = useState(callPartners[0]);
+  const [callActive, setCallActive] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const theme = roomThemes[place.id] || roomThemes.plaza;
   const objects = roomObjects[place.id] || roomObjects.plaza;
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return undefined;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ar-SA';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+      if (transcript) setDraft((old) => old ? `${old} ${transcript}` : transcript);
+      setIsListening(false);
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    return () => {
+      try { recognition.stop(); } catch {}
+    };
+  }, []);
+
+  useEffect(() => {
+    setMessages([
+      { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Klik benda-benda di dalam tempat ini untuk menemukan kosakata, ide percakapan, dan latihan speaking.`, system: true },
+    ]);
+    setDraft('');
+    setActiveObject(null);
+    setCallActive(false);
+    setSelectedPartner(callPartners[0]);
+  }, [place.id, place.name]);
+
+  useEffect(() => {
+    if (!activeObject) return;
+    setMessages((old) => {
+      if (old.some((item) => item.objectId === activeObject.id)) return old;
+      return [...old, {
+        id: `${activeObject.id}-${Date.now()}`,
+        sender: 'Kheewar Guide',
+        text: `${activeObject.arabic}
+${activeObject.meaning}`,
+        system: true,
+        objectId: activeObject.id,
+      }];
+    });
+  }, [activeObject]);
 
   function send() {
     const text = draft.trim();
@@ -867,28 +965,135 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     setDraft('');
   }
 
+  function toggleMic() {
+    if (!recognitionRef.current) {
+      setMicHint(true);
+      return;
+    }
+    if (isListening) {
+      try { recognitionRef.current.stop(); } catch {}
+      setIsListening(false);
+      return;
+    }
+    setMicHint(true);
+    setIsListening(true);
+    try {
+      recognitionRef.current.start();
+    } catch {
+      setIsListening(false);
+    }
+  }
+
+  function startCall(partner) {
+    setSelectedPartner(partner);
+    setCallActive(true);
+    setMessages((old) => [
+      ...old,
+      { id: `call-${Date.now()}`, sender: partner.title, text: partner.starter, remote: true },
+    ]);
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      const utterance = new SpeechSynthesisUtterance(partner.starter);
+      utterance.lang = 'ar-SA';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
   return (
-    <main className="room-page"><header className="room-header"><button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button><div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div><button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name}</span></button></header>
+    <main className="room-page">
+      <header className="room-header">
+        <button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button>
+        <div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div>
+        <button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name}</span></button>
+      </header>
+
       <section className="room-layout game-room-layout">
         <div className={`room-world-stage game-room-stage scene-${place.id}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
           <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
-          <div className="scene-far-hills" /><div className="scene-ground" /><div className="scene-pathway" />
-          <div className="scene-landmark">
-            <div className="landmark-roof" /><div className="landmark-awning" />
-            <div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div>
-            <div className="landmark-side" />
-          </div>
-          <div className="scene-tree tree-left">🌳</div><div className="scene-tree tree-right">🌲</div>
+          <div className="scene-far-hills" /><div className="scene-ground" />
+          {place.id === 'study' ? (
+            <div className="study-room-set" aria-hidden="true">
+              <div className="study-back-wall" />
+              <div className="study-floor" />
+              <div className="study-board-panel">
+                <div className="study-clock"><span>10:10</span></div>
+                <div className="study-board">TENANG <small>QUIET</small></div>
+                <div className="teacher-desk"><span className="teacher-desk-top" /><span className="teacher-desk-front" /><span className="teacher-book-stack" /></div>
+              </div>
+              <div className="study-window window-a"><div className="window-sky" /></div>
+              <div className="study-window window-b"><div className="window-sky" /></div>
+              <div className="study-bookshelf"><span className="shelf-label">Rak buku</span></div>
+              <div className="study-row row-a"><span className="student-desk" /><span className="student-desk" /><span className="student-desk" /></div>
+              <div className="study-row row-b"><span className="student-desk" /><span className="student-desk" /><span className="student-desk" /></div>
+              <div className="study-row row-c"><span className="student-desk" /><span className="student-desk" /></div>
+              <div className="paper-plane-trail"><i className="plane-dot" /><i className="plane-dot" /><i className="plane-dot" /></div>
+            </div>
+          ) : (
+            <>
+              <div className="scene-pathway" />
+              <div className="scene-landmark">
+                <div className="landmark-roof" /><div className="landmark-awning" />
+                <div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div>
+                <div className="landmark-side" />
+              </div>
+              <div className="scene-tree tree-left">🌳</div><div className="scene-tree tree-right">🌲</div>
+            </>
+          )}
           <div className="scene-scene-title"><span className="scene-live-dot" /> 3D INTERACTIVE DESTINATION <b>{place.name}</b></div>
           <div className="scene-objects-hint">✦ Klik objek di sekitarmu untuk berinteraksi</div>
-          {objects.map((object) => <button key={object.id} className={activeObject?.id === object.id ? 'scene-object active' : 'scene-object'} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`}><span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span><span className="object-label">{object.label}</span></button>)}
-          <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
+          {objects.map((object) => (
+            <button key={object.id} className={activeObject?.id === object.id ? 'scene-object active' : 'scene-object'} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`}>
+              <span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span><span className="object-label">{object.label}</span>
+            </button>
+          ))}
+          <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'} ${place.id === 'study' ? 'study-player' : ''}`}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Kamu · sedang menjelajah</small></div>
           {activeObject && <div className="scene-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
           <div className="room-stage-bottom"><span><Users size={15} /> Ruang maksimal 8 orang</span><span><ShieldCheck size={15} /> Identitas avatar</span><span>✦ Scene 3D interaktif</span></div>
         </div>
-        <aside className="room-chat-panel"><div className="room-chat-head"><div><span className="panel-kicker">PRAKTIK BAHASA ARAB</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> 1 / 8</span></div><div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div><div className="room-messages">{messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : 'Baru saja'}</small></div></div>)}</div>
+
+        <aside className="room-chat-panel">
+          <div className="room-chat-head"><div><span className="panel-kicker">PRAKTIK BAHASA ARAB</span><h2>Ruang percakapan</h2></div><span className="room-count"><i /> {callActive ? '2 / 8' : '1 / 8'}</span></div>
+          <div className="room-safety-note"><ShieldCheck size={15} /><span>Gunakan bahasa yang sopan. Jangan membagikan kata sandi atau informasi pribadi.</span></div>
+
+          <div className="practice-call-card">
+            <div className="practice-call-head">
+              <div><span>VOICE PRACTICE</span><b>Latihan lewat mikrofon seperti telepon</b></div>
+              <em>{callActive ? 'Tersambung' : 'Siap'}</em>
+            </div>
+            <div className="partner-pills">
+              {callPartners.map((partner) => (
+                <button key={partner.id} className={selectedPartner.id === partner.id ? 'partner-pill active' : 'partner-pill'} onClick={() => setSelectedPartner(partner)}>
+                  <b>{partner.title}</b><small>{partner.tag}</small>
+                </button>
+              ))}
+            </div>
+            <p>{selectedPartner.desc}</p>
+            <div className="call-actions-row">
+              <button className="call-action primary" onClick={() => startCall(selectedPartner)}>📞 Mulai telepon</button>
+              <button className="call-action" onClick={toggleMic}>{isListening ? '🎙️ Mendengarkan...' : '🎤 Aktifkan mic'}</button>
+            </div>
+            <small className="call-preview">Contoh partner: {selectedPartner.preview}</small>
+          </div>
+
+          <div className="scenario-card">
+            <span>{scenario.title}</span>
+            <div className="scenario-samples">
+              {scenario.samples.map((item, index) => (
+                <button key={`${item.arabic}-${index}`} className="scenario-chip" onClick={() => setDraft(item.arabic)}>
+                  <b dir="rtl">{item.arabic}</b>
+                  <small>{item.meaning}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="room-messages">
+            {messages.map((message) => <div key={message.id} className={message.own ? 'room-message own' : message.system ? 'room-message system' : message.remote ? 'room-message remote' : 'room-message'}>{!message.own && <span className="message-avatar">{message.system ? '✦' : message.remote ? '📞' : '👤'}</span>}<div><b>{message.sender}</b><p dir="auto">{message.text}</p><small>{message.system ? 'Panduan ruang' : message.remote ? 'Partner telepon' : 'Baru saja'}</small></div></div>)}
+          </div>
           {activeObject && <div className="room-object-prompt"><span>OBJEK DIPILIH · {activeObject.label}</span><b dir="rtl">{activeObject.arabic}</b><small>{activeObject.meaning}</small></div>}
-          <div className="room-prompt"><span>IDE KALIMAT</span><button onClick={() => setDraft('السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟')}>السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ؟</button><button onClick={() => setDraft('مِنْ أَيْنَ أَنْتَ؟')}>مِنْ أَيْنَ أَنْتَ؟</button></div><div className="room-composer"><button className={micHint ? 'room-mic active' : 'room-mic'} onClick={() => setMicHint((v) => !v)} title="Fitur suara akan dikonfigurasi"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Fitur mikrofon dan audio akan dihubungkan pada tahap konfigurasi berikutnya.</div>}<div className="room-prototype-warning">Mode pratinjau: pesan masih tersimpan lokal, belum terkirim ke pengguna lain.</div></aside>
+          <div className="room-prompt"><span>IDE KALIMAT</span>{scenario.prompts.map((prompt) => <button key={prompt} onClick={() => setDraft(prompt)}>{prompt}</button>)}</div>
+          <div className="room-composer"><button className={micHint || isListening ? 'room-mic active' : 'room-mic'} onClick={toggleMic} title="Gunakan mikrofon untuk latihan suara"><Mic size={18} /></button><input value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Tulis atau ucapkan pesan dalam bahasa Arab..." /><button className="room-send" onClick={send} disabled={!draft.trim()}><Send size={17} /></button></div>{micHint && <div className="mic-placeholder-note">Mic aktif untuk latihan suara. Jika browser mendukung, ucapanmu akan masuk ke kolom chat secara otomatis.</div>}<div className="room-prototype-warning">Mode pratinjau: percakapan telepon dan chat masih simulasi lokal, tetapi alur UI sudah siap dikembangkan ke realtime.</div>
+        </aside>
       </section>
     </main>
   );
