@@ -529,7 +529,7 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
   const [walkingTo, setWalkingTo] = useState(null);
-  const [playerPosition, setPlayerPosition] = useState({ x: 53.8, y: 93, scale: 1 });
+  const [playerPosition, setPlayerPosition] = useState({ x: 53.8, y: 87.5, scale: 0.92 });
 
   const showToast = (message) => {
     setToast(message);
@@ -624,7 +624,10 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
           <span className="world-avatar-ground-shadow" />
           <WorldAvatar type={profile.avatar} className="world-avatar-sprite" />
         </div>
-        {walkingTo && <div className="world-walking-status"><span className="walking-status-icon">✦</span> Menuju {walkingTo.name}...</div>}
+        <div className={`world-walking-status ${walkingTo ? 'is-active' : 'is-idle'}`} role="status" aria-live="polite">
+          <span className="walking-status-icon">{walkingTo ? '✦' : '⌖'}</span>
+          {walkingTo ? `Menuju ${walkingTo.name}...` : 'Pilih bangunan untuk mulai menjelajah'}
+        </div>
 
         {/* Native profile card replaces the fixed sample profile baked into the map artwork. */}
         <section className="game-profile-card" aria-label={`Profil ${profile.name}`}>

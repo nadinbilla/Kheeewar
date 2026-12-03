@@ -114,7 +114,7 @@
 .notifications-hotspot{left:89.4%;top:1.1%;width:4.4%;height:8.4%;border-radius:50%}
 .settings-hotspot{left:94.0%;top:1.1%;width:4.5%;height:8.4%;border-radius:50%}
 .choose-destination-hotspot{right:2.3%;bottom:6.3%;width:23.2%;height:13.6%;border-radius:32px}
-.immersive-accessibility-hint{position:absolute;z-index:2;left:50%;bottom:1.4%;transform:translateX(-50%);padding:6px 12px;border:1px solid #fff8;border-radius:30px;background:#294a3c9c;color:#fff;font-size:clamp(7px,.65vw,10px);font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.immersive-accessibility-hint{position:absolute;z-index:8;left:50%;bottom:.5%;width:min(380px,28%);min-height:38px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);padding:6px 12px;border:1px solid #fff8;border-radius:30px;background:#294a3cf5;color:#fff;font-size:clamp(7px,.65vw,10px);font-weight:700;text-align:center;white-space:nowrap;opacity:1;transition:opacity .2s;pointer-events:none}
 .immersive-scene:focus-within .immersive-accessibility-hint,.immersive-scene:hover .immersive-accessibility-hint{opacity:1}
 .game-overlay{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:#1c302c9c;backdrop-filter:blur(7px);animation:gameOverlayIn .18s ease-out}
 @keyframes gameOverlayIn{from{opacity:0}to{opacity:1}}
@@ -260,8 +260,8 @@
 .scene-player .room-world-avatar.world-avatar-boy{transform:scaleX(1.22);transform-origin:bottom center}
 .scene-player .room-world-avatar.world-avatar-girl{transform:scaleX(1.04);transform-origin:bottom center}
 
-/* The player is an independent sprite layered above the static map character.
-   Its feet are anchored to the map's path, so travel remains aligned on all screens. */
+/* Single in-world player sprite. The background artwork is free of baked-in characters,
+   so this is the only full-body avatar visible on the map. Feet stay anchored to the path. */
 .world-avatar-runner{
   position:absolute;
   z-index:3;
@@ -292,7 +292,7 @@
 @keyframes worldAvatarIdle{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes worldAvatarWalk{from{translate:0 0;rotate:-1.8deg}to{translate:0 -5px;rotate:1.8deg}}
 @keyframes worldAvatarDust{from{opacity:.45;scale:.85 1}to{opacity:.8;scale:1.1 1}}
-.world-walking-status{position:absolute;z-index:7;left:50%;bottom:3.1%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid #fff9;border-radius:24px;background:#fff8e9ee;color:#76502f;box-shadow:0 5px 15px #2e402c35;font-size:clamp(8px,.7vw,11px);font-weight:900;white-space:nowrap;pointer-events:none}
+.world-walking-status{position:absolute;z-index:8;left:50%;bottom:4.3%;min-width:min(250px,34%);min-height:50px;box-sizing:border-box;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border:1px solid #fff9;border-radius:24px;background:#244b3bf2;color:#fff;box-shadow:0 5px 15px #2e402c35;font-size:clamp(8px,.7vw,11px);font-weight:900;white-space:nowrap;pointer-events:none}
 .walking-status-icon{color:#d75d91;font-size:15px;animation:walkingSpark .6s ease-in-out infinite alternate}
 @keyframes walkingSpark{to{transform:scale(1.35) rotate(20deg)}}
 .scene-player .room-world-avatar{display:block;margin:0 auto 2px}
@@ -311,5 +311,37 @@
 @media(prefers-reduced-motion:reduce){
   .world-avatar-runner,.world-avatar-runner .world-avatar-sprite,.world-avatar-ground-shadow,.walking-status-icon{
     animation:none!important;transition:none!important
+  }
+}
+
+/* Cover the two text banners baked into the cleaned game-home artwork with live UI labels. */
+@media (max-width: 900px) {
+  .world-walking-status {
+    bottom: 4.3%;
+    min-width: min(220px, 38%);
+    min-height: 34px;
+    font-size: 8px;
+  }
+  .immersive-accessibility-hint {
+    display: block;
+    bottom: .5%;
+    width: min(340px, 34%);
+    font-size: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .world-walking-status {
+    bottom: 4.3%;
+    min-width: min(190px, 48%);
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 6px;
+  }
+  .immersive-accessibility-hint {
+    display: block;
+    bottom: .5%;
+    width: min(300px, 42%);
+    padding: 4px 7px;
+    font-size: 5.5px;
   }
 }

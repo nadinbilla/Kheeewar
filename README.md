@@ -33,7 +33,7 @@ Open the local URL printed by Vite (normally http://localhost:5173).
 1. Create a GitHub repository named `kheewar` (or another name you prefer).
 2. Upload the contents of this folder to the repository root. `package.json` and `index.html` must be at the root.
 3. Import the repository in Vercel.
-4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
+4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`. These settings are also declared in `vercel.json`.
 5. Deploy. No environment variables are needed for this front-end prototype.
 
 ## Important prototype limitations
@@ -111,3 +111,11 @@ behind. Wide screens use a softly blurred map backdrop to fill the side margins.
 - Clicking a destination label or choosing a place from the destination dialog animates the avatar walking across the map, then opens that destination.
 - The same gender-matched 3D-style avatar is shown inside the destination scene and in the small world profile.
 - The avatar editor remains available for character selection and appearance settings. The current full-body world sprites use their own default outfit artwork; recoloring those 3D sprites is a later asset-customization step.
+
+
+## Single-avatar travel fix
+
+- Removed the character baked into the game-home background artwork. The map now contains only the environment and destination artwork.
+- The current user's full-body avatar is rendered once by `MapScreen` as the single in-world player sprite.
+- Selecting a destination moves that same sprite from its current position to the selected map position; it does not create a second character.
+- The profile portrait remains a separate small UI element and is not a second in-world character.
