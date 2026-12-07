@@ -887,6 +887,13 @@ const studyGuestSlots = [
   { x: 80, y: 63 },
 ];
 
+const classroomSeats = [
+  { id: 'front-left', label: 'Kursi depan kiri', shortLabel: 'Duduk', x: 24, y: 86 },
+  { id: 'front-right', label: 'Kursi depan kanan', shortLabel: 'Duduk', x: 76, y: 86 },
+  { id: 'middle-left', label: 'Kursi tengah kiri', shortLabel: 'Duduk', x: 32, y: 71 },
+  { id: 'middle-right', label: 'Kursi tengah kanan', shortLabel: 'Duduk', x: 68, y: 71 },
+];
+
 function RoomScreen({ profile, place, onBack, onCustomize }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
@@ -918,9 +925,19 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const voiceCallRef = useRef(null);
   const pendingIceRef = useRef([]);
   const isStudyHall = place.id === 'study';
-  const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front' });
+  const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front', seatId: null });
+  const playerPositionRef = useRef(playerPosition);
+  const [classroomBoardText, setClassroomBoardText] = useState('');
+  const classroomBoardTextRef = useRef(classroomBoardText);
+  classroomBoardTextRef.current = classroomBoardText;
+  const [boardDraft, setBoardDraft] = useState('');
+  const [paperText, setPaperText] = useState('');
+  const [paperDraft, setPaperDraft] = useState('');
+  const [classroomModal, setClassroomModal] = useState(null);
+  const [playerAction, setPlayerAction] = useState('');
 
   roomUserIdRef.current = roomUserId;
+  playerPositionRef.current = playerPosition;
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -951,27 +968,133 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }, [remoteStream]);
 
   useEffect(() => {
-    setPlayerPosition({ x: 50, y: 84, facing: 'front' });
+    const initialPosition = { x: 50, y: 84, facing: 'front', seatId: null };
+    playerPositionRef.current = initialPosition;
+    setPlayerPosition(initialPosition);
+    setClassroomModal(null);
+    setPlayerAction('');
+    setActiveObject(null);
   }, [place.id]);
 
+  const paperStorageKey = `kheewar-classroom-paper:${profile.id || profile.name || 'guest'}`;
+  const boardStorageKey = `kheewar-classroom-board:${place.id}`;
+
+  useEffect(() => {
+    if (!isStudyHall) return;
+    try {
+      setClassroomBoardText(localStorage.getItem(boardStorageKey) || '');
+      setPaperText(localStorage.getItem(paperStorageKey) || '');
+    } catch {
+      setClassroomBoardText('');
+      setPaperText('');
+    }
+  }, [isStudyHall, boardStorageKey, paperStorageKey]);
+
+  useEffect(() => {
+    if (!isStudyHall) return;
+    try { localStorage.setItem(boardStorageKey, classroomBoardText); } catch {}
+  }, [isStudyHall, boardStorageKey, classroomBoardText]);
+
+  useEffect(() => {
+    if (!isStudyHall) return;
+    try { localStorage.setItem(paperStorageKey, paperText); } catch {}
+  }, [isStudyHall, paperStorageKey, paperText]);
+
+  useEffect(() => {
+    if (!isStudyHall || !roomConnectionRef.current?.connected) return;
+    roomConnectionRef.current.updatePresence({ boardText: classroomBoardText }).catch(() => {});
+  }, [isStudyHall, classroomBoardText]);
+
+  function syncPlayerPosition(nextPosition) {
+    playerPositionRef.current = nextPosition;
+    setPlayerPosition(nextPosition);
+    if (isStudyHall && roomConnectionRef.current?.connected) {
+      roomConnectionRef.current.updatePresence({ classroomPosition: nextPosition }).catch(() => {});
+    }
+  }
+
   function movePlayer(direction) {
-    setPlayerPosition((current) => {
-      const stepX = 3.2;
-      const stepY = 2.8;
-      let nextX = current.x;
-      let nextY = current.y;
-      let facing = current.facing;
-      if (direction === 'left') { nextX -= stepX; facing = 'left'; }
-      if (direction === 'right') { nextX += stepX; facing = 'right'; }
-      if (direction === 'up') { nextY -= stepY; facing = 'back'; }
-      if (direction === 'down') { nextY += stepY; facing = 'front'; }
-      const bounds = { minX: 14, maxX: 87, minY: 55, maxY: 88 };
-      return {
-        x: Math.min(bounds.maxX, Math.max(bounds.minX, nextX)),
-        y: Math.min(bounds.maxY, Math.max(bounds.minY, nextY)),
-        facing,
-      };
+    const current = playerPositionRef.current;
+    const stepX = 3.2;
+    const stepY = 2.8;
+    let nextX = current.x;
+    let nextY = current.y;
+    let facing = current.facing;
+    if (direction === 'left') { nextX -= stepX; facing = 'left'; }
+    if (direction === 'right') { nextX += stepX; facing = 'right'; }
+    if (direction === 'up') { nextY -= stepY; facing = 'back'; }
+    if (direction === 'down') { nextY += stepY; facing = 'front'; }
+    const bounds = { minX: 14, maxX: 87, minY: isStudyHall ? 39 : 55, maxY: isStudyHall ? 91 : 88 };
+    syncPlayerPosition({
+      x: Math.min(bounds.maxX, Math.max(bounds.minX, nextX)),
+      y: Math.min(bounds.maxY, Math.max(bounds.minY, nextY)),
+      facing,
+      seatId: null,
     });
+  }
+
+  function sitAtSeat(seat) {
+    const next = { x: seat.x, y: seat.y, facing: 'front', seatId: seat.id };
+    syncPlayerPosition(next);
+    setToast(`Kamu duduk di ${seat.label}.`);
+    window.setTimeout(() => setToast(''), 2400);
+  }
+
+  function standUp() {
+    syncPlayerPosition({ ...playerPositionRef.current, y: Math.min(89, playerPositionRef.current.y + 3), seatId: null });
+    setToast('Kamu berdiri dari kursi.');
+    window.setTimeout(() => setToast(''), 2000);
+  }
+
+  function openBoardEditor() {
+    if (!isStudyHall) return;
+    syncPlayerPosition({ x: 50, y: 47, facing: 'back', seatId: null });
+    setBoardDraft(classroomBoardText);
+    setClassroomModal('board');
+  }
+
+  function saveBoardText() {
+    const nextText = boardDraft.trim().slice(0, 240);
+    setClassroomBoardText(nextText);
+    setPlayerAction('writing');
+    window.setTimeout(() => setPlayerAction(''), 1500);
+    setClassroomModal(null);
+    if (roomConnectionRef.current?.connected) {
+      roomConnectionRef.current.updatePresence({ boardText: nextText }).catch(() => {});
+      roomConnectionRef.current.sendRoomActivity({ action: 'board-update', text: nextText, name: profile.name }).catch(() => {});
+    }
+    setToast('Tulisan berhasil ditampilkan di papan kelas.');
+    window.setTimeout(() => setToast(''), 2400);
+  }
+
+  function eraseBoard() {
+    setBoardDraft('');
+    setClassroomBoardText('');
+    setPlayerAction('erasing');
+    window.setTimeout(() => setPlayerAction(''), 1300);
+    setClassroomModal(null);
+    if (roomConnectionRef.current?.connected) {
+      roomConnectionRef.current.updatePresence({ boardText: '' }).catch(() => {});
+      roomConnectionRef.current.sendRoomActivity({ action: 'board-update', text: '', name: profile.name }).catch(() => {});
+    }
+    setToast('Papan tulis sudah dihapus.');
+    window.setTimeout(() => setToast(''), 2400);
+  }
+
+  function openPaperEditor(seat) {
+    if (!isStudyHall) return;
+    if (seat) sitAtSeat(seat);
+    setPaperDraft(paperText);
+    setClassroomModal('paper');
+  }
+
+  function savePaperText() {
+    setPaperText(paperDraft.slice(0, 1200));
+    setPlayerAction('writing');
+    window.setTimeout(() => setPlayerAction(''), 1500);
+    setClassroomModal(null);
+    setToast('Catatan tersimpan di buku tulismu pada perangkat ini.');
+    window.setTimeout(() => setToast(''), 2500);
   }
 
   useEffect(() => {
@@ -1155,7 +1278,14 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     joinDestinationRoom({
       placeId: place.id,
       profile,
-      onMembers: (nextMembers) => { if (active) setMembers(nextMembers); },
+      onMembers: (nextMembers, selfId) => {
+        if (!active) return;
+        setMembers(nextMembers);
+        if (place.id === 'study') {
+          const sharedBoard = nextMembers.find((member) => member.userId !== selfId && typeof member.boardText === 'string' && member.boardText !== '');
+          if (sharedBoard) setClassroomBoardText(sharedBoard.boardText);
+        }
+      },
       onMessage: (payload) => {
         if (!active) return;
         setMessages((old) => [...old, {
@@ -1166,10 +1296,21 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
         }]);
       },
       onSignal: (payload) => signalHandlerRef.current?.(payload),
+      onActivity: (payload) => {
+        if (!active || place.id !== 'study') return;
+        if (payload?.action === 'board-update' && typeof payload.text === 'string') {
+          setClassroomBoardText(payload.text.slice(0, 240));
+          setToast(payload.text ? `${payload.name || 'Teman'} menulis di papan.` : `${payload.name || 'Teman'} menghapus papan.`);
+          window.setTimeout(() => setToast(''), 2200);
+        }
+      },
     }).then((connection) => {
       if (!active) { connection.leave(); return; }
       roomConnectionRef.current = connection;
       setRoomUserId(connection.userId);
+      if (place.id === 'study' && connection.connected) {
+        connection.updatePresence({ classroomPosition: playerPositionRef.current, boardText: classroomBoardTextRef.current }).catch(() => {});
+      }
       if (connection.connected) {
         setConnectionStatus('connected');
         setConnectionMessage('Kamu terhubung dengan anggota di destinasi ini.');
@@ -1313,7 +1454,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       <section className="room-layout game-room-layout multiplayer-room-layout">
         <div className={`room-world-stage game-room-stage scene-${place.id} study-hall-stage destination-immersive-stage`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
           {isStudyHall ? (
-            <img className="study-hall-backdrop" src="/images/study-hall-3d.png" alt="Interior 3D Study Hall Kheewar" />
+            <img className="study-hall-backdrop classroom-3d-backdrop" src="/images/classroom-3d.webp" alt="Ruang kelas 3D Kheewar dengan papan tulis dan meja belajar" />
           ) : (
             <div className={`destination-interior-backdrop destination-interior-${place.id}`} aria-hidden="true">
               <div className="destination-interior-wall" />
@@ -1328,17 +1469,44 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           )}
 
           <div className="scene-scene-title study-scene-title"><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
-          <div className="scene-objects-hint study-scene-hint">✦ Klik benda untuk belajar kosakata dan kalimat Arab</div>
+          <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik papan untuk menulis, pilih kursi untuk duduk, atau buka kertas catatan' : '✦ Klik benda untuk belajar kosakata dan kalimat Arab'}</div>
+
+          {isStudyHall && <div className="classroom-board-writing" aria-live="polite" dir="auto">{classroomBoardText}</div>}
 
           {objects.map((object) => (
-            <button key={object.id} className={`study-hotspot ${activeObject?.id === object.id ? 'active' : ''}`} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`} title={object.label}>
+            <button
+              key={object.id}
+              className={`study-hotspot ${activeObject?.id === object.id ? 'active' : ''} ${isStudyHall && object.id === 'board' ? 'classroom-board-hotspot' : ''}`}
+              style={{ left: `${object.x}%`, top: `${object.y}%` }}
+              onClick={() => {
+                setActiveObject(object);
+                if (isStudyHall && object.id === 'board') openBoardEditor();
+                else if (isStudyHall && object.id === 'notes') openPaperEditor(classroomSeats[0]);
+                else if (isStudyHall && object.id === 'studentDesk') setToast('Pilih salah satu kursi yang ditandai di dalam kelas.');
+              }}
+              aria-label={`Interaksi ${object.label}`}
+              title={object.label}
+            >
               <span className="object-label">{object.label}</span>
             </button>
           ))}
 
+          {isStudyHall && classroomSeats.map((seat) => (
+            <button
+              key={seat.id}
+              className={`classroom-seat-hotspot ${playerPosition.seatId === seat.id ? 'selected' : ''}`}
+              style={{ left: `${seat.x}%`, top: `${seat.y}%` }}
+              onClick={() => sitAtSeat(seat)}
+              title={`Duduk di ${seat.label}`}
+              aria-label={`Duduk di ${seat.label}`}
+            ><span>🪑</span><small>{seat.shortLabel}</small></button>
+          ))}
+
+          {isStudyHall && paperText.trim() && <div className="classroom-paper-preview" aria-label="Pratinjau catatan pribadi"><span>✎</span>{paperText.trim().split(/\s+/).slice(0, 10).join(' ')}</div>}
+
           <div className="study-players-layer">
             <div
-              className={`study-person current-person facing-${playerPosition.facing}`}
+              className={`study-person current-person facing-${playerPosition.facing} ${playerPosition.seatId ? 'is-seated' : ''} ${playerAction ? `is-${playerAction}` : ''}`}
               style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
             >
               <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
@@ -1346,9 +1514,10 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             </div>
             {otherMembers.slice(0, 3).map((member, index) => {
               const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
-              const guestScale = (0.82 + ((slot.y - 55) / (88 - 55)) * 0.38).toFixed(3);
+              const remotePosition = isStudyHall && member.classroomPosition ? member.classroomPosition : slot;
+              const guestScale = (0.82 + ((remotePosition.y - 39) / (91 - 39)) * 0.38).toFixed(3);
               return (
-                <div className={`study-person guest-person guest-${index + 1}`} key={member.userId} style={{ left: `${slot.x}%`, top: `${slot.y}%`, '--player-scale': guestScale, zIndex: Math.round(slot.y * 10) }}>
+                <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
                   <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
                 </div>
@@ -1363,9 +1532,33 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
             </div>
             <small>Gerak: tombol panah / WASD</small>
+            {isStudyHall && playerPosition.seatId && <button className="classroom-stand-button" onClick={standUp}>Berdiri</button>}
           </div>
 
+          {isStudyHall && <div className="classroom-tools-bar"><button onClick={openBoardEditor}>✎ Papan tulis</button><button onClick={() => openPaperEditor(classroomSeats.find((seat) => seat.id === 'front-left'))}>📄 Kertas catatan</button><button onClick={standUp} disabled={!playerPosition.seatId}>Berdiri</button></div>}
+
           {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
+
+          {isStudyHall && classroomModal && <div className="classroom-modal-backdrop" role="presentation" onClick={(event) => event.target === event.currentTarget && setClassroomModal(null)}>
+            <section className={`classroom-editor-card ${classroomModal === 'board' ? 'board-editor-card' : 'paper-editor-card'}`} role="dialog" aria-modal="true" aria-labelledby="classroom-editor-title">
+              <button className="classroom-editor-close" onClick={() => setClassroomModal(null)} aria-label="Tutup"><X size={17} /></button>
+              <span className="classroom-editor-kicker">KHEEWAR · STUDY HALL</span>
+              <h3 id="classroom-editor-title">{classroomModal === 'board' ? 'Papan tulis kelas' : 'Buku catatan pribadi'}</h3>
+              <p>{classroomModal === 'board' ? 'Tulis materi atau kalimat Arab. Semua anggota Study Hall yang sedang online akan melihat perubahan papan.' : 'Tulis catatanmu di kertas. Catatan ini disimpan di perangkat dan profil browser yang sedang kamu gunakan.'}</p>
+              <textarea
+                value={classroomModal === 'board' ? boardDraft : paperDraft}
+                onChange={(event) => classroomModal === 'board' ? setBoardDraft(event.target.value) : setPaperDraft(event.target.value)}
+                maxLength={classroomModal === 'board' ? 240 : 1200}
+                dir="auto"
+                placeholder={classroomModal === 'board' ? 'Contoh: الْعِلْمُ نُورٌ' : 'Tulis rangkuman pelajaranmu di sini...'}
+                autoFocus
+              />
+              <div className="classroom-editor-footer"><small>{(classroomModal === 'board' ? boardDraft : paperDraft).length}/{classroomModal === 'board' ? 240 : 1200} karakter</small><div>
+                <button className="classroom-secondary-action" onClick={() => setClassroomModal(null)}>Batal</button>
+                {classroomModal === 'board' ? <><button className="classroom-erase-action" onClick={eraseBoard}>Hapus papan</button><button className="classroom-primary-action" onClick={saveBoardText}>Tulis di papan</button></> : <button className="classroom-primary-action" onClick={savePaperText}>Simpan catatan</button>}
+              </div></div>
+            </section>
+          </div>}
 
           <div className="room-stage-bottom study-stage-bottom"><span><Users size={15} /> {members.length || 1} orang di ruangan</span><span><ShieldCheck size={15} /> Ruang {place.name}</span><span>✦ Interaksi bahasa Arab</span></div>
         </div>

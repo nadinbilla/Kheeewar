@@ -26,7 +26,7 @@ function getSupabase() {
   return supabaseClient;
 }
 
-export async function joinDestinationRoom({ placeId, profile, onMembers, onMessage, onSignal }) {
+export async function joinDestinationRoom({ placeId, profile, onMembers, onMessage, onSignal, onActivity }) {
   const supabase = getSupabase();
   if (!supabase) {
     return {
@@ -66,33 +66,40 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
         .flat()
         .map((entry) => ({ ...entry }))
         .filter((entry) => entry.userId);
-      onMembers?.(members);
+      onMembers?.(members, userId);
     })
     .on('broadcast', { event: 'room-message' }, ({ payload }) => {
       if (payload?.userId !== userId) onMessage?.(payload);
     })
     .on('broadcast', { event: 'voice-signal' }, ({ payload }) => {
       if (payload?.from !== userId) onSignal?.(payload);
+    })
+    .on('broadcast', { event: 'classroom-action' }, ({ payload }) => {
+      if (payload?.userId !== userId) onActivity?.(payload);
     });
+
+  let trackedPresence = {
+    userId,
+    name: profile.name || 'Pengguna Kheewar',
+    avatar: profile.avatar || 'akhwat',
+    outfit: profile.outfit || 'rose',
+    pantsColor: profile.pantsColor,
+    hijabColor: profile.hijabColor,
+    accessory: profile.accessory || 'none',
+    accessoryColor: profile.accessoryColor,
+    hairStyle: profile.hairStyle,
+    placeId,
+    joinedAt: new Date().toISOString(),
+    classroomPosition: { x: 50, y: 84, facing: 'front', seatId: null },
+    boardText: '',
+  };
 
   await new Promise((resolve, reject) => {
     let settled = false;
     channel.subscribe(async (status) => {
       if (status === 'SUBSCRIBED' && !settled) {
         settled = true;
-        const { error } = await channel.track({
-          userId,
-          name: profile.name || 'Pengguna Kheewar',
-          avatar: profile.avatar || 'akhwat',
-          outfit: profile.outfit || 'rose',
-          pantsColor: profile.pantsColor,
-          hijabColor: profile.hijabColor,
-          accessory: profile.accessory || 'none',
-          accessoryColor: profile.accessoryColor,
-          hairStyle: profile.hairStyle,
-          placeId,
-          joinedAt: new Date().toISOString(),
-        });
+        const { error } = await channel.track(trackedPresence);
         if (error) reject(error);
         else resolve();
       }
@@ -117,10 +124,21 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
       if (error) throw error;
       return true;
     },
+    sendRoomActivity: async (payload) => {
+      const { error } = await channel.send({ type: 'broadcast', event: 'classroom-action', payload: { ...payload, userId } });
+      if (error) throw error;
+      return true;
+    },
+    updatePresence: async (patch) => {
+      trackedPresence = { ...trackedPresence, ...patch };
+      const { error } = await channel.track(trackedPresence);
+      if (error) throw error;
+      return true;
+    },
     leave: async () => {
       try { await channel.untrack(); } catch {}
       await supabase.removeChannel(channel);
-      onMembers?.([]);
+      onMembers?.([], userId);
     },
   };
 }
