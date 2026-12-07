@@ -140,24 +140,138 @@ const roomObjects = {
 };
 
 
-const practiceScenarios = {
-  study: {
-    title: 'Latihan di Study Hall',
-    samples: [
-      { arabic: 'السَّلَامُ عَلَيْكُمْ، هَلْ تُرِيدُ أَنْ نَدْرُسَ مَعًا؟', meaning: 'Assalamualaikum, mau belajar bersama?' },
-      { arabic: 'نَعَمْ، مَا الْمَادَّةُ الَّتِي تُحِبُّهَا؟', meaning: 'Ya, pelajaran apa yang kamu suka?' },
-      { arabic: 'أُحِبُّ اللُّغَةَ الْعَرَبِيَّةَ، وَلَكِنِّي أَحْتَاجُ إِلَى مُسَاعَدَةٍ.', meaning: 'Saya suka bahasa Arab, tetapi saya butuh bantuan.' },
-      { arabic: 'لَا بَأْسَ، سَأُسَاعِدُكَ فِي الْمُفْرَدَاتِ وَالْمُحَادَثَةِ.', meaning: 'Tidak apa-apa, saya akan membantumu dalam kosakata dan percakapan.' },
-    ],
-    prompts: [
-      'السَّلَامُ عَلَيْكُمْ، هَلْ نُرَاجِعُ الدَّرْسَ الْيَوْمَ؟',
-      'أَيْنَ دَفْتَرُكَ؟ أُرِيدُ أَنْ أَرَى الْوَاجِبَ.',
-      'هَلْ يُمْكِنُنِي أَنْ أَجْلِسَ بِجَانِبِ النَّافِذَةِ؟',
-      'مَنْ يُمْكِنُهُ مُسَاعَدَتِي فِي هَذَا السُّؤَالِ؟',
-    ],
-  },
-};
+const makeScenarioSamples = (rows) => rows.map(([speaker, arabic, meaning]) => ({ speaker, arabic, meaning }));
 
+const practiceScenarios = {
+  home: {
+    title: 'Percakapan di Rumah',
+    samples: makeScenarioSamples([
+      ['أَحْمَد', 'السَّلَامُ عَلَيْكُمْ، كَيْفَ حَالُكَ الْيَوْمَ؟', 'Assalamualaikum, bagaimana kabarmu hari ini?'],
+      ['عَلِيّ', 'وَعَلَيْكُمُ السَّلَامُ، أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ.', 'Waalaikumsalam, saya baik, alhamdulillah.'],
+      ['أَحْمَد', 'مَنْ يَسْكُنُ مَعَكَ فِي هَذَا الْبَيْتِ؟', 'Siapa yang tinggal bersamamu di rumah ini?'],
+      ['عَلِيّ', 'أَسْكُنُ مَعَ أَبِي وَأُمِّي وَأُخْتِي.', 'Saya tinggal bersama ayah, ibu, dan saudara perempuan saya.'],
+      ['أَحْمَد', 'مَاذَا تَفْعَلُ فِي الصَّبَاحِ؟', 'Apa yang kamu lakukan pada pagi hari?'],
+      ['عَلِيّ', 'أَسْتَيْقِظُ مُبَكِّرًا وَأُسَاعِدُ أُمِّي.', 'Saya bangun pagi dan membantu ibu.'],
+      ['أَحْمَد', 'هَلْ تُسَاعِدُ أَبَاكَ أَيْضًا؟', 'Apakah kamu juga membantu ayahmu?'],
+      ['عَلِيّ', 'نَعَمْ، أُسَاعِدُهُ فِي تَنْظِيفِ الْبَيْتِ.', 'Ya, saya membantunya membersihkan rumah.'],
+      ['أَحْمَد', 'مَا أَجْمَلَ أَنْ نُسَاعِدَ أُسْرَتَنَا!', 'Alangkah baiknya membantu keluarga kita!'],
+      ['عَلِيّ', 'صَحِيحٌ، فَالْأُسْرَةُ مِنْ أَهَمِّ الْأَشْيَاءِ فِي حَيَاتِنَا.', 'Benar, keluarga adalah salah satu hal terpenting dalam hidup kita.']
+    ]),
+    prompts: ['مَنْ يَسْكُنُ مَعَكَ فِي الْبَيْتِ؟', 'مَاذَا تَفْعَلُ فِي الصَّبَاحِ؟', 'هَلْ تُحِبُّ مُسَاعَدَةَ أُسْرَتِكَ؟']
+  },
+  library: {
+    title: 'Percakapan di Perpustakaan',
+    samples: makeScenarioSamples([
+      ['سَارَة', 'السَّلَامُ عَلَيْكِ، هَلْ تَبْحَثِينَ عَنْ كِتَابٍ؟', 'Assalamualaikum, apakah kamu sedang mencari buku?'],
+      ['فَاطِمَة', 'وَعَلَيْكِ السَّلَامُ، نَعَمْ، أَبْحَثُ عَنْ كِتَابٍ فِي التَّارِيخِ.', 'Waalaikumsalam, ya, saya mencari buku tentang sejarah.'],
+      ['سَارَة', 'هَلْ تُحِبِّينَ قِرَاءَةَ الْكُتُبِ؟', 'Apakah kamu suka membaca buku?'],
+      ['فَاطِمَة', 'نَعَمْ، أُحِبُّ الْقِرَاءَةَ كَثِيرًا.', 'Ya, saya sangat suka membaca.'],
+      ['سَارَة', 'مَا نَوْعُ الْكُتُبِ الَّتِي تُفَضِّلِينَ؟', 'Jenis buku apa yang kamu sukai?'],
+      ['فَاطِمَة', 'أُفَضِّلُ كُتُبَ الْقِصَصِ وَالثَّقَافَةِ.', 'Saya menyukai buku cerita dan kebudayaan.'],
+      ['سَارَة', 'هَلْ يُمْكِنُنِي اسْتِعَارَةُ هَذَا الْكِتَابِ؟', 'Apakah saya boleh meminjam buku ini?'],
+      ['فَاطِمَة', 'نَعَمْ، يُمْكِنُكِ ذَلِكَ مِنْ مَكْتَبِ الِاسْتِعَارَةِ.', 'Ya, kamu bisa meminjamnya melalui meja peminjaman.'],
+      ['سَارَة', 'شُكْرًا لَكِ عَلَى الْمُسَاعَدَةِ.', 'Terima kasih atas bantuanmu.'],
+      ['فَاطِمَة', 'عَفْوًا، قِرَاءَةٌ مُفِيدَةٌ!', 'Sama-sama, selamat membaca!']
+    ]),
+    prompts: ['أَيْنَ أَجِدُ كِتَابَ التَّارِيخِ؟', 'مَا نَوْعُ الْكُتُبِ الَّتِي تُحِبِّينَهَا؟', 'هَلْ يُمْكِنُنِي اسْتِعَارَةُ هَذَا الْكِتَابِ؟']
+  },
+  cafe: {
+    title: 'Percakapan di Café',
+    samples: makeScenarioSamples([
+      ['النَّادِل', 'أَهْلًا وَسَهْلًا، مَاذَا تُرِيدُ أَنْ تَطْلُبَ؟', 'Selamat datang, apa yang ingin kamu pesan?'],
+      ['الزَّبُون', 'أُرِيدُ كُوبًا مِنَ الْقَهْوَةِ، مِنْ فَضْلِكَ.', 'Saya ingin secangkir kopi, tolong.'],
+      ['النَّادِل', 'هَلْ تُرِيدُ مَعَهَا شَيْئًا مِنَ الطَّعَامِ؟', 'Apakah kamu ingin makanan juga?'],
+      ['الزَّبُون', 'نَعَمْ، أُرِيدُ قِطْعَةً مِنَ الْكَعْكِ.', 'Ya, saya ingin sepotong kue.'],
+      ['النَّادِل', 'هَلْ تُرِيدُ الْقَهْوَةَ بِالْحَلِيبِ؟', 'Apakah kamu ingin kopi dengan susu?'],
+      ['الزَّبُون', 'نَعَمْ، وَلَكِنْ بِقَلِيلٍ مِنَ السُّكَّرِ.', 'Ya, tetapi dengan sedikit gula.'],
+      ['النَّادِل', 'حَسَنًا، هَلْ سَتَجْلِسُ هُنَا؟', 'Baik, apakah kamu akan duduk di sini?'],
+      ['الزَّبُون', 'نَعَمْ، أُفَضِّلُ الْجُلُوسَ بِجَانِبِ النَّافِذَةِ.', 'Ya, saya lebih suka duduk di dekat jendela.'],
+      ['النَّادِل', 'تَفَضَّلْ، سَأُحْضِرُ طَلَبَكَ قَرِيبًا.', 'Silakan, saya akan segera membawa pesananmu.'],
+      ['الزَّبُون', 'شُكْرًا جَزِيلًا، هَذَا مَكَانٌ جَمِيلٌ.', 'Terima kasih banyak, tempat ini indah.']
+    ]),
+    prompts: ['مَاذَا تُرِيدُ أَنْ تَطْلُبَ؟', 'هَلْ تُرِيدُ الْقَهْوَةَ أَمِ الشَّايَ؟', 'أَيْنَ تُفَضِّلُ الْجُلُوسَ؟']
+  },
+  lounge: {
+    title: 'Percakapan di Lounge',
+    samples: makeScenarioSamples([
+      ['عُمَر', 'مَرْحَبًا، هَلْ هَذَا الْمَكَانُ مُتَاحٌ لِلْجُلُوسِ؟', 'Halo, apakah tempat ini tersedia untuk duduk?'],
+      ['خَالِد', 'نَعَمْ، تَفَضَّلْ وَاجْلِسْ هُنَا.', 'Ya, silakan duduk di sini.'],
+      ['عُمَر', 'كَيْفَ تَقْضِي وَقْتَ فَرَاغِكَ؟', 'Bagaimana kamu menghabiskan waktu luangmu?'],
+      ['خَالِد', 'أُحِبُّ قِرَاءَةَ الْكُتُبِ وَمُشَاهَدَةَ الْأَفْلَامِ.', 'Saya suka membaca buku dan menonton film.'],
+      ['عُمَر', 'هَلْ تُحِبُّ مُشَاهَدَةَ الرِّيَاضَةِ أَيْضًا؟', 'Apakah kamu juga suka menonton olahraga?'],
+      ['خَالِد', 'نَعَمْ، أُشَجِّعُ فَرِيقَ كُرَةِ الْقَدَمِ.', 'Ya, saya mendukung tim sepak bola.'],
+      ['عُمَر', 'مَا هِوَايَتُكَ الْمُفَضَّلَةُ؟', 'Apa hobi favoritmu?'],
+      ['خَالِد', 'هِوَايَتِي الْمُفَضَّلَةُ هِيَ الرَّسْمُ.', 'Hobi favorit saya adalah menggambar.'],
+      ['عُمَر', 'رَائِعٌ! يَجِبُ أَنْ تُرِيَنِي رُسُومَكَ يَوْمًا مَا.', 'Hebat! Kamu harus menunjukkan gambarmu suatu hari nanti.'],
+      ['خَالِد', 'بِكُلِّ سُرُورٍ، سَأَكُونُ سَعِيدًا بِذَلِكَ.', 'Dengan senang hati, saya akan senang melakukannya.']
+    ]),
+    prompts: ['كَيْفَ تَقْضِي وَقْتَ فَرَاغِكَ؟', 'مَا هِوَايَتُكَ الْمُفَضَّلَةُ؟', 'هَلْ تُحِبُّ مُشَاهَدَةَ الْأَفْلَامِ؟']
+  },
+  plaza: {
+    title: 'Percakapan di Plaza',
+    samples: makeScenarioSamples([
+      ['مُحَمَّد', 'السَّلَامُ عَلَيْكُمْ، هَلْ هَذِهِ أَوَّلُ زِيَارَةٍ لَكَ إِلَى هُنَا؟', 'Assalamualaikum, apakah ini kunjungan pertamamu ke sini?'],
+      ['يُوسُف', 'وَعَلَيْكُمُ السَّلَامُ، نَعَمْ، هَذِهِ أَوَّلُ مَرَّةٍ.', 'Waalaikumsalam, ya, ini pertama kalinya.'],
+      ['مُحَمَّد', 'مِنْ أَيْنَ أَنْتَ؟', 'Dari mana asalmu?'],
+      ['يُوسُف', 'أَنَا مِنْ إِنْدُونِيسِيَا، وَأَنْتَ؟', 'Saya dari Indonesia, bagaimana denganmu?'],
+      ['مُحَمَّد', 'أَنَا مِنْ مَالِيزِيَا، تَشَرَّفْنَا.', 'Saya dari Malaysia, senang berkenalan denganmu.'],
+      ['يُوسُف', 'مَا الْأَنْشِطَةُ الَّتِي تُقَامُ فِي هَذِهِ السَّاحَةِ؟', 'Kegiatan apa saja yang diadakan di plaza ini?'],
+      ['مُحَمَّد', 'تُقَامُ هُنَا أَنْشِطَةٌ ثَقَافِيَّةٌ وَاجْتِمَاعِيَّةٌ.', 'Di sini diadakan kegiatan budaya dan sosial.'],
+      ['يُوسُف', 'هَلْ يُمْكِنُنِي الْمُشَارَكَةُ فِي هَذِهِ الْأَنْشِطَةِ؟', 'Apakah saya bisa ikut berpartisipasi dalam kegiatan tersebut?'],
+      ['مُحَمَّد', 'بِالطَّبْعِ، نَحْنُ نُرَحِّبُ بِجَمِيعِ الْأَصْدِقَاءِ.', 'Tentu, kami menyambut semua teman.'],
+      ['يُوسُف', 'شُكْرًا، أَتَطَلَّعُ إِلَى لِقَاءِ أَصْدِقَاءَ جُدُدٍ.', 'Terima kasih, saya menantikan bertemu teman-teman baru.']
+    ]),
+    prompts: ['مِنْ أَيْنَ أَنْتَ؟', 'مَا الْأَنْشِطَةُ فِي هَذِهِ السَّاحَةِ؟', 'هَلْ تُحِبُّ التَّعَرُّفَ عَلَى أَصْدِقَاءَ جُدُدٍ؟']
+  },
+  souq: {
+    title: 'Percakapan di Pasar',
+    samples: makeScenarioSamples([
+      ['الْبَائِع', 'مَرْحَبًا، تَفَضَّلْ، مَاذَا تَبْحَثُ عَنْهُ؟', 'Halo, silakan. Apa yang sedang kamu cari?'],
+      ['الْمُشْتَرِي', 'أَبْحَثُ عَنْ قَمِيصٍ جَدِيدٍ.', 'Saya sedang mencari kemeja baru.'],
+      ['الْبَائِع', 'مَا اللَّوْنُ الَّذِي تُفَضِّلُهُ؟', 'Warna apa yang kamu sukai?'],
+      ['الْمُشْتَرِي', 'أُفَضِّلُ اللَّوْنَ الْأَزْرَقَ.', 'Saya lebih suka warna biru.'],
+      ['الْبَائِع', 'هَذَا الْقَمِيصُ جَمِيلٌ، وَسِعْرُهُ مِئَةُ أَلْفِ رُوبِيَّةٍ.', 'Kemeja ini bagus, harganya seratus ribu rupiah.'],
+      ['الْمُشْتَرِي', 'هَلْ يُمْكِنُكَ أَنْ تُخَفِّضَ السِّعْرَ؟', 'Bisakah kamu menurunkan harganya?'],
+      ['الْبَائِع', 'يُمْكِنُنِي أَنْ أَبِيعَهُ بِثَمَانِينَ أَلْفَ رُوبِيَّةٍ.', 'Saya bisa menjualnya seharga delapan puluh ribu rupiah.'],
+      ['الْمُشْتَرِي', 'هَلْ يُمْكِنُ أَنْ يَكُونَ بِسَبْعِينَ أَلْفًا؟', 'Bisakah harganya menjadi tujuh puluh ribu?'],
+      ['الْبَائِع', 'حَسَنًا، سَأَقْبَلُ هَذَا السِّعْرَ.', 'Baiklah, saya menerima harga tersebut.'],
+      ['الْمُشْتَرِي', 'شُكْرًا، سَأَشْتَرِي هَذَا الْقَمِيصَ.', 'Terima kasih, saya akan membeli kemeja ini.']
+    ]),
+    prompts: ['بِكَمْ هَذَا الْقَمِيصُ؟', 'هَلْ يُمْكِنُكَ أَنْ تُخَفِّضَ السِّعْرَ؟', 'هَلْ عِنْدَكَ لَوْنٌ آخَرُ؟']
+  },
+  garden: {
+    title: 'Percakapan di Taman',
+    samples: makeScenarioSamples([
+      ['لَيْلَى', 'مَا أَجْمَلَ هَذِهِ الْحَدِيقَةَ!', 'Betapa indahnya taman ini!'],
+      ['نُور', 'نَعَمْ، الْجَوُّ هُنَا جَمِيلٌ وَمُنْعِشٌ.', 'Ya, suasana di sini indah dan menyegarkan.'],
+      ['لَيْلَى', 'هَلْ تُحِبِّينَ الْجُلُوسَ فِي الْحَدِيقَةِ؟', 'Apakah kamu suka duduk di taman?'],
+      ['نُور', 'نَعَمْ، أُحِبُّ الْجُلُوسَ بَيْنَ الْأَشْجَارِ.', 'Ya, saya suka duduk di antara pepohonan.'],
+      ['لَيْلَى', 'مَا هَذِهِ الْأَزْهَارُ الْجَمِيلَةُ؟', 'Bunga-bunga indah apakah ini?'],
+      ['نُور', 'هَذِهِ أَزْهَارُ الْوَرْدِ وَالْيَاسَمِينِ.', 'Ini adalah bunga mawar dan melati.'],
+      ['لَيْلَى', 'هَلْ تَزْرَعِينَ النَّبَاتَاتِ فِي بَيْتِكِ؟', 'Apakah kamu menanam tumbuhan di rumahmu?'],
+      ['نُور', 'نَعَمْ، أَزْرَعُ الْوُرُودَ وَأَسْقِيهَا كُلَّ يَوْمٍ.', 'Ya, saya menanam bunga dan menyiraminya setiap hari.'],
+      ['لَيْلَى', 'يَجِبُ عَلَيْنَا أَنْ نُحَافِظَ عَلَى نَظَافَةِ الْحَدِيقَةِ.', 'Kita harus menjaga kebersihan taman.'],
+      ['نُور', 'صَحِيحٌ، فَالطَّبِيعَةُ نِعْمَةٌ مِنَ اللَّهِ.', 'Benar, alam adalah nikmat dari Allah.']
+    ]),
+    prompts: ['مَا أَجْمَلُ شَيْءٍ فِي هَذِهِ الْحَدِيقَةِ؟', 'هَلْ تُحِبُّ زِرَاعَةَ الْأَزْهَارِ؟', 'كَيْفَ نُحَافِظُ عَلَى نَظَافَةِ الْحَدِيقَةِ؟']
+  },
+  study: {
+    title: 'Percakapan di Study Hall',
+    samples: makeScenarioSamples([
+      ['أَحْمَد', 'السَّلَامُ عَلَيْكُمْ، هَلْ نَدْرُسُ مَعًا الْيَوْمَ؟', 'Assalamualaikum, apakah kita belajar bersama hari ini?'],
+      ['عَلِيّ', 'وَعَلَيْكُمُ السَّلَامُ، بِكُلِّ سُرُورٍ.', 'Waalaikumsalam, dengan senang hati.'],
+      ['أَحْمَد', 'مَا الْمَوْضُوعُ الَّذِي سَنَدْرُسُهُ؟', 'Topik apa yang akan kita pelajari?'],
+      ['عَلِيّ', 'سَنَدْرُسُ قَوَاعِدَ اللُّغَةِ الْعَرَبِيَّةِ.', 'Kita akan mempelajari kaidah bahasa Arab.'],
+      ['أَحْمَد', 'هَلْ فَهِمْتَ الدَّرْسَ السَّابِقَ؟', 'Apakah kamu memahami pelajaran sebelumnya?'],
+      ['عَلِيّ', 'فَهِمْتُ بَعْضَهُ، وَلَكِنْ لَدَيَّ بَعْضُ الْأَسْئِلَةِ.', 'Saya memahami sebagian, tetapi masih memiliki beberapa pertanyaan.'],
+      ['أَحْمَد', 'مَا الْجُزْءُ الَّذِي لَمْ تَفْهَمْهُ؟', 'Bagian mana yang belum kamu pahami?'],
+      ['عَلِيّ', 'لَا أَفْهَمُ كَيْفَ نَسْتَخْدِمُ الْفِعْلَ فِي الْجُمْلَةِ.', 'Saya belum memahami bagaimana menggunakan kata kerja dalam kalimat.'],
+      ['أَحْمَد', 'لَا بَأْسَ، سَأَشْرَحُ لَكَ مَعَ بَعْضِ الْأَمْثِلَةِ.', 'Tidak apa-apa, saya akan menjelaskannya dengan beberapa contoh.'],
+      ['عَلِيّ', 'شُكْرًا لَكَ، التَّعَلُّمُ مَعًا أَسْهَلُ وَأَفْضَلُ.', 'Terima kasih, belajar bersama lebih mudah dan baik.']
+    ]),
+    prompts: ['مَا الْمَوْضُوعُ الَّذِي سَنَدْرُسُهُ؟', 'هَلْ يُمْكِنُكَ أَنْ تُسَاعِدَنِي؟', 'مَا رَأْيُكَ فِي هَذَا الدَّرْسِ؟']
+  }
+};
 
 
 const outfits = [
@@ -1663,8 +1777,8 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           <div className="scenario-card multiplayer-scenario-card">
             <span>CONTOH PERCAKAPAN · LATIHAN PEMBUKA</span>
             <div className="scenario-samples">
-              {scenario.samples.slice(0, 3).map((item, index) => (
-                <button key={`${item.arabic}-${index}`} className="scenario-chip" onClick={() => setDraft(item.arabic)}><b dir="rtl">{item.arabic}</b><small>{item.meaning}</small></button>
+              {scenario.samples.map((item, index) => (
+                <button key={`${item.arabic}-${index}`} className="scenario-chip" onClick={() => setDraft(item.arabic)}><span className="scenario-speaker">{item.speaker}</span><b dir="rtl">{item.arabic}</b><small>{item.meaning}</small></button>
               ))}
             </div>
           </div>
