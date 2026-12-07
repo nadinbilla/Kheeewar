@@ -951,13 +951,13 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }, [remoteStream]);
 
   useEffect(() => {
-    setPlayerPosition({ x: 50, y: isStudyHall ? 84 : 82, facing: 'front' });
-  }, [place.id, isStudyHall]);
+    setPlayerPosition({ x: 50, y: 84, facing: 'front' });
+  }, [place.id]);
 
   function movePlayer(direction) {
     setPlayerPosition((current) => {
-      const stepX = isStudyHall ? 3.2 : 2.8;
-      const stepY = isStudyHall ? 2.8 : 2.4;
+      const stepX = 3.2;
+      const stepY = 2.8;
       let nextX = current.x;
       let nextY = current.y;
       let facing = current.facing;
@@ -965,9 +965,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       if (direction === 'right') { nextX += stepX; facing = 'right'; }
       if (direction === 'up') { nextY -= stepY; facing = 'back'; }
       if (direction === 'down') { nextY += stepY; facing = 'front'; }
-      const bounds = isStudyHall
-        ? { minX: 14, maxX: 87, minY: 55, maxY: 88 }
-        : { minX: 24, maxX: 76, minY: 58, maxY: 89 };
+      const bounds = { minX: 14, maxX: 87, minY: 55, maxY: 88 };
       return {
         x: Math.min(bounds.maxX, Math.max(bounds.minX, nextX)),
         y: Math.min(bounds.maxY, Math.max(bounds.minY, nextY)),
@@ -989,7 +987,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [isStudyHall]);
+  }, [place.id]);
 
   function sendVoiceSignal(payload) {
     const connection = roomConnectionRef.current;
@@ -1302,7 +1300,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 
   const otherMembers = members.filter((member) => member.userId && member.userId !== roomUserId);
   const roomStatusLabel = connectionStatus === 'connected' ? 'LIVE' : connectionStatus === 'connecting' ? 'MENGHUBUNGKAN' : connectionStatus === 'error' ? 'KONEKSI GAGAL' : 'PRATINJAU';
-  const playerScale = isStudyHall ? (0.82 + ((playerPosition.y - 55) / (88 - 55)) * 0.38).toFixed(3) : '1';
+  const playerScale = (0.82 + ((playerPosition.y - 55) / (88 - 55)) * 0.38).toFixed(3);
 
   return (
     <main className="room-page">
@@ -1313,66 +1311,63 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       </header>
 
       <section className="room-layout game-room-layout multiplayer-room-layout">
-        <div className={`room-world-stage game-room-stage scene-${place.id} ${isStudyHall ? 'study-hall-stage' : ''}`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
+        <div className={`room-world-stage game-room-stage scene-${place.id} study-hall-stage destination-immersive-stage`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
           {isStudyHall ? (
             <img className="study-hall-backdrop" src="/images/study-hall-3d.png" alt="Interior 3D Study Hall Kheewar" />
           ) : (
-            <>
-              <div className="room-scene-sky"><span className="scene-sun" /><span className="scene-cloud cloud-one" /><span className="scene-cloud cloud-two" /></div>
-              <div className="scene-far-hills" /><div className="scene-ground" /><div className="scene-pathway" />
-              <div className="scene-landmark"><div className="landmark-roof" /><div className="landmark-awning" /><div className="landmark-front"><span className="landmark-sign">{place.icon} {theme.title}</span><div className="landmark-door" /><div className="landmark-window window-left" /><div className="landmark-window window-right" /></div><div className="landmark-side" /></div>
-              <div className="scene-tree tree-left">🌳</div><div className="scene-tree tree-right">🌲</div>
-            </>
+            <div className={`destination-interior-backdrop destination-interior-${place.id}`} aria-hidden="true">
+              <div className="destination-interior-wall" />
+              <div className="destination-interior-window destination-window-left"><span /></div>
+              <div className="destination-interior-window destination-window-right"><span /></div>
+              <div className="destination-interior-arch"><span>{place.icon}</span><b>{theme.title}</b></div>
+              <div className="destination-interior-furniture destination-furniture-left"><i /></div>
+              <div className="destination-interior-furniture destination-furniture-center"><i /></div>
+              <div className="destination-interior-furniture destination-furniture-right"><i /></div>
+              <div className="destination-interior-floor" />
+            </div>
           )}
 
-          <div className={`scene-scene-title ${isStudyHall ? 'study-scene-title' : ''}`}><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
-          <div className={`scene-objects-hint ${isStudyHall ? 'study-scene-hint' : ''}`}>✦ Klik benda untuk belajar kosakata dan kalimat Arab</div>
+          <div className="scene-scene-title study-scene-title"><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
+          <div className="scene-objects-hint study-scene-hint">✦ Klik benda untuk belajar kosakata dan kalimat Arab</div>
 
           {objects.map((object) => (
-            <button key={object.id} className={`${isStudyHall ? 'study-hotspot' : 'scene-object'} ${activeObject?.id === object.id ? 'active' : ''}`} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`} title={object.label}>
-              {!isStudyHall && <><span className="object-shadow" /><span className="object-platform" /><span className="object-icon">{object.icon}</span></>}
+            <button key={object.id} className={`study-hotspot ${activeObject?.id === object.id ? 'active' : ''}`} style={{ left: `${object.x}%`, top: `${object.y}%` }} onClick={() => setActiveObject(object)} aria-label={`Interaksi ${object.label}`} title={object.label}>
               <span className="object-label">{object.label}</span>
             </button>
           ))}
 
-          {isStudyHall ? (
-            <>
-              <div className="study-players-layer">
-                <div
-                  className={`study-person current-person facing-${playerPosition.facing}`}
-                  style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
-                >
-                  <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
-                  <WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />
+          <div className="study-players-layer">
+            <div
+              className={`study-person current-person facing-${playerPosition.facing}`}
+              style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
+            >
+              <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
+              <WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />
+            </div>
+            {otherMembers.slice(0, 3).map((member, index) => {
+              const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
+              const guestScale = (0.82 + ((slot.y - 55) / (88 - 55)) * 0.38).toFixed(3);
+              return (
+                <div className={`study-person guest-person guest-${index + 1}`} key={member.userId} style={{ left: `${slot.x}%`, top: `${slot.y}%`, '--player-scale': guestScale, zIndex: Math.round(slot.y * 10) }}>
+                  <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
+                  <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
                 </div>
-                {otherMembers.slice(0, 3).map((member, index) => {
-                  const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
-                  const guestScale = (0.82 + ((slot.y - 55) / (88 - 55)) * 0.38).toFixed(3);
-                  return (
-                    <div className={`study-person guest-person guest-${index + 1}`} key={member.userId} style={{ left: `${slot.x}%`, top: `${slot.y}%`, '--player-scale': guestScale, zIndex: Math.round(slot.y * 10) }}>
-                      <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
-                      <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="study-move-pad" aria-label="Kontrol gerak avatar">
-                <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>
-                <div>
-                  <button onClick={() => movePlayer('left')} aria-label="Kiri">←</button>
-                  <button onClick={() => movePlayer('down')} aria-label="Mundur">↓</button>
-                  <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
-                </div>
-                <small>Gerak: tombol panah / WASD</small>
-              </div>
-            </>
-          ) : (
-            <div className={`scene-player ${profile.avatar === 'ikhwan' ? 'scene-player-boy' : 'scene-player-girl'}`} style={{ left: `${playerPosition.x}%`, bottom: `${100 - playerPosition.y}%` }}><WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" /><b>{profile.name}</b><small>Online</small></div>
-          )}
+              );
+            })}
+          </div>
+          <div className="study-move-pad" aria-label="Kontrol gerak avatar">
+            <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>
+            <div>
+              <button onClick={() => movePlayer('left')} aria-label="Kiri">←</button>
+              <button onClick={() => movePlayer('down')} aria-label="Mundur">↓</button>
+              <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
+            </div>
+            <small>Gerak: tombol panah / WASD</small>
+          </div>
 
-          {activeObject && <div className={`scene-object-detail ${isStudyHall ? 'study-object-detail' : ''}`}><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
+          {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
 
-          <div className={`room-stage-bottom ${isStudyHall ? 'study-stage-bottom' : ''}`}><span><Users size={15} /> {members.length || 1} orang di ruangan</span><span><ShieldCheck size={15} /> Ruang {place.name}</span><span>✦ Interaksi bahasa Arab</span></div>
+          <div className="room-stage-bottom study-stage-bottom"><span><Users size={15} /> {members.length || 1} orang di ruangan</span><span><ShieldCheck size={15} /> Ruang {place.name}</span><span>✦ Interaksi bahasa Arab</span></div>
         </div>
 
         <aside className="room-chat-panel multiplayer-chat-panel">
