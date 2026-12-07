@@ -1517,7 +1517,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const isSeatOccupied = (seat) => otherMembers.some((member) => member.classroomPosition?.seatId === seat.id);
   const availableSeat = seats.find((seat) => !isSeatOccupied(seat) || playerPosition.seatId === seat.id) || null;
   const roomStatusLabel = connectionStatus === 'connected' ? 'LIVE' : connectionStatus === 'connecting' ? 'MENGHUBUNGKAN' : connectionStatus === 'error' ? 'KONEKSI GAGAL' : 'PRATINJAU';
-  const playerScale = (0.82 + ((playerPosition.y - 34) / (92 - 34)) * 0.38).toFixed(3);
+  const playerScale = (0.95 + ((playerPosition.y - 34) / (92 - 34)) * 0.40).toFixed(3);
 
   return (
     <main className="room-page">
@@ -1585,7 +1585,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             {otherMembers.slice(0, 3).map((member, index) => {
               const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
               const remotePosition = member.classroomPosition || slot;
-              const guestScale = (0.82 + ((remotePosition.y - 34) / (92 - 34)) * 0.38).toFixed(3);
+              const guestScale = (0.95 + ((remotePosition.y - 34) / (92 - 34)) * 0.40).toFixed(3);
               return (
                 <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''} ${remotePosition.moving ? 'is-walking' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
