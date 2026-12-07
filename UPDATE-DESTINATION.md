@@ -1,18 +1,14 @@
 # Update Destination Kheewar
 
-Perubahan pada update ini:
+This update uses separate 3D-rendered scene artwork for each destination rather than the previous generic CSS interiors. All destinations now share the movement, avatar pose, seat, note, object-hotspot, chat, and voice interaction pattern introduced in Study Hall.
 
-- Semua destinasi memakai tata letak scene 3D bergaya Study Hall.
-- Avatar pengguna sendiri dan sampai tiga avatar teman ditampilkan di dalam scene setiap destinasi.
-- Kontrol gerak panah/WASD dan tombol arah tersedia di seluruh destinasi.
-- Titik interaksi benda memakai hotspot bulat pink seperti Study Hall.
-- Study Hall tetap memakai artwork `public/images/study-hall-3d.png`.
-- Destinasi lain memakai latar interior CSS bertema sesuai destinasi, sedangkan nama, objek, dan kalimat Arab tiap destinasi tetap dipertahankan.
-- Panel anggota, chat, dan panggilan tiap destinasi tetap memakai channel Realtime sesuai ID destinasi masing-masing.
+- Home, Perpustakaan, Café, Lounge, Plaza, Souq, Garden, and Study Hall each use their own image asset under `public/images/`.
+- Avatar arrow/WASD movement, front/side/back orientation, walking animation, sitting, and standing are available throughout the destinations.
+- Seat occupancy and avatar positions/facing are published with Supabase Presence for each destination channel.
+- Personal paper notes can be opened in every destination and are saved locally per destination/profile.
+- Study Hall keeps its shared chalkboard, including write and erase actions, using the existing Supabase Broadcast event.
+- Vocabulary hotspots, room members, chat, and voice calls remain destination-specific.
 
-File yang diubah:
+The backgrounds are static 3D-rendered art, and the customizable avatars remain vector/chibi characters with CSS 2.5D poses. They are not full rigged 3D character models yet.
 
-- `src/App.jsx`
-- `src/styles.css`
-
-Setelah mengunggah source code ke GitHub, lakukan deployment ulang di Vercel.
+See `UPDATE-3D-DESTINATIONS.md` for the full change list, Supabase notes, and deployment instructions.

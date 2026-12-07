@@ -1,25 +1,31 @@
 # Update Study Hall — Ruang Kelas 3D Interaktif
 
-Update ini mengubah tampilan Study Hall menjadi ruang kelas bergaya 3D render dan menambahkan interaksi kelas.
+Study Hall uses a sharper 3D-rendered classroom background and keeps its chalkboard interaction. The same movement/seat/note pattern is now available in every destination.
 
-## Fitur
+## Study Hall features
 
-- **Bergerak:** gunakan tombol panah atau WASD untuk menggerakkan avatar di area kelas.
-- **Duduk:** klik salah satu penanda kursi di atas bangku. Avatar berpindah ke posisi duduk; klik tombol **Berdiri** untuk bangun.
-- **Menulis di papan:** klik hotspot papan atau tombol **Papan tulis**, tulis materi/kalimat, lalu pilih **Tulis di papan**.
-- **Menghapus papan:** buka editor papan lalu pilih **Hapus papan**. Perubahan dikirim ke anggota Study Hall yang sedang online.
-- **Menulis di kertas:** pilih **Kertas catatan**, tulis catatan, lalu pilih **Simpan catatan**. Catatan disimpan secara lokal di browser/profil perangkat tersebut.
-- **Multiplayer:** posisi avatar dan status duduk disimpan di Supabase Presence. Isi papan disebarkan melalui Supabase Broadcast dan juga dicatat di localStorage browser.
+- **Bergerak:** tombol panah atau WASD menggerakkan avatar di scene.
+- **Arah hadap:** bergerak ke kiri/kanan menampilkan sisi avatar; bergerak menuju papan menampilkan tampak belakang; bergerak ke arah kamera menampilkan wajah avatar.
+- **Duduk:** pilih salah satu penanda kursi. Avatar berpindah ke kursi, menghadap papan, dan menampilkan pose duduk.
+- **Berdiri:** gunakan tombol Berdiri untuk keluar dari kursi.
+- **Menulis di papan:** klik papan atau tombol Papan tulis, masukkan materi/kalimat Arab, lalu pilih Tulis di papan.
+- **Menghapus papan:** buka editor papan lalu pilih Hapus papan. Perubahan diterima anggota Study Hall yang sedang online.
+- **Menulis di kertas:** pilih Kertas catatan, tulis catatan, lalu simpan. Catatan disimpan lokal di browser/profil perangkat.
+- **Multiplayer:** posisi, arah hadap, status bergerak, dan kursi avatar dibagikan melalui Supabase Presence. Isi papan disebarkan melalui Broadcast.
 
 ## Supabase
 
-Kode menggunakan channel privat `destination:study`. File `supabase/realtime-policies.sql` yang sudah ada mengizinkan role `authenticated` membaca dan mengirim event pada topik `destination:%`, sehingga event `classroom-action` memakai kebijakan yang sama. Anonymous Sign-Ins tetap harus diaktifkan di Supabase Authentication.
+Koneksi tetap memakai private channel `destination:study`. Tidak ada tabel baru yang diperlukan. Anonymous Sign-Ins harus aktif; kebijakan Realtime untuk role `authenticated` perlu mengizinkan event Presence dan Broadcast pada topik `destination:%`.
+
+## Visual limitation
+
+Latar kelas adalah gambar 3D-rendered yang tajam. Avatar menggunakan karakter SVG/chibi Kheewar dengan rotasi 2.5D, overlay tampak belakang, animasi langkah, dan pose duduk. Ini belum merupakan model 3D rigged dengan skeletal animation atau fisika WebGL.
 
 ## Deploy
 
-1. Ekstrak ZIP dan unggah perubahan ke repository GitHub Kheewar dengan struktur folder yang sama.
-2. Commit dan push ke branch yang terhubung dengan Vercel.
-3. Jalankan deployment baru di Vercel.
-4. Uji Study Hall memakai dua perangkat/browser yang berbeda. Masuk ke Study Hall di kedua perangkat, lalu coba gerak, duduk, menulis, dan menghapus papan.
+1. Ekstrak ZIP.
+2. Upload isi folder project ke repository GitHub yang terhubung dengan Vercel.
+3. Commit dan push perubahan.
+4. Uji Study Hall memakai dua perangkat berbeda dan pastikan keduanya melihat posisi, arah hadap, dan status duduk masing-masing.
 
-Catatan: artwork kelas adalah latar 3D-rendered dengan avatar dan elemen interaktif di atasnya. Ini belum menjadi simulasi WebGL penuh dengan model 3D yang dapat diputar bebas atau collision fisika. Tulisan papan tersinkron untuk anggota yang sedang online; catatan kertas tetap pribadi per browser/profil.
+Catatan validasi: pemeriksaan sintaks JSX/JavaScript dan referensi aset lokal berhasil. Build produksi belum dapat diuji di lingkungan ini karena `npm install` mengalami timeout saat mengakses package registry.

@@ -32,6 +32,7 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
     return {
       connected: false,
       userId: profile.id || `local-${Math.random().toString(36).slice(2)}`,
+      initialPosition: { x: 50, y: 84, facing: 'front', seatId: null, moving: false },
       reason: 'Supabase belum dikonfigurasi.',
       sendMessage: async () => false,
       sendSignal: async () => false,
@@ -51,6 +52,9 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
   if (!user?.id) throw new Error('Identitas pengguna realtime tidak tersedia.');
 
   const userId = user.id;
+  const spawnHash = Array.from(userId).reduce((total, char) => total + char.charCodeAt(0), 0);
+  const spawnX = 34 + (spawnHash % 34);
+  const spawnY = 79 + (spawnHash % 9);
   const channel = supabase.channel(`destination:${placeId}`, {
     config: {
       private: true,
@@ -90,7 +94,7 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
     hairStyle: profile.hairStyle,
     placeId,
     joinedAt: new Date().toISOString(),
-    classroomPosition: { x: 50, y: 84, facing: 'front', seatId: null },
+    classroomPosition: { x: spawnX, y: spawnY, facing: 'front', seatId: null, moving: false },
     boardText: '',
   };
 
@@ -113,6 +117,7 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
   return {
     connected: true,
     userId,
+    initialPosition: trackedPresence.classroomPosition,
     channel,
     sendMessage: async (payload) => {
       const { error } = await channel.send({ type: 'broadcast', event: 'room-message', payload });

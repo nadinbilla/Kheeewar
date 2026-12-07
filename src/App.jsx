@@ -77,6 +77,17 @@ const roomThemes = {
   study:   { sky: '#c6d9eb', horizon: '#e5e8d8', floor: '#b8a98c', roof: '#657e9c', accent: '#e8c77f', title: 'Ruang belajar' },
 };
 
+const destinationBackgrounds = {
+  home: '/images/destination-home-3d.webp',
+  library: '/images/destination-library-3d.webp',
+  cafe: '/images/destination-cafe-3d.webp',
+  lounge: '/images/destination-lounge-3d.webp',
+  plaza: '/images/destination-plaza-3d.webp',
+  souq: '/images/destination-souq-3d.webp',
+  garden: '/images/destination-garden-3d.webp',
+  study: '/images/classroom-3d.webp',
+};
+
 const roomObjects = {
   home: [
     { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 21, y: 57, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
@@ -251,7 +262,7 @@ function Avatar({
 
   return (
     <div className={`avatar-wrap ${size} ${className}`.trim()}>
-      <div className={`avatar-art ${type}`}>
+      <div className={`avatar-art ${type}`} style={{ '--avatar-hijab-color': hijabColor, '--avatar-shirt-color': selectedOutfit.dark }}>
         <svg
           className="avatar-svg"
           viewBox={profileCrop ? "34 0 192 220" : compact ? "34 0 192 184" : "0 0 260 360"}
@@ -280,12 +291,12 @@ function Avatar({
           </defs>
 
           {/* Shoes and trousers */}
-          <path d="M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
-          <path d="M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-left" d="M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-right" d="M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
           <path d="M83 330 Q105 339 130 331 L131 342 Q111 352 82 344Z" fill="#202b3c" />
           <path d="M133 331 Q153 339 177 330 L180 344 Q153 352 132 342Z" fill="#202b3c" />
-          <path d="M79 342 Q103 350 131 342 Q136 354 120 358 L83 357 Q72 354 79 342Z" fill="#272832" />
-          <path d="M132 342 Q156 350 181 342 Q187 354 170 358 L139 357 Q127 354 132 342Z" fill="#272832" />
+          <path className="avatar-shoe-left" d="M79 342 Q103 350 131 342 Q136 354 120 358 L83 357 Q72 354 79 342Z" fill="#272832" />
+          <path className="avatar-shoe-right" d="M132 342 Q156 350 181 342 Q187 354 170 358 L139 357 Q127 354 132 342Z" fill="#272832" />
           <path d="M87 345 L119 349 M140 349 L172 345" stroke="#d9e3ee" strokeWidth="3" strokeLinecap="round" />
 
           {type === 'ikhwan' ? (
@@ -888,11 +899,49 @@ const studyGuestSlots = [
 ];
 
 const classroomSeats = [
-  { id: 'front-left', label: 'Kursi depan kiri', shortLabel: 'Duduk', x: 24, y: 86 },
-  { id: 'front-right', label: 'Kursi depan kanan', shortLabel: 'Duduk', x: 76, y: 86 },
-  { id: 'middle-left', label: 'Kursi tengah kiri', shortLabel: 'Duduk', x: 32, y: 71 },
-  { id: 'middle-right', label: 'Kursi tengah kanan', shortLabel: 'Duduk', x: 68, y: 71 },
+  { id: 'front-left', label: 'Kursi depan kiri', shortLabel: 'Duduk', x: 24, y: 86, facing: 'back' },
+  { id: 'front-right', label: 'Kursi depan kanan', shortLabel: 'Duduk', x: 76, y: 86, facing: 'back' },
+  { id: 'middle-left', label: 'Kursi tengah kiri', shortLabel: 'Duduk', x: 32, y: 71, facing: 'back' },
+  { id: 'middle-right', label: 'Kursi tengah kanan', shortLabel: 'Duduk', x: 68, y: 71, facing: 'back' },
 ];
+
+const destinationSeats = {
+  home: [
+    { id: 'home-sofa-left', label: 'Sofa kiri', shortLabel: 'Duduk', x: 35, y: 76, facing: 'right' },
+    { id: 'home-sofa-right', label: 'Sofa kanan', shortLabel: 'Duduk', x: 66, y: 76, facing: 'left' },
+    { id: 'home-window-seat', label: 'Kursi dekat jendela', shortLabel: 'Duduk', x: 50, y: 87, facing: 'back' },
+  ],
+  library: [
+    { id: 'library-table-left', label: 'Meja baca kiri', shortLabel: 'Duduk', x: 31, y: 82, facing: 'back' },
+    { id: 'library-table-right', label: 'Meja baca kanan', shortLabel: 'Duduk', x: 68, y: 82, facing: 'back' },
+    { id: 'library-reading', label: 'Kursi baca', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+  ],
+  cafe: [
+    { id: 'cafe-table-left', label: 'Meja café kiri', shortLabel: 'Duduk', x: 28, y: 82, facing: 'back' },
+    { id: 'cafe-table-right', label: 'Meja café kanan', shortLabel: 'Duduk', x: 72, y: 82, facing: 'back' },
+    { id: 'cafe-counter-seat', label: 'Kursi bar', shortLabel: 'Duduk', x: 51, y: 88, facing: 'back' },
+  ],
+  lounge: [
+    { id: 'lounge-left', label: 'Sofa kiri', shortLabel: 'Duduk', x: 31, y: 78, facing: 'right' },
+    { id: 'lounge-right', label: 'Sofa kanan', shortLabel: 'Duduk', x: 69, y: 78, facing: 'left' },
+    { id: 'lounge-center', label: 'Kursi tengah', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+  ],
+  plaza: [
+    { id: 'plaza-bench-left', label: 'Bangku kiri', shortLabel: 'Duduk', x: 28, y: 80, facing: 'right' },
+    { id: 'plaza-bench-right', label: 'Bangku kanan', shortLabel: 'Duduk', x: 72, y: 80, facing: 'left' },
+    { id: 'plaza-bench-front', label: 'Bangku depan', shortLabel: 'Duduk', x: 50, y: 89, facing: 'back' },
+  ],
+  souq: [
+    { id: 'souq-stall-left', label: 'Bangku kios kiri', shortLabel: 'Duduk', x: 27, y: 82, facing: 'right' },
+    { id: 'souq-stall-right', label: 'Bangku kios kanan', shortLabel: 'Duduk', x: 73, y: 82, facing: 'left' },
+    { id: 'souq-rest', label: 'Bangku istirahat', shortLabel: 'Duduk', x: 50, y: 89, facing: 'back' },
+  ],
+  garden: [
+    { id: 'garden-bench-left', label: 'Bangku taman kiri', shortLabel: 'Duduk', x: 29, y: 80, facing: 'right' },
+    { id: 'garden-bench-right', label: 'Bangku taman kanan', shortLabel: 'Duduk', x: 71, y: 80, facing: 'left' },
+    { id: 'garden-gazebo', label: 'Gazebo', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+  ],
+};
 
 function RoomScreen({ profile, place, onBack, onCustomize }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
@@ -925,8 +974,11 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const voiceCallRef = useRef(null);
   const pendingIceRef = useRef([]);
   const isStudyHall = place.id === 'study';
-  const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front', seatId: null });
+  const seats = isStudyHall ? classroomSeats : (destinationSeats[place.id] || destinationSeats.plaza);
+  const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front', seatId: null, moving: false });
   const playerPositionRef = useRef(playerPosition);
+  const moveTimeoutRef = useRef(null);
+  const lastPresenceSentAtRef = useRef(0);
   const [classroomBoardText, setClassroomBoardText] = useState('');
   const classroomBoardTextRef = useRef(classroomBoardText);
   classroomBoardTextRef.current = classroomBoardText;
@@ -968,7 +1020,8 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }, [remoteStream]);
 
   useEffect(() => {
-    const initialPosition = { x: 50, y: 84, facing: 'front', seatId: null };
+    if (moveTimeoutRef.current) window.clearTimeout(moveTimeoutRef.current);
+    const initialPosition = { x: 50, y: 84, facing: 'front', seatId: null, moving: false };
     playerPositionRef.current = initialPosition;
     setPlayerPosition(initialPosition);
     setClassroomModal(null);
@@ -976,18 +1029,16 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     setActiveObject(null);
   }, [place.id]);
 
-  const paperStorageKey = `kheewar-classroom-paper:${profile.id || profile.name || 'guest'}`;
+  const paperStorageKey = `kheewar-destination-paper:${place.id}:${profile.id || profile.name || 'guest'}`;
   const boardStorageKey = `kheewar-classroom-board:${place.id}`;
 
   useEffect(() => {
-    if (!isStudyHall) return;
-    try {
-      setClassroomBoardText(localStorage.getItem(boardStorageKey) || '');
-      setPaperText(localStorage.getItem(paperStorageKey) || '');
-    } catch {
-      setClassroomBoardText('');
-      setPaperText('');
+    if (isStudyHall) {
+      try { setClassroomBoardText(localStorage.getItem(boardStorageKey) || ''); }
+      catch { setClassroomBoardText(''); }
     }
+    try { setPaperText(localStorage.getItem(paperStorageKey) || ''); }
+    catch { setPaperText(''); }
   }, [isStudyHall, boardStorageKey, paperStorageKey]);
 
   useEffect(() => {
@@ -996,27 +1047,33 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }, [isStudyHall, boardStorageKey, classroomBoardText]);
 
   useEffect(() => {
-    if (!isStudyHall) return;
     try { localStorage.setItem(paperStorageKey, paperText); } catch {}
-  }, [isStudyHall, paperStorageKey, paperText]);
+  }, [paperStorageKey, paperText]);
+
+  useEffect(() => () => {
+    if (moveTimeoutRef.current) window.clearTimeout(moveTimeoutRef.current);
+  }, []);
 
   useEffect(() => {
     if (!isStudyHall || !roomConnectionRef.current?.connected) return;
     roomConnectionRef.current.updatePresence({ boardText: classroomBoardText }).catch(() => {});
   }, [isStudyHall, classroomBoardText]);
 
-  function syncPlayerPosition(nextPosition) {
+  function syncPlayerPosition(nextPosition, force = false) {
     playerPositionRef.current = nextPosition;
     setPlayerPosition(nextPosition);
-    if (isStudyHall && roomConnectionRef.current?.connected) {
+    const now = Date.now();
+    const shouldPublish = force || !nextPosition.moving || now - lastPresenceSentAtRef.current >= 100;
+    if (roomConnectionRef.current?.connected && shouldPublish) {
+      lastPresenceSentAtRef.current = now;
       roomConnectionRef.current.updatePresence({ classroomPosition: nextPosition }).catch(() => {});
     }
   }
 
   function movePlayer(direction) {
     const current = playerPositionRef.current;
-    const stepX = 3.2;
-    const stepY = 2.8;
+    const stepX = 3.0;
+    const stepY = 2.7;
     let nextX = current.x;
     let nextY = current.y;
     let facing = current.facing;
@@ -1024,24 +1081,38 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
     if (direction === 'right') { nextX += stepX; facing = 'right'; }
     if (direction === 'up') { nextY -= stepY; facing = 'back'; }
     if (direction === 'down') { nextY += stepY; facing = 'front'; }
-    const bounds = { minX: 14, maxX: 87, minY: isStudyHall ? 39 : 55, maxY: isStudyHall ? 91 : 88 };
+    const bounds = { minX: 12, maxX: 88, minY: 34, maxY: 92 };
     syncPlayerPosition({
       x: Math.min(bounds.maxX, Math.max(bounds.minX, nextX)),
       y: Math.min(bounds.maxY, Math.max(bounds.minY, nextY)),
       facing,
       seatId: null,
+      moving: true,
     });
+    if (moveTimeoutRef.current) window.clearTimeout(moveTimeoutRef.current);
+    moveTimeoutRef.current = window.setTimeout(() => {
+      const latest = playerPositionRef.current;
+      syncPlayerPosition({ ...latest, moving: false });
+    }, 220);
   }
 
   function sitAtSeat(seat) {
-    const next = { x: seat.x, y: seat.y, facing: 'front', seatId: seat.id };
+    if (!seat) return;
+    const occupiedByOther = members.some((member) => member.userId !== roomUserId && member.classroomPosition?.seatId === seat.id);
+    if (occupiedByOther) {
+      setToast('Kursi ini sedang ditempati teman. Pilih kursi lain, ya.');
+      window.setTimeout(() => setToast(''), 2200);
+      return;
+    }
+    if (moveTimeoutRef.current) window.clearTimeout(moveTimeoutRef.current);
+    const next = { x: seat.x, y: seat.y, facing: seat.facing || (isStudyHall ? 'back' : 'front'), seatId: seat.id, moving: false };
     syncPlayerPosition(next);
     setToast(`Kamu duduk di ${seat.label}.`);
     window.setTimeout(() => setToast(''), 2400);
   }
 
   function standUp() {
-    syncPlayerPosition({ ...playerPositionRef.current, y: Math.min(89, playerPositionRef.current.y + 3), seatId: null });
+    syncPlayerPosition({ ...playerPositionRef.current, y: Math.min(92, playerPositionRef.current.y + 2.5), seatId: null, moving: false });
     setToast('Kamu berdiri dari kursi.');
     window.setTimeout(() => setToast(''), 2000);
   }
@@ -1082,7 +1153,6 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }
 
   function openPaperEditor(seat) {
-    if (!isStudyHall) return;
     if (seat) sitAtSeat(seat);
     setPaperDraft(paperText);
     setClassroomModal('paper');
@@ -1308,8 +1378,12 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       if (!active) { connection.leave(); return; }
       roomConnectionRef.current = connection;
       setRoomUserId(connection.userId);
-      if (place.id === 'study' && connection.connected) {
-        connection.updatePresence({ classroomPosition: playerPositionRef.current, boardText: classroomBoardTextRef.current }).catch(() => {});
+      if (connection.initialPosition) {
+        playerPositionRef.current = connection.initialPosition;
+        setPlayerPosition(connection.initialPosition);
+      }
+      if (connection.connected) {
+        connection.updatePresence({ classroomPosition: connection.initialPosition || playerPositionRef.current }).catch(() => {});
       }
       if (connection.connected) {
         setConnectionStatus('connected');
@@ -1440,8 +1514,10 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   }
 
   const otherMembers = members.filter((member) => member.userId && member.userId !== roomUserId);
+  const isSeatOccupied = (seat) => otherMembers.some((member) => member.classroomPosition?.seatId === seat.id);
+  const availableSeat = seats.find((seat) => !isSeatOccupied(seat) || playerPosition.seatId === seat.id) || null;
   const roomStatusLabel = connectionStatus === 'connected' ? 'LIVE' : connectionStatus === 'connecting' ? 'MENGHUBUNGKAN' : connectionStatus === 'error' ? 'KONEKSI GAGAL' : 'PRATINJAU';
-  const playerScale = (0.82 + ((playerPosition.y - 55) / (88 - 55)) * 0.38).toFixed(3);
+  const playerScale = (0.82 + ((playerPosition.y - 34) / (92 - 34)) * 0.38).toFixed(3);
 
   return (
     <main className="room-page">
@@ -1453,23 +1529,15 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 
       <section className="room-layout game-room-layout multiplayer-room-layout">
         <div className={`room-world-stage game-room-stage scene-${place.id} study-hall-stage destination-immersive-stage`} style={{ '--scene-sky': theme.sky, '--scene-horizon': theme.horizon, '--scene-floor': theme.floor, '--scene-roof': theme.roof, '--scene-accent': theme.accent }}>
-          {isStudyHall ? (
-            <img className="study-hall-backdrop classroom-3d-backdrop" src="/images/classroom-3d.webp" alt="Ruang kelas 3D Kheewar dengan papan tulis dan meja belajar" />
-          ) : (
-            <div className={`destination-interior-backdrop destination-interior-${place.id}`} aria-hidden="true">
-              <div className="destination-interior-wall" />
-              <div className="destination-interior-window destination-window-left"><span /></div>
-              <div className="destination-interior-window destination-window-right"><span /></div>
-              <div className="destination-interior-arch"><span>{place.icon}</span><b>{theme.title}</b></div>
-              <div className="destination-interior-furniture destination-furniture-left"><i /></div>
-              <div className="destination-interior-furniture destination-furniture-center"><i /></div>
-              <div className="destination-interior-furniture destination-furniture-right"><i /></div>
-              <div className="destination-interior-floor" />
-            </div>
-          )}
+          <img
+            className={`destination-3d-backdrop ${isStudyHall ? 'study-hall-backdrop classroom-3d-backdrop' : ''}`}
+            src={destinationBackgrounds[place.id] || destinationBackgrounds.plaza}
+            alt={`Lingkungan 3D ${place.name} Kheewar`}
+            draggable="false"
+          />
 
           <div className="scene-scene-title study-scene-title"><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
-          <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik papan untuk menulis, pilih kursi untuk duduk, atau buka kertas catatan' : '✦ Klik benda untuk belajar kosakata dan kalimat Arab'}</div>
+          <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik papan untuk menulis, pilih kursi untuk duduk, atau buka kertas catatan' : '✦ Klik benda untuk belajar kosakata Arab, pilih kursi untuk duduk, atau buka catatan'}</div>
 
           {isStudyHall && <div className="classroom-board-writing" aria-live="polite" dir="auto">{classroomBoardText}</div>}
 
@@ -1491,34 +1559,37 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             </button>
           ))}
 
-          {isStudyHall && classroomSeats.map((seat) => (
+          {seats.map((seat) => (
             <button
               key={seat.id}
-              className={`classroom-seat-hotspot ${playerPosition.seatId === seat.id ? 'selected' : ''}`}
+              className={`classroom-seat-hotspot ${playerPosition.seatId === seat.id ? 'selected' : ''} ${isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? 'occupied' : ''}`}
               style={{ left: `${seat.x}%`, top: `${seat.y}%` }}
               onClick={() => sitAtSeat(seat)}
-              title={`Duduk di ${seat.label}`}
-              aria-label={`Duduk di ${seat.label}`}
-            ><span>🪑</span><small>{seat.shortLabel}</small></button>
+              disabled={isSeatOccupied(seat) && playerPosition.seatId !== seat.id}
+              title={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
+              aria-label={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
+            ><span>🪑</span><small>{isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? 'Terisi' : seat.shortLabel}</small></button>
           ))}
 
-          {isStudyHall && paperText.trim() && <div className="classroom-paper-preview" aria-label="Pratinjau catatan pribadi"><span>✎</span>{paperText.trim().split(/\s+/).slice(0, 10).join(' ')}</div>}
+          {paperText.trim() && <div className="classroom-paper-preview" aria-label="Pratinjau catatan pribadi"><span>✎</span>{paperText.trim().split(/\s+/).slice(0, 10).join(' ')}</div>}
 
           <div className="study-players-layer">
             <div
-              className={`study-person current-person facing-${playerPosition.facing} ${playerPosition.seatId ? 'is-seated' : ''} ${playerAction ? `is-${playerAction}` : ''}`}
+              className={`study-person current-person facing-${playerPosition.facing} ${playerPosition.seatId ? 'is-seated' : ''} ${playerPosition.moving ? 'is-walking' : ''} ${playerAction ? `is-${playerAction}` : ''}`}
               style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
             >
               <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
+              {playerPosition.seatId && <div className="avatar-seat-prop" aria-hidden="true" />}
               <WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />
             </div>
             {otherMembers.slice(0, 3).map((member, index) => {
               const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
-              const remotePosition = isStudyHall && member.classroomPosition ? member.classroomPosition : slot;
-              const guestScale = (0.82 + ((remotePosition.y - 39) / (91 - 39)) * 0.38).toFixed(3);
+              const remotePosition = member.classroomPosition || slot;
+              const guestScale = (0.82 + ((remotePosition.y - 34) / (92 - 34)) * 0.38).toFixed(3);
               return (
-                <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
+                <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''} ${remotePosition.moving ? 'is-walking' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
+                  {remotePosition.seatId && <div className="avatar-seat-prop" aria-hidden="true" />}
                   <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
                 </div>
               );
@@ -1532,19 +1603,23 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
             </div>
             <small>Gerak: tombol panah / WASD</small>
-            {isStudyHall && playerPosition.seatId && <button className="classroom-stand-button" onClick={standUp}>Berdiri</button>}
+            {playerPosition.seatId && <button className="classroom-stand-button" onClick={standUp}>Berdiri</button>}
           </div>
 
-          {isStudyHall && <div className="classroom-tools-bar"><button onClick={openBoardEditor}>✎ Papan tulis</button><button onClick={() => openPaperEditor(classroomSeats.find((seat) => seat.id === 'front-left'))}>📄 Kertas catatan</button><button onClick={standUp} disabled={!playerPosition.seatId}>Berdiri</button></div>}
+          <div className="classroom-tools-bar">
+            {isStudyHall && <button onClick={openBoardEditor}>✎ Papan tulis</button>}
+            <button onClick={() => openPaperEditor(availableSeat)}>📄 Kertas catatan</button>
+            <button onClick={() => playerPosition.seatId ? standUp() : sitAtSeat(availableSeat)} disabled={!playerPosition.seatId && !availableSeat}>{playerPosition.seatId ? 'Berdiri' : '🪑 Duduk'}</button>
+          </div>
 
           {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
 
-          {isStudyHall && classroomModal && <div className="classroom-modal-backdrop" role="presentation" onClick={(event) => event.target === event.currentTarget && setClassroomModal(null)}>
+          {classroomModal && <div className="classroom-modal-backdrop" role="presentation" onClick={(event) => event.target === event.currentTarget && setClassroomModal(null)}>
             <section className={`classroom-editor-card ${classroomModal === 'board' ? 'board-editor-card' : 'paper-editor-card'}`} role="dialog" aria-modal="true" aria-labelledby="classroom-editor-title">
               <button className="classroom-editor-close" onClick={() => setClassroomModal(null)} aria-label="Tutup"><X size={17} /></button>
-              <span className="classroom-editor-kicker">KHEEWAR · STUDY HALL</span>
+              <span className="classroom-editor-kicker">KHEEWAR · {place.name.toUpperCase()}</span>
               <h3 id="classroom-editor-title">{classroomModal === 'board' ? 'Papan tulis kelas' : 'Buku catatan pribadi'}</h3>
-              <p>{classroomModal === 'board' ? 'Tulis materi atau kalimat Arab. Semua anggota Study Hall yang sedang online akan melihat perubahan papan.' : 'Tulis catatanmu di kertas. Catatan ini disimpan di perangkat dan profil browser yang sedang kamu gunakan.'}</p>
+              <p>{classroomModal === 'board' ? 'Tulis materi atau kalimat Arab. Semua anggota Study Hall yang sedang online akan melihat perubahan papan.' : `Tulis catatanmu selama berada di ${place.name}. Catatan disimpan di browser dan profil yang sedang kamu gunakan.`}</p>
               <textarea
                 value={classroomModal === 'board' ? boardDraft : paperDraft}
                 onChange={(event) => classroomModal === 'board' ? setBoardDraft(event.target.value) : setPaperDraft(event.target.value)}

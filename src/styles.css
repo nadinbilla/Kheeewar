@@ -782,3 +782,58 @@
 .classroom-editor-footer button{border:0;border-radius:9px;padding:9px 12px;font-size:9px;font-weight:900;cursor:pointer}.classroom-secondary-action{background:#eee5d8;color:#765e47}.classroom-erase-action{background:#f8e0df;color:#a34442}.classroom-primary-action{background:#315b4b;color:#fff}
 @media(max-width:820px){.classroom-tools-bar{left:8px;bottom:42px;max-width:calc(100% - 125px);gap:4px;padding:5px}.classroom-tools-bar button{padding:6px 7px;font-size:7px}.classroom-seat-hotspot{min-width:32px;min-height:32px;border-radius:10px}.classroom-seat-hotspot span{font-size:12px}.classroom-board-writing{font-size:clamp(12px,2.6vw,23px)}}
 @media(max-width:560px){.classroom-board-writing{left:27%;top:13.5%;width:46%;height:22%;font-size:clamp(10px,3vw,17px);padding:1% 2%}.classroom-seat-hotspot{min-width:27px;min-height:27px;padding:3px 4px}.classroom-seat-hotspot span{font-size:10px}.classroom-seat-hotspot small{font-size:5px}.classroom-paper-preview{font-size:5px}.classroom-tools-bar{bottom:33px;left:6px;max-width:calc(100% - 110px)}.classroom-tools-bar button{font-size:6px;padding:5px 6px}.classroom-modal-backdrop{padding:8px}.classroom-editor-card{padding:17px 14px;border-radius:14px}.classroom-editor-card h3{font-size:19px}.classroom-editor-card p{font-size:10px}.classroom-editor-card textarea{min-height:115px;font-size:17px}.classroom-editor-footer{align-items:flex-start;flex-direction:column}.classroom-editor-footer>div{width:100%}.classroom-editor-footer button{padding:8px 10px;font-size:8px}}
+
+/* KHEEWAR 3D DESTINATION UPGRADE: crisp environments + character direction/poses */
+.destination-3d-backdrop{
+  position:absolute;z-index:0;inset:0;width:100%;height:100%;display:block;
+  object-fit:cover;object-position:center center;image-rendering:auto;
+  filter:none!important;transform:translateZ(0);user-select:none;pointer-events:none;
+  -webkit-user-drag:none;
+}
+.classroom-3d-backdrop{filter:none!important;image-rendering:auto;object-position:center center}
+.destination-immersive-stage{isolation:isolate;background:#c7a57b}
+.study-person{transition:left .2s cubic-bezier(.2,.7,.2,1),top .2s cubic-bezier(.2,.7,.2,1);will-change:left,top,transform}
+.study-person .room-world-avatar{perspective:520px;transform-style:preserve-3d;transition:transform .22s ease,filter .22s ease}
+.study-person.facing-front .room-world-avatar{transform:perspective(280px) rotateY(0deg)}
+.study-person.facing-left .room-world-avatar{transform:perspective(280px) rotateY(-66deg) scale(.96)}
+.study-person.facing-right .room-world-avatar{transform:perspective(280px) rotateY(66deg) scale(.96)}
+.study-person.facing-back .room-world-avatar{transform:perspective(280px) rotateY(180deg) scale(.98);filter:saturate(.92) brightness(.96)}
+.study-person.facing-back .room-world-avatar .avatar-art.akhwat::after{
+  content:"";position:absolute;z-index:5;left:18%;top:3%;width:64%;height:48%;
+  border-radius:48% 48% 42% 42%;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--avatar-hijab-color,#263b5b) 78%,#fff),var(--avatar-hijab-color,#263b5b) 48%,color-mix(in srgb,var(--avatar-hijab-color,#263b5b) 74%,#000));
+  border:1px solid #1e3049;box-shadow:inset 5px 0 7px #ffffff20,inset -5px 0 9px #00000026;pointer-events:none
+}
+.study-person.facing-back .room-world-avatar .avatar-art.ikhwan::after{
+  content:"";position:absolute;z-index:5;left:17%;top:2%;width:66%;height:49%;
+  border-radius:49% 49% 42% 42%;background:radial-gradient(ellipse at 38% 25%,#51484a 0,#201d24 55%,#0d0d12 100%);
+  border:1px solid #17151a;box-shadow:inset 4px 0 8px #ffffff17;pointer-events:none
+}
+.study-person .room-world-avatar .avatar-art{backface-visibility:visible;transform-origin:center bottom}
+.study-person.is-walking .room-world-avatar .avatar-art{animation:avatarWalkStep .19s ease-in-out infinite alternate}
+@keyframes avatarWalkStep{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
+.study-person.is-seated{animation:none}
+.study-person.is-seated .avatar-wrap.room-avatar .avatar-art{height:58px!important;transform:scaleY(.78) translateY(7px);transform-origin:bottom center;overflow:visible}
+.avatar-seat-prop{position:absolute;z-index:1;bottom:1px;left:50%;width:42px;height:24px;transform:translateX(-50%);border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#80502f,#c78b4c 22%,#dfad70 52%,#89552f);border:2px solid #704329;box-shadow:0 4px 7px #34251b55}
+.avatar-seat-prop::before{content:"";position:absolute;left:4px;right:4px;top:-20px;height:22px;border:3px solid #75482b;border-bottom:0;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#9b663d,#d19a5b 52%,#8f5934);box-shadow:inset 0 2px 3px #f4d3a080}
+.avatar-seat-prop::after{content:"";position:absolute;left:4px;right:4px;bottom:-7px;height:7px;border-left:3px solid #704329;border-right:3px solid #704329}
+.study-person.is-seated .room-world-avatar .avatar-art{filter:drop-shadow(0 6px 5px #2a1f1740)}
+.classroom-seat-hotspot{backdrop-filter:none;background:#fff5e9f2}
+.classroom-paper-preview{left:13%;top:69%;width:17%;height:8%;background:#fff7e8;border-color:#d6c39c}
+.classroom-tools-bar{background:#fffaf0f5;backdrop-filter:none}
+.study-move-pad{backdrop-filter:none;background:#fff8f0f2}
+@media(max-width:560px){
+  .avatar-seat-prop{width:32px;height:18px}.avatar-seat-prop::before{top:-15px;height:17px;border-width:2px}
+  .classroom-paper-preview{left:8%;top:69%;width:21%;height:7%}
+}
+.study-person.is-seated .avatar-trouser-left{transform:translate(7px,-2px) rotate(-22deg);transform-box:fill-box;transform-origin:top center}
+.study-person.is-seated .avatar-trouser-right{transform:translate(-7px,-2px) rotate(22deg);transform-box:fill-box;transform-origin:top center}
+.study-person.is-seated .avatar-shoe-left{transform:translate(10px,-5px) rotate(-17deg);transform-box:fill-box;transform-origin:center}
+.study-person.is-seated .avatar-shoe-right{transform:translate(-10px,-5px) rotate(17deg);transform-box:fill-box;transform-origin:center}
+.study-person.is-seated::after{content:none!important}
+.study-person .room-world-avatar{position:relative;z-index:2}
+.study-person-meta{position:relative;z-index:4}
+.avatar-seat-prop{z-index:1}
+.room-world-stage>img.destination-3d-backdrop{object-position:center center;filter:none!important;transform:none!important}
+.classroom-seat-hotspot{z-index:5!important}
+.classroom-seat-hotspot.occupied{opacity:.58;cursor:not-allowed;filter:grayscale(.35)}
