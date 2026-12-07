@@ -837,3 +837,49 @@
 .room-world-stage>img.destination-3d-backdrop{object-position:center center;filter:none!important;transform:none!important}
 .classroom-seat-hotspot{z-index:5!important}
 .classroom-seat-hotspot.occupied{opacity:.58;cursor:not-allowed;filter:grayscale(.35)}
+
+/* ==========================================================================
+   AVATAR DI DESTINASI = UKURAN AVATAR DI BERANDA (PETA)
+   Di beranda tinggi avatar = 31.2% tinggi scene (scene = 100vh di desktop,
+   rasio 1672/941 di layar kecil), rasio badan 260/360. Nilai yang sama
+   dipakai di semua ruang destinasi (Library, Cafe, Home, Garden, dst).
+   ========================================================================== */
+.room-page {
+  --map-avatar-h: max(175px, min(31.2vh, 30vw));
+  --map-avatar-w: calc(var(--map-avatar-h) * 260 / 360);
+}
+@media (max-width: 900px) {
+  .room-page { --map-avatar-h: calc(100vw * 941 / 1672 * 0.31); }
+}
+@media (max-width: 560px) {
+  .room-page { --map-avatar-h: max(93px, calc(100vw * 941 / 1672 * 0.30)); }
+}
+
+.study-person,
+.study-person.guest-person {
+  width: var(--map-avatar-w);
+  transform: translate(-50%, -100%) scale(1);
+}
+.study-person .room-world-avatar,
+.study-person .avatar-wrap.world-avatar.room-world-avatar {
+  width: var(--map-avatar-w);
+  height: var(--map-avatar-h);
+  max-width: none;
+  flex: 0 0 auto;
+}
+.study-person .avatar-wrap.room-avatar .avatar-art,
+.study-person .room-world-avatar .avatar-art {
+  width: 100%;
+  height: 100%;
+}
+.study-person .room-world-avatar .avatar-svg {
+  width: 100%;
+  height: 100%;
+}
+.scene-player .room-world-avatar,
+.scene-player .avatar-wrap.room-avatar .avatar-art {
+  width: var(--map-avatar-w);
+  height: var(--map-avatar-h);
+}
+.scene-player { width: var(--map-avatar-w); }
+.study-person-meta b { max-width: max(120px, var(--map-avatar-w)); }
