@@ -79,7 +79,7 @@ const roomThemes = {
 
 const destinationBackgrounds = {
   home: '/images/destination-home-3d.webp',
-  library: '/images/destination-library-3d.webp',
+  library: '/images/room-library-live.png',
   cafe: '/images/destination-cafe-3d.webp',
   lounge: '/images/destination-lounge-3d.webp',
   plaza: '/images/destination-plaza-3d.webp',
@@ -605,7 +605,84 @@ function AvatarSetup({ profile, onSave, onBack }) {
   );
 }
 
-function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
+const galleryDestinations = [
+  { id: 'study', title: 'Study Hall', subtitle: 'Papan tulis, tempat duduk, dan latihan maharah kalam', image: '/images/destination-previews/study.webp', action: 'Menulis di papan' },
+  { id: 'library', title: 'Perpustakaan', subtitle: 'Membaca buku dan menemukan kosakata baru', image: '/images/destination-previews/library.webp', action: 'Baca buku' },
+  { id: 'cafe', title: 'Café', subtitle: 'Memesan makanan dan minuman dalam bahasa Arab', image: '/images/destination-previews/cafe.webp', action: 'Pesan minuman' },
+  { id: 'plaza', title: 'Kampus', subtitle: 'Bertemu teman dan berbicara tentang kehidupan kampus', image: '/images/destination-previews/plaza.webp', action: 'Papan informasi' },
+  { id: 'home', title: 'Home', subtitle: 'Salam, keluarga, dan percakapan sehari-hari', image: '/images/destination-previews/home.webp', action: 'Jelajahi rumah' },
+  { id: 'souq', title: 'Pasar Tradisional', subtitle: 'Berbelanja, bertanya harga, dan tawar-menawar', image: '/images/destination-previews/souq.webp', action: 'Tawar-menawar' },
+  { id: 'lounge', title: 'Lounge', subtitle: 'Bersantai dan bertukar cerita bersama teman', image: '/images/destination-previews/lounge.webp', action: 'Duduk santai' },
+  { id: 'garden', title: 'Garden', subtitle: 'Menjelajahi taman, bunga, dan suasana alam', image: '/images/destination-previews/garden.webp', action: 'Jelajahi taman' },
+];
+
+function DestinationGalleryScreen({ profile, onOpenRoom, onOpenMap, onCustomize, onLogout }) {
+  return (
+    <main className="destination-gallery-page">
+      <header className="destination-gallery-header">
+        <button className="brand-lockup gallery-brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <span className="brand-symbol">ك</span>
+          <span className="brand-wordmark"><b>Kheewar</b><small>عَالَمُ التَّعَلُّمِ</small></span>
+        </button>
+        <div className="gallery-header-caption"><span className="gallery-online-dot" /> VIRTUAL ARABIC LEARNING WORLD</div>
+        <div className="gallery-header-actions">
+          <button className="gallery-map-button" onClick={onOpenMap}><Map size={16} /> Peta 3D</button>
+          <button className="gallery-profile-button" onClick={onCustomize}>
+            <WorldAvatar profile={profile} size="tiny" />
+            <span>{profile.name}</span>
+            <Pencil size={13} />
+          </button>
+          <button className="gallery-logout-button" onClick={onLogout} title="Keluar"><DoorOpen size={16} /></button>
+        </div>
+      </header>
+
+      <section className="destination-gallery-intro">
+        <div>
+          <span className="eyebrow"><span className="status-dot" /> PILIH DESTINASI 3D</span>
+          <h1>Jelajahi dunia <em>Kheewar</em></h1>
+          <p>Pilih tempat untuk bertemu teman, menjelajahi objek, dan berlatih percakapan bahasa Arab.</p>
+        </div>
+        <div className="gallery-player-card">
+          <WorldAvatar profile={profile} size="profile-avatar" />
+          <div><b>{profile.name}</b><small>Siap menjelajah · 8 destinasi tersedia</small></div>
+          <span className="gallery-player-status"><i /> Online</span>
+        </div>
+      </section>
+
+      <section className="destination-gallery-grid" aria-label="Daftar destinasi Kheewar">
+        {galleryDestinations.map((destination, index) => {
+          const place = places.find((item) => item.id === destination.id);
+          return (
+            <button
+              className={`destination-gallery-card gallery-card-${destination.id}`}
+              type="button"
+              key={destination.id}
+              onClick={() => place && onOpenRoom(place)}
+              aria-label={`Masuk ke ${destination.title}`}
+            >
+              <img src={destination.image} alt={`Pratinjau lingkungan ${destination.title}`} loading={index < 4 ? 'eager' : 'lazy'} />
+              <span className="destination-gallery-card-shade" />
+              <span className="destination-gallery-card-kicker"><i /> DESTINASI 3D <b>{destination.title}</b></span>
+              <span className="destination-gallery-card-action">{destination.action} <ArrowRight size={14} /></span>
+              <span className="destination-gallery-card-footer">
+                <span><Users size={13} /> Ruang interaktif</span>
+                <span><Sparkles size={13} /> Latihan bahasa Arab</span>
+              </span>
+              <span className="destination-gallery-card-open">Masuk ruangan <ArrowRight size={15} /></span>
+            </button>
+          );
+        })}
+      </section>
+
+      <footer className="destination-gallery-footer">
+        <span>✦ Setiap ruangan memiliki kosakata, aktivitas, dan pengalaman belajar yang berbeda.</span>
+        <button onClick={onOpenMap}><Map size={15} /> Jelajahi peta dunia</button>
+      </footer>
+    </main>
+  );
+}
+
+function MapScreen({ profile, onOpenRoom, onCustomize, onLogout, onBackToGallery }) {
   const [showDestinations, setShowDestinations] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
@@ -740,6 +817,7 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
   return (
     <main className="immersive-world">
       <div className="immersive-scene" style={worldThemeStyle}>
+        <button className="map-gallery-return" onClick={onBackToGallery}><ArrowLeft size={15} /> Semua destinasi</button>
         <img
           className="immersive-map-art"
           src="/images/kheewar-magical-learning-hub.webp"
@@ -1522,7 +1600,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   return (
     <main className="room-page">
       <header className="room-header">
-        <button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button>
+        <button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke destinasi</button>
         <div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div>
         <button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name}</span></button>
       </header>
@@ -1686,7 +1764,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 
 export default function App() {
   const [profile, setProfile] = useState(() => getInitialProfile());
-  const [screen, setScreen] = useState(() => getInitialProfile() ? 'world' : 'welcome');
+  const [screen, setScreen] = useState(() => getInitialProfile() ? 'gallery' : 'welcome');
   const [activePlace, setActivePlace] = useState(places[0]);
   const [notice, setNotice] = useState('');
 
@@ -1705,7 +1783,7 @@ export default function App() {
   function saveAvatar(nextProfile) {
     setProfile(nextProfile);
     localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
-    setScreen('world');
+    setScreen('gallery');
     setNotice('Avatar berhasil disimpan. Selamat menjelajahi Kheewar!');
     window.setTimeout(() => setNotice(''), 3200);
   }
@@ -1719,8 +1797,10 @@ export default function App() {
   return <>
     {screen === 'welcome' && <WelcomeScreen onContinue={continueFromAuth} />}
     {screen === 'customize' && profile && <AvatarSetup profile={profile} onSave={saveAvatar} onBack={() => setScreen('welcome')} />}
-    {screen === 'world' && profile && <MapScreen profile={profile} onOpenRoom={(place) => { setActivePlace(place); setScreen('room'); }} onCustomize={() => setScreen('customize')} onLogout={logout} />}
-    {screen === 'room' && profile && <RoomScreen profile={profile} place={activePlace} onBack={() => setScreen('world')} onCustomize={() => setScreen('customize')} />}
+    {screen === 'gallery' && profile && <DestinationGalleryScreen profile={profile} onOpenRoom={(place) => { setActivePlace(place); setScreen('room'); }} onOpenMap={() => setScreen('map')} onCustomize={() => setScreen('customize')} onLogout={logout} />}
+    {screen === 'map' && profile && <MapScreen profile={profile} onOpenRoom={(place) => { setActivePlace(place); setScreen('room'); }} onCustomize={() => setScreen('customize')} onLogout={logout} onBackToGallery={() => setScreen('gallery')} />}
+    {screen === 'world' && profile && <MapScreen profile={profile} onOpenRoom={(place) => { setActivePlace(place); setScreen('room'); }} onCustomize={() => setScreen('customize')} onLogout={logout} onBackToGallery={() => setScreen('gallery')} />}
+    {screen === 'room' && profile && <RoomScreen profile={profile} place={activePlace} onBack={() => setScreen('gallery')} onCustomize={() => setScreen('customize')} />}
     {notice && <div className="toast"><Check size={16} />{notice}</div>}
   </>;
 }
