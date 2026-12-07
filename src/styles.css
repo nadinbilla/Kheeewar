@@ -891,3 +891,64 @@
 .classroom-seat-hotspot:hover,.classroom-seat-hotspot.selected{transform:translate(-50%,-50%) scale(1.14);background:#f8dce8;color:#9b3e69;border-color:#e95d91}
 @media(max-width:820px){.classroom-seat-hotspot{min-width:34px;min-height:34px;width:34px;height:34px}.classroom-seat-hotspot span{font-size:15px}}
 @media(max-width:560px){.classroom-seat-hotspot{min-width:29px;min-height:29px;width:29px;height:29px}.classroom-seat-hotspot span{font-size:13px}}
+
+/* KHEEWAR SEATING REFINEMENT: invisible click targets sit directly over the 3D furniture. */
+.classroom-seat-hotspot,
+.classroom-seat-hotspot:hover,
+.classroom-seat-hotspot.selected {
+  position:absolute;
+  z-index:12!important;
+  width:var(--seat-hit-w,16%);
+  height:var(--seat-hit-h,20%);
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:0!important;
+  border-radius:18px;
+  background:transparent!important;
+  color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  transform:translate(-50%,-50%);
+  cursor:pointer;
+  opacity:1;
+}
+.classroom-seat-hotspot::before,
+.classroom-seat-hotspot::after { content:none!important; display:none!important; }
+.classroom-seat-hotspot:hover,
+.classroom-seat-hotspot.selected { outline:2px solid #ffffff20; outline-offset:-3px; }
+.classroom-seat-hotspot.occupied { opacity:.35; cursor:not-allowed; }
+.classroom-seat-hotspot span,
+.classroom-seat-hotspot small { display:none!important; }
+
+/* Keep the avatar at its natural proportions while folding its legs into a seated pose. */
+.study-person.is-seated .avatar-wrap.room-avatar .avatar-art,
+.study-person.is-seated .room-world-avatar .avatar-art {
+  height:100%!important;
+  width:100%!important;
+  overflow:visible;
+  transform:translateY(5px)!important;
+  transform-origin:center bottom;
+  filter:drop-shadow(0 7px 6px #2a1f1740);
+}
+.study-person.is-seated .avatar-trouser-left {
+  transform:translate(9px,-2px) rotate(-62deg);
+  transform-box:fill-box;
+  transform-origin:top center;
+}
+.study-person.is-seated .avatar-trouser-right {
+  transform:translate(-9px,-2px) rotate(62deg);
+  transform-box:fill-box;
+  transform-origin:top center;
+}
+.study-person.is-seated .avatar-shoe-left {
+  transform:translate(12px,-2px) rotate(-28deg);
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.study-person.is-seated .avatar-shoe-right {
+  transform:translate(-12px,-2px) rotate(28deg);
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.study-person.is-seated .room-world-avatar .avatar-art { animation:none!important; }

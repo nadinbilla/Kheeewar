@@ -90,52 +90,52 @@ const destinationBackgrounds = {
 
 const roomObjects = {
   home: [
-    { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 21, y: 57, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
-    { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 50, y: 69, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
-    { id: 'plant', label: 'Tanaman', icon: '🪴', x: 79, y: 56, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
+    { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 83, y: 48, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
+    { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 25, y: 64, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
+    { id: 'plant', label: 'Tanaman', icon: '🪴', x: 77, y: 67, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
   ],
   library: [
-    { id: 'books', label: 'Rak buku', icon: '📚', x: 20, y: 55, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
-    { id: 'table', label: 'Meja baca', icon: '📖', x: 50, y: 69, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
-    { id: 'globe', label: 'Globe', icon: '🌍', x: 80, y: 55, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
+    { id: 'books', label: 'Rak buku', icon: '📚', x: 18, y: 39, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
+    { id: 'table', label: 'Meja baca', icon: '📖', x: 51, y: 72, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
+    { id: 'globe', label: 'Globe', icon: '🌍', x: 86, y: 56, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
   ],
   cafe: [
-    { id: 'menu', label: 'Menu café', icon: '📋', x: 20, y: 55, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
-    { id: 'coffee', label: 'Kopi', icon: '☕', x: 50, y: 68, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
-    { id: 'cake', label: 'Kue', icon: '🍰', x: 80, y: 55, arabic: 'هَلْ عِنْدَكُمْ كَعْكٌ؟', meaning: 'Apakah kalian punya kue?' },
+    { id: 'menu', label: 'Menu café', icon: '📋', x: 47, y: 29, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
+    { id: 'coffee', label: 'Kopi', icon: '☕', x: 70, y: 66, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
+    { id: 'cake', label: 'Kue', icon: '🍰', x: 22, y: 68, arabic: 'هَلْ عِنْدَكُمْ كَعْكٌ؟', meaning: 'Apakah kalian punya kue?' },
   ],
   lounge: [
-    { id: 'sofa', label: 'Sofa', icon: '🛋️', x: 20, y: 57, arabic: 'هَذَا أَرِيْكَةٌ مُرِيحَةٌ', meaning: 'Ini sofa yang nyaman.' },
-    { id: 'lamp', label: 'Lampu', icon: '💡', x: 50, y: 68, arabic: 'الْمَصْبَاحُ جَمِيلٌ', meaning: 'Lampunya indah.' },
-    { id: 'tea', label: 'Teh hangat', icon: '🫖', x: 80, y: 56, arabic: 'هَلْ تُرِيدُ شَايًا؟', meaning: 'Apakah kamu ingin teh?' },
+    { id: 'sofa', label: 'Sofa', icon: '🛋️', x: 20, y: 67, arabic: 'هَذَا أَرِيْكَةٌ مُرِيحَةٌ', meaning: 'Ini sofa yang nyaman.' },
+    { id: 'lamp', label: 'Lampu', icon: '💡', x: 50, y: 24, arabic: 'الْمَصْبَاحُ جَمِيلٌ', meaning: 'Lampunya indah.' },
+    { id: 'tea', label: 'Teh hangat', icon: '🫖', x: 77, y: 68, arabic: 'هَلْ تُرِيدُ شَايًا؟', meaning: 'Apakah kamu ingin teh?' },
   ],
   plaza: [
-    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 50, y: 53, arabic: 'الْبِرْكَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
-    { id: 'bench', label: 'Bangku taman', icon: '🪑', x: 22, y: 68, arabic: 'هَيَّا نَجْلِسُ هُنَا', meaning: 'Ayo kita duduk di sini.' },
-    { id: 'flag', label: 'Bendera', icon: '🚩', x: 78, y: 65, arabic: 'مِنْ أَيْنَ أَنْتَ؟', meaning: 'Kamu berasal dari mana?' },
+    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 50, y: 43, arabic: 'الْبِرْكَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
+    { id: 'bench', label: 'Bangku taman', icon: '🪑', x: 23, y: 72, arabic: 'هَيَّا نَجْلِسُ هُنَا', meaning: 'Ayo kita duduk di sini.' },
+    { id: 'flag', label: 'Bendera', icon: '🚩', x: 77, y: 32, arabic: 'مِنْ أَيْنَ أَنْتَ؟', meaning: 'Kamu berasal dari mana?' },
   ],
   souq: [
-    { id: 'fruit', label: 'Buah-buahan', icon: '🍎', x: 20, y: 56, arabic: 'بِكَمْ هَذِهِ التُّفَّاحَةُ؟', meaning: 'Berapa harga apel ini?' },
-    { id: 'basket', label: 'Keranjang', icon: '🧺', x: 50, y: 68, arabic: 'أُرِيدُ سَلَّةً مِنَ الْفَوَاكِهِ', meaning: 'Saya ingin sekeranjang buah.' },
-    { id: 'spices', label: 'Rempah-rempah', icon: '🫙', x: 80, y: 56, arabic: 'هَلْ يُمْكِنُ أَنْ تُخَفِّضَ السِّعْرَ؟', meaning: 'Bisakah harganya dikurangi?' },
+    { id: 'fruit', label: 'Buah-buahan', icon: '🍎', x: 26, y: 57, arabic: 'بِكَمْ هَذِهِ التُّفَّاحَةُ؟', meaning: 'Berapa harga apel ini?' },
+    { id: 'basket', label: 'Keranjang', icon: '🧺', x: 21, y: 77, arabic: 'أُرِيدُ سَلَّةً مِنَ الْفَوَاكِهِ', meaning: 'Saya ingin sekeranjang buah.' },
+    { id: 'spices', label: 'Rempah-rempah', icon: '🫙', x: 83, y: 61, arabic: 'هَلْ يُمْكِنُ أَنْ تُخَفِّضَ السِّعْرَ؟', meaning: 'Bisakah harganya dikurangi?' },
   ],
   garden: [
-    { id: 'flowers', label: 'Bunga', icon: '🌷', x: 20, y: 56, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
-    { id: 'tree', label: 'Pohon', icon: '🌳', x: 50, y: 68, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
-    { id: 'bench', label: 'Bangku', icon: '🪑', x: 80, y: 56, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
+    { id: 'flowers', label: 'Bunga', icon: '🌷', x: 20, y: 77, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
+    { id: 'tree', label: 'Pohon', icon: '🌳', x: 52, y: 24, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
+    { id: 'bench', label: 'Bangku', icon: '🪑', x: 75, y: 67, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
   ],
   study: [
-    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 28, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
-    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 50, y: 11, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
-    { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 44, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
-    { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 48, y: 68, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
-    { id: 'books', label: 'Tumpukan buku', icon: '📚', x: 77, y: 60, arabic: 'هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ', meaning: 'Ini tumpukan buku pelajaran yang tebal.' },
-    { id: 'notes', label: 'Kertas catatan', icon: '📝', x: 33, y: 70, arabic: 'هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ', meaning: 'Ini catatan kecil untuk menulis poin penting.' },
-    { id: 'paperPlane', label: 'Pesawat kertas', icon: '🛩️', x: 64, y: 69, arabic: 'لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ', meaning: 'Jangan melempar pesawat kertas di kelas.' },
-    { id: 'stationery', label: 'Pensil & penggaris', icon: '✏️', x: 19, y: 82, arabic: 'عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ', meaning: 'Saya punya pensil dan penggaris di atas meja.' },
-    { id: 'bag', label: 'Tas ransel', icon: '🎒', x: 82, y: 82, arabic: 'الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ', meaning: 'Tas ransel berada di bawah kursi.' },
-    { id: 'bookshelf', label: 'Rak buku', icon: '🗃️', x: 91, y: 45, arabic: 'تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ', meaning: 'Rak buku berada di sisi ruangan.' },
-    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 9, y: 36, arabic: 'أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا', meaning: 'Aku melihat ke luar jendela dan sedikit melamun.' },
+    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 29, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
+    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 0, y: 0, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
+    { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 48, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
+    { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 37, y: 70, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
+    { id: 'books', label: 'Tumpukan buku', icon: '📚', x: 76, y: 69, arabic: 'هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ', meaning: 'Ini tumpukan buku pelajaran yang tebal.' },
+    { id: 'notes', label: 'Kertas catatan', icon: '📝', x: 34, y: 70, arabic: 'هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ', meaning: 'Ini catatan kecil untuk menulis poin penting.' },
+    { id: 'paperPlane', label: 'Pesawat kertas', icon: '🛩️', x: 0, y: 0, arabic: 'لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ', meaning: 'Jangan melempar pesawat kertas di kelas.' },
+    { id: 'stationery', label: 'Pensil & penggaris', icon: '✏️', x: 51, y: 47, arabic: 'عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ', meaning: 'Saya punya pensil dan penggaris di atas meja.' },
+    { id: 'bag', label: 'Tas ransel', icon: '🎒', x: 0, y: 0, arabic: 'الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ', meaning: 'Tas ransel berada di bawah kursi.' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '🗃️', x: 96, y: 46, arabic: 'تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ', meaning: 'Rak buku berada di sisi ruangan.' },
+    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 10, y: 42, arabic: 'أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا', meaning: 'Aku melihat ke luar jendela dan sedikit melamun.' },
   ],
 };
 
@@ -1013,47 +1013,47 @@ const studyGuestSlots = [
 ];
 
 const classroomSeats = [
-  { id: 'front-left', label: 'Kursi depan kiri', shortLabel: 'Duduk', x: 24, y: 86, facing: 'back' },
-  { id: 'front-right', label: 'Kursi depan kanan', shortLabel: 'Duduk', x: 76, y: 86, facing: 'back' },
-  { id: 'middle-left', label: 'Kursi tengah kiri', shortLabel: 'Duduk', x: 32, y: 71, facing: 'back' },
-  { id: 'middle-right', label: 'Kursi tengah kanan', shortLabel: 'Duduk', x: 68, y: 71, facing: 'back' },
+  { id: 'front-left', label: 'Kursi depan kiri', x: 13, y: 76, sitX: 13, sitY: 78, hitW: 13, hitH: 19, facing: 'back' },
+  { id: 'front-mid-left', label: 'Kursi depan tengah kiri', x: 38, y: 75, sitX: 38, sitY: 77, hitW: 14, hitH: 20, facing: 'back' },
+  { id: 'front-mid-right', label: 'Kursi depan tengah kanan', x: 66, y: 75, sitX: 66, sitY: 77, hitW: 14, hitH: 20, facing: 'back' },
+  { id: 'front-right', label: 'Kursi depan kanan', x: 91, y: 76, sitX: 91, sitY: 78, hitW: 13, hitH: 19, facing: 'back' },
+  { id: 'middle-left', label: 'Kursi baris tengah kiri', x: 32, y: 67, sitX: 32, sitY: 69, hitW: 13, hitH: 17, facing: 'back' },
+  { id: 'middle-right', label: 'Kursi baris tengah kanan', x: 70, y: 67, sitX: 70, sitY: 69, hitW: 13, hitH: 17, facing: 'back' },
 ];
 
+// Invisible hit areas are aligned with the seats already visible in each 3D background.
+// sitX/sitY place the avatar's feet at the front edge of the real seat in the artwork.
 const destinationSeats = {
   home: [
-    { id: 'home-sofa-left', label: 'Sofa kiri', shortLabel: 'Duduk', x: 35, y: 76, facing: 'right' },
-    { id: 'home-sofa-right', label: 'Sofa kanan', shortLabel: 'Duduk', x: 66, y: 76, facing: 'left' },
-    { id: 'home-window-seat', label: 'Kursi dekat jendela', shortLabel: 'Duduk', x: 50, y: 87, facing: 'back' },
+    { id: 'home-sofa-left', label: 'Sofa kiri', x: 28, y: 67, sitX: 28, sitY: 70, hitW: 23, hitH: 22, facing: 'front' },
+    { id: 'home-sofa-right', label: 'Sofa kanan', x: 75, y: 67, sitX: 75, sitY: 70, hitW: 23, hitH: 22, facing: 'front' },
   ],
   library: [
-    { id: 'library-table-left', label: 'Meja baca kiri', shortLabel: 'Duduk', x: 31, y: 82, facing: 'back' },
-    { id: 'library-table-right', label: 'Meja baca kanan', shortLabel: 'Duduk', x: 68, y: 82, facing: 'back' },
-    { id: 'library-reading', label: 'Kursi baca', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+    { id: 'library-reading-chair', label: 'Kursi baca', x: 72, y: 70, sitX: 72, sitY: 74, hitW: 17, hitH: 24, facing: 'left' },
+    { id: 'library-reading-table', label: 'Tempat duduk meja baca', x: 50, y: 75, sitX: 50, sitY: 78, hitW: 19, hitH: 20, facing: 'back' },
   ],
   cafe: [
-    { id: 'cafe-table-left', label: 'Meja café kiri', shortLabel: 'Duduk', x: 28, y: 82, facing: 'back' },
-    { id: 'cafe-table-right', label: 'Meja café kanan', shortLabel: 'Duduk', x: 72, y: 82, facing: 'back' },
-    { id: 'cafe-counter-seat', label: 'Kursi bar', shortLabel: 'Duduk', x: 51, y: 88, facing: 'back' },
+    { id: 'cafe-seat-left', label: 'Kursi café kiri', x: 72, y: 74, sitX: 72, sitY: 77, hitW: 17, hitH: 22, facing: 'front' },
+    { id: 'cafe-seat-right', label: 'Kursi café kanan', x: 87, y: 74, sitX: 87, sitY: 77, hitW: 17, hitH: 22, facing: 'front' },
+    { id: 'cafe-counter-seat', label: 'Kursi dekat meja', x: 49, y: 79, sitX: 49, sitY: 82, hitW: 17, hitH: 20, facing: 'back' },
   ],
   lounge: [
-    { id: 'lounge-left', label: 'Sofa kiri', shortLabel: 'Duduk', x: 31, y: 78, facing: 'right' },
-    { id: 'lounge-right', label: 'Sofa kanan', shortLabel: 'Duduk', x: 69, y: 78, facing: 'left' },
-    { id: 'lounge-center', label: 'Kursi tengah', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+    { id: 'lounge-left', label: 'Sofa kiri', x: 22, y: 69, sitX: 22, sitY: 72, hitW: 23, hitH: 23, facing: 'right' },
+    { id: 'lounge-right', label: 'Sofa kanan', x: 78, y: 69, sitX: 78, sitY: 72, hitW: 23, hitH: 23, facing: 'left' },
+    { id: 'lounge-center', label: 'Sofa tengah', x: 50, y: 73, sitX: 50, sitY: 76, hitW: 20, hitH: 22, facing: 'front' },
   ],
   plaza: [
-    { id: 'plaza-bench-left', label: 'Bangku kiri', shortLabel: 'Duduk', x: 28, y: 80, facing: 'right' },
-    { id: 'plaza-bench-right', label: 'Bangku kanan', shortLabel: 'Duduk', x: 72, y: 80, facing: 'left' },
-    { id: 'plaza-bench-front', label: 'Bangku depan', shortLabel: 'Duduk', x: 50, y: 89, facing: 'back' },
+    { id: 'plaza-bench-left', label: 'Bangku kiri', x: 23, y: 72, sitX: 23, sitY: 75, hitW: 17, hitH: 20, facing: 'front' },
+    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 76, y: 72, sitX: 76, sitY: 75, hitW: 17, hitH: 20, facing: 'front' },
+    { id: 'plaza-bench-front', label: 'Bangku depan', x: 50, y: 84, sitX: 50, sitY: 87, hitW: 18, hitH: 18, facing: 'back' },
   ],
   souq: [
-    { id: 'souq-stall-left', label: 'Bangku kios kiri', shortLabel: 'Duduk', x: 27, y: 82, facing: 'right' },
-    { id: 'souq-stall-right', label: 'Bangku kios kanan', shortLabel: 'Duduk', x: 73, y: 82, facing: 'left' },
-    { id: 'souq-rest', label: 'Bangku istirahat', shortLabel: 'Duduk', x: 50, y: 89, facing: 'back' },
+    { id: 'souq-stall-left', label: 'Bangku kios kiri', x: 19, y: 77, sitX: 19, sitY: 80, hitW: 18, hitH: 20, facing: 'right' },
+    { id: 'souq-stall-right', label: 'Bangku kios kanan', x: 81, y: 77, sitX: 81, sitY: 80, hitW: 18, hitH: 20, facing: 'left' },
+    { id: 'souq-rest', label: 'Bangku istirahat', x: 50, y: 84, sitX: 50, sitY: 87, hitW: 18, hitH: 18, facing: 'back' },
   ],
   garden: [
-    { id: 'garden-bench-left', label: 'Bangku taman kiri', shortLabel: 'Duduk', x: 29, y: 80, facing: 'right' },
-    { id: 'garden-bench-right', label: 'Bangku taman kanan', shortLabel: 'Duduk', x: 71, y: 80, facing: 'left' },
-    { id: 'garden-gazebo', label: 'Gazebo', shortLabel: 'Duduk', x: 50, y: 88, facing: 'back' },
+    { id: 'garden-bench', label: 'Bangku taman', x: 74, y: 67, sitX: 74, sitY: 70, hitW: 20, hitH: 22, facing: 'left' },
   ],
 };
 
@@ -1077,7 +1077,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const [isListening, setIsListening] = useState(false);
   const [toast, setToast] = useState('');
   const theme = roomThemes[place.id] || roomThemes.plaza;
-  const objects = roomObjects[place.id] || roomObjects.plaza;
+  const baseObjects = roomObjects[place.id] || roomObjects.plaza;
   const recognitionRef = useRef(null);
   const roomConnectionRef = useRef(null);
   const signalHandlerRef = useRef(null);
@@ -1088,6 +1088,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const voiceCallRef = useRef(null);
   const pendingIceRef = useRef([]);
   const isStudyHall = place.id === 'study';
+  const objects = baseObjects.filter((object) => !(isStudyHall && ['clock', 'paperPlane', 'bag'].includes(object.id)));
   const seats = isStudyHall ? classroomSeats : (destinationSeats[place.id] || destinationSeats.plaza);
   const [playerPosition, setPlayerPosition] = useState({ x: 50, y: 84, facing: 'front', seatId: null, moving: false });
   const playerPositionRef = useRef(playerPosition);
@@ -1219,7 +1220,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       return;
     }
     if (moveTimeoutRef.current) window.clearTimeout(moveTimeoutRef.current);
-    const next = { x: seat.x, y: seat.y, facing: seat.facing || (isStudyHall ? 'back' : 'front'), seatId: seat.id, moving: false };
+    const next = { x: seat.sitX ?? seat.x, y: seat.sitY ?? seat.y, facing: seat.facing || (isStudyHall ? 'back' : 'front'), seatId: seat.id, moving: false };
     syncPlayerPosition(next);
     setToast(`Kamu duduk di ${seat.label}.`);
     window.setTimeout(() => setToast(''), 2400);
@@ -1677,12 +1678,12 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             <button
               key={seat.id}
               className={`classroom-seat-hotspot ${playerPosition.seatId === seat.id ? 'selected' : ''} ${isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? 'occupied' : ''}`}
-              style={{ left: `${seat.x}%`, top: `${seat.y}%` }}
+              style={{ left: `${seat.x}%`, top: `${seat.y}%`, '--seat-hit-w': `${seat.hitW || 16}%`, '--seat-hit-h': `${seat.hitH || 20}%` }}
               onClick={() => sitAtSeat(seat)}
               disabled={isSeatOccupied(seat) && playerPosition.seatId !== seat.id}
               title={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
               aria-label={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
-            ><span aria-hidden="true">🪑</span></button>
+            ></button>
           ))}
 
           {paperText.trim() && <div className="classroom-paper-preview" aria-label="Pratinjau catatan pribadi"><span>✎</span>{paperText.trim().split(/\s+/).slice(0, 10).join(' ')}</div>}
@@ -1693,7 +1694,6 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
             >
               <div className="study-person-meta"><b>{profile.name}</b><small><i /> Online</small></div>
-              {playerPosition.seatId && <div className="avatar-seat-prop" aria-hidden="true" />}
               <WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />
             </div>
             {otherMembers.slice(0, 3).map((member, index) => {
@@ -1703,7 +1703,6 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               return (
                 <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''} ${remotePosition.moving ? 'is-walking' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
-                  {remotePosition.seatId && <div className="avatar-seat-prop" aria-hidden="true" />}
                   <WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />
                 </div>
               );
@@ -1723,7 +1722,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           <div className="classroom-tools-bar">
             {isStudyHall && <button onClick={openBoardEditor}>✎ Papan tulis</button>}
             <button onClick={() => openPaperEditor(availableSeat)}>📄 Kertas catatan</button>
-            <button onClick={() => playerPosition.seatId ? standUp() : sitAtSeat(availableSeat)} disabled={!playerPosition.seatId && !availableSeat}>{playerPosition.seatId ? 'Berdiri' : '🪑 Pilih kursi'}</button>
+            {playerPosition.seatId && <button onClick={standUp}>Berdiri</button>}
           </div>
 
           {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}
