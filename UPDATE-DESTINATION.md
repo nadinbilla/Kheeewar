@@ -12,3 +12,7 @@ This update uses separate 3D-rendered scene artwork for each destination rather 
 The backgrounds are static 3D-rendered art, and the customizable avatars remain vector/chibi characters with CSS 2.5D poses. They are not full rigged 3D character models yet.
 
 See `UPDATE-3D-DESTINATIONS.md` for the full change list, Supabase notes, and deployment instructions.
+## Seat interaction refinement
+- Seat markers now show only a chair icon; the repeated “Duduk” labels are removed.
+- Selecting a chair still moves the avatar to that seat, switches to the seated pose, and keeps the option to stand up.
+- The bottom scene control now says “Pilih kursi” when the avatar is standing.

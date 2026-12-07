@@ -1682,7 +1682,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               disabled={isSeatOccupied(seat) && playerPosition.seatId !== seat.id}
               title={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
               aria-label={isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? `${seat.label} sedang ditempati` : `Duduk di ${seat.label}`}
-            ><span>🪑</span><small>{isSeatOccupied(seat) && playerPosition.seatId !== seat.id ? 'Terisi' : seat.shortLabel}</small></button>
+            ><span aria-hidden="true">🪑</span></button>
           ))}
 
           {paperText.trim() && <div className="classroom-paper-preview" aria-label="Pratinjau catatan pribadi"><span>✎</span>{paperText.trim().split(/\s+/).slice(0, 10).join(' ')}</div>}
@@ -1723,7 +1723,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
           <div className="classroom-tools-bar">
             {isStudyHall && <button onClick={openBoardEditor}>✎ Papan tulis</button>}
             <button onClick={() => openPaperEditor(availableSeat)}>📄 Kertas catatan</button>
-            <button onClick={() => playerPosition.seatId ? standUp() : sitAtSeat(availableSeat)} disabled={!playerPosition.seatId && !availableSeat}>{playerPosition.seatId ? 'Berdiri' : '🪑 Duduk'}</button>
+            <button onClick={() => playerPosition.seatId ? standUp() : sitAtSeat(availableSeat)} disabled={!playerPosition.seatId && !availableSeat}>{playerPosition.seatId ? 'Berdiri' : '🪑 Pilih kursi'}</button>
           </div>
 
           {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => setDraft(activeObject.arabic)}>Gunakan kalimat</button></div>}

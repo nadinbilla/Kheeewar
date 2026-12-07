@@ -883,3 +883,11 @@
 }
 .scene-player { width: var(--map-avatar-w); }
 .study-person-meta b { max-width: max(120px, var(--map-avatar-w)); }
+
+/* Seat markers: icon-only targets; sitting remains an actual avatar state. */
+.classroom-seat-hotspot{min-width:38px;min-height:38px;width:38px;height:38px;padding:0;border-radius:50%;background:#fff7eced;color:#775139;box-shadow:0 4px 12px #3a281c44}
+.classroom-seat-hotspot span{font-size:17px;line-height:1}
+.classroom-seat-hotspot small{display:none!important}
+.classroom-seat-hotspot:hover,.classroom-seat-hotspot.selected{transform:translate(-50%,-50%) scale(1.14);background:#f8dce8;color:#9b3e69;border-color:#e95d91}
+@media(max-width:820px){.classroom-seat-hotspot{min-width:34px;min-height:34px;width:34px;height:34px}.classroom-seat-hotspot span{font-size:15px}}
+@media(max-width:560px){.classroom-seat-hotspot{min-width:29px;min-height:29px;width:29px;height:29px}.classroom-seat-hotspot span{font-size:13px}}
