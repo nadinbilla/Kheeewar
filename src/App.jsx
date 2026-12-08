@@ -1,3 +1,5 @@
+import { quizPool, MODES } from './lib/quizBank.js';
+import { applyQuiz } from './lib/quizRewards.js';
 import { newChatTracker, recordSent, recordReply, newCallClock, updateCallClock, connectedSeconds, callRewards, socialKey } from './lib/socialRewards.js';
 import { catalog, palette, normalizeStyle, allowedStyle, migrateWardrobe, fits, owned, findModel, equipModel } from './lib/boutique.js';
 import AvatarAccessories from './AvatarAccessories.jsx';
@@ -109,9 +111,14 @@ const roomObjects = {
     { id: 'tea', label: 'Teh hangat', icon: '🫖', x: 50, y: 70, arabic: 'هَلْ تُرِيدُ شَايًا؟', meaning: 'Apakah kamu ingin teh?' },
   ],
   plaza: [
-    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 51, y: 17, arabic: 'الْبِرْكَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
-    { id: 'bench', label: 'Bangku taman', icon: '🪑', x: 63, y: 56, arabic: 'هَيَّا نَجْلِسُ هُنَا', meaning: 'Ayo kita duduk di sini.' },
-    { id: 'flag', label: 'Bendera', icon: '🚩', x: 26, y: 39, arabic: 'مِنْ أَيْنَ أَنْتَ؟', meaning: 'Kamu berasal dari mana?' },
+    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 50, y: 46, arabic: 'النَّافُورَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
+    { id: 'bench', label: 'Bangku taman', icon: '🪑', x: 23, y: 69, arabic: 'هَيَّا نَجْلِسُ هُنَا', meaning: 'Ayo kita duduk di sini.' },
+    { id: 'flag', label: 'Bendera komunitas', icon: '🚩', x: 10, y: 37, arabic: 'مِنْ أَيْنَ أَنْتَ؟', meaning: 'Kamu berasal dari mana?' },
+    { id: 'arch', label: 'Gerbang lengkung', icon: '🏛️', x: 30, y: 26, arabic: 'هَذَا مَدْخَلُ الْمَبْنَى', meaning: 'Ini pintu masuk gedung.' },
+    { id: 'lantern', label: 'Lentera', icon: '🏮', x: 91, y: 79, arabic: 'الْمِصْبَاحُ يُضِيءُ الطَّرِيقَ', meaning: 'Lampu menerangi jalan.' },
+    { id: 'blooms', label: 'Taman bunga', icon: '🌸', x: 79, y: 67, arabic: 'الْأَزْهَارُ مُلَوَّنَةٌ', meaning: 'Bunga-bunganya berwarna-warni.' },
+    { id: 'kiosk', label: 'Kios buku', icon: '📚', x: 85, y: 40, arabic: 'تُبَاعُ الْكُتُبُ فِي هَذَا الْمَتْجَرِ', meaning: 'Buku-buku dijual di toko ini.' },
+    { id: 'umbrella', label: 'Payung café', icon: '⛱️', x: 71, y: 36, arabic: 'نَجْلِسُ تَحْتَ الْمِظَلَّةِ', meaning: 'Kami duduk di bawah payung.' },
   ],
   souq: [
     { id: 'fruit', label: 'Buah-buahan', icon: '🍎', x: 25, y: 57, arabic: 'بِكَمْ هَذِهِ التُّفَّاحَةُ؟', meaning: 'Berapa harga apel ini?' },
@@ -846,8 +853,9 @@ const destinationSeats = {
     { id: 'lounge-center', label: 'Sofa tengah', x: 50, y: 59, sitX: 50, sitY: 64, hitW: 7, hitH: 9, facing: 'front' }
   ],
   plaza: [
-    { id: 'plaza-bench-left', label: 'Bangku taman', x: 62, y: 55, sitX: 62, sitY: 57, hitW: 7, hitH: 9, facing: 'front' },
-    { id: 'plaza-bench-right', label: 'Bangku dekat gazebo', x: 70, y: 59, sitX: 70, sitY: 61, hitW: 7, hitH: 9, facing: 'front' }
+    { id: 'plaza-bench-left', label: 'Bangku kiri', x: 20, y: 78, sitX: 20, sitY: 82, hitW: 7, hitH: 9, facing: 'right' },
+    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 73, y: 53, sitX: 73, sitY: 58, hitW: 7, hitH: 9, facing: 'front' },
+    { id: 'plaza-bench-back', label: 'Bangku dekat gerbang', x: 28, y: 52, sitX: 28, sitY: 57, hitW: 7, hitH: 9, facing: 'front' },
   ],
   souq: [
     { id: 'souq-rest', label: 'Tempat istirahat', x: 62, y: 82, sitX: 62, sitY: 86, hitW: 7, hitH: 9, facing: 'front' }
@@ -1660,7 +1668,12 @@ export default function App() {
   const openRoom=useCallback(place=>{setActivePlace(place);setScreen('room');event('visit',place.id,null,`Tiba di ${place.name}`,20,15);},[]);
   function learn(room,id){if(activeObjects(room).some(o=>o.id===id))event('object',room,id,'Kalimat baru ditemukan',5,5);}
   function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5);}
-  function quiz(room,id){if(progressRef.current.events[`object:${room}:${id}`])event('quiz',room,id,'Jawaban benar',10,5);}
+  function quiz(room,id,variant,correct){
+    const q=quizPool(places,roomObjects,progressRef.current).available.find(o=>o.room===room&&o.id===id);
+    if(!q||!MODES[variant]||!(q.practice?['meaning','arabic','cloze','order']:['meaning','arabic','object','room']).includes(variant))return;
+    const r=applyQuiz(progressRef.current,{room,id,variant},correct===true);commit(r.progress);
+    if(r.notices.length)setCelebration(queue=>[...queue,...r.notices]);
+  }
   function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,d.gems||0,true);return;}if(key==='daily-bonus'&&daily.filter(x=>!x.optional).every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
   function buy(id){const item=catalog.find(i=>i.id===id);if(!fits(item,profileRef.current?.avatar))return;const next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
   function equip(id,color){const item=catalog.find(i=>i.id===id);if(fits(item,profileRef.current?.avatar)&&owned(progressRef.current,item)){storeProfile(equipModel(profileRef.current,progressRef.current,item,color));flash(`${item.name} dipakai!`);}}

@@ -1,7 +1,7 @@
 {
   "name": "kheewar-virtual-arabic-world",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "audio:generate": "node scripts/prepare-audio.mjs --force",
     "prebuild": "node scripts/prepare-audio.mjs",
-    "test": "node tests/progression.test.mjs && node tests/boutique.test.mjs && node tests/social.test.mjs"
+    "test": "node tests/progression.test.mjs && node tests/boutique.test.mjs && node tests/social.test.mjs && node tests/quiz.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
