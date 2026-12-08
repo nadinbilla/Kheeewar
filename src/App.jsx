@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { joinDestinationRoom } from './lib/roomRealtime.js';
 import RoomChibi from './RoomChibi.jsx';
+import ArabicPronunciation from './ArabicPronunciation.jsx';
 import GameMusic from './GameMusic.jsx';
 import {
   ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
@@ -1051,6 +1052,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   ]);
   const [draft, setDraft] = useState('');
   const [activeObject, setActiveObject] = useState(null);
+  const [isPronouncing, setIsPronouncing] = useState(false);
   const [members, setMembers] = useState([]);
   const [roomUserId, setRoomUserId] = useState('');
   const [connectionStatus, setConnectionStatus] = useState('connecting');
@@ -1091,7 +1093,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
   const [playerAction, setPlayerAction] = useState('');
   const [showChat, setShowChat] = useState(false);
   useEffect(() => { if (incomingCall || voiceState !== 'idle') setShowChat(true); }, [incomingCall, voiceState]);
-  useEffect(() => { window.dispatchEvent(new CustomEvent('kheewar:music-duck', {detail: voiceState !== 'idle' || isListening})); return () => window.dispatchEvent(new CustomEvent('kheewar:music-duck', {detail: false})); }, [voiceState, isListening]);
+  useEffect(() => { window.dispatchEvent(new CustomEvent('kheewar:music-duck', {detail: voiceState !== 'idle' || isListening || isPronouncing})); return () => window.dispatchEvent(new CustomEvent('kheewar:music-duck', {detail: false})); }, [voiceState, isListening, isPronouncing]);
 
   roomUserIdRef.current = roomUserId;
   playerPositionRef.current = playerPosition;
@@ -1653,7 +1655,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 
           <div className="scene-scene-title study-scene-title"><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
           <button type="button" className="scene-chat-toggle" onClick={() => setShowChat(v => !v)} aria-expanded={showChat}><Users size={16}/> {showChat ? 'Tutup chat' : 'Teman & chat'} <span>{members.length || 1}</span></button>
-          <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik papan untuk menulis, pilih kursi untuk duduk, atau buka kertas catatan' : '✦ Klik benda untuk belajar kosakata Arab, pilih kursi untuk duduk, atau buka catatan'}</div>
+          <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik bulatan pink untuk belajar dan dengarkan bacaan Arab' : '✦ Klik bulatan pink untuk belajar dan dengarkan bacaan Arab'}</div>
 
           {isStudyHall && <div className="classroom-board-writing" aria-live="polite" dir="auto">{classroomBoardText}</div>}
 
@@ -1664,9 +1666,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               style={{ left: `${object.x}%`, top: `${object.y}%` }}
               onClick={() => {
                 setActiveObject(object);
-                if (isStudyHall && object.id === 'board') openBoardEditor();
-                else if (isStudyHall && object.id === 'notes') openPaperEditor(classroomSeats[0]);
-                else if (isStudyHall && object.id === 'studentDesk') setToast('Pilih salah satu kursi yang ditandai di dalam kelas.');
+                if (isStudyHall && object.id === 'studentDesk') setToast('Pilih salah satu kursi yang ditandai di dalam kelas.');
               }}
               aria-label={`Interaksi ${object.label}`}
               title={object.label}
@@ -1727,7 +1727,16 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             {playerPosition.seatId && <button onClick={standUp}>Berdiri</button>}
           </div>
 
-          {activeObject && <div className="scene-object-detail study-object-detail"><button className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button><span>{activeObject.icon}</span><div><b>{activeObject.label}</b><strong dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small></div><button className="object-use-button" onClick={() => { setDraft(activeObject.arabic); setShowChat(true); }}>Gunakan kalimat</button></div>}
+          {activeObject && <div className="scene-object-detail study-object-detail pronunciation-popup" key={activeObject.id}>
+            <button type="button" className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button>
+            <div className="pronunciation-heading"><span aria-hidden="true">{activeObject.icon}</span><b>{activeObject.label}</b></div>
+            <strong lang="ar" dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small>
+            <ArabicPronunciation text={activeObject.arabic} onSpeaking={setIsPronouncing} />
+            <div className="pronunciation-actions"><button type="button" className="object-use-button" onClick={() => { setDraft(activeObject.arabic); setShowChat(true); }}>Gunakan kalimat</button>
+              {isStudyHall && activeObject.id === 'board' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openBoardEditor(); }}>Tulis di papan</button>}
+              {isStudyHall && activeObject.id === 'notes' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openPaperEditor(classroomSeats[0]); }}>Buka catatan</button>}
+            </div>
+          </div>}
 
           {classroomModal && <div className="classroom-modal-backdrop" role="presentation" onClick={(event) => event.target === event.currentTarget && setClassroomModal(null)}>
             <section className={`classroom-editor-card ${classroomModal === 'board' ? 'board-editor-card' : 'paper-editor-card'}`} role="dialog" aria-modal="true" aria-labelledby="classroom-editor-title">
