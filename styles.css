@@ -1064,3 +1064,9 @@
 /* Music does not cover the destination-selection button on the original map. */
 .game-music-control.music-world{bottom:12px;left:12px}
 @media(max-width:560px){.game-music-control.music-world .music-main span{display:none}}
+
+/* V3: larger room-only avatars, preserving perspective and the map. */
+.room-page .destination-immersive-stage .study-person,
+.room-page .destination-immersive-stage .study-person.guest-person {width:clamp(78px,14cqw,218px)}
+@media(max-width:560px){.room-page .destination-immersive-stage .study-person,.room-page .destination-immersive-stage .study-person.guest-person{width:clamp(48px,13cqw,78px)}}
+.room-page .study-move-pad .classroom-stand-button{display:none}

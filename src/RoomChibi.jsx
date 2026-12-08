@@ -17,5 +17,5 @@ export default function RoomChibi({profile,position,fallback}) {
     const lost=e=>{e.preventDefault();cancelAnimationFrame(frame);setFailed(true);};el.addEventListener('webglcontextlost',lost);frame=requestAnimationFrame(tick);
     return()=>{cancelAnimationFrame(frame);el.removeEventListener('webglcontextlost',lost);renderer.current?.destroy();renderer.current=null;};
   },[]);
-  return <div className="room-chibi" data-facing={position.facing||'front'}><span className="chibi-shadow"/><canvas ref={canvas} width="272" height="374" aria-label="Avatar chibi 3D" hidden={failed}/>{failed&&<div className="chibi-fallback">{fallback}</div>}</div>;
+  return <div className="room-chibi" data-facing={position.facing||'front'}><span className="chibi-shadow"/><canvas ref={canvas} width="432" height="594" aria-label="Avatar chibi 3D" hidden={failed}/>{failed&&<div className="chibi-fallback">{fallback}</div>}</div>;
 }

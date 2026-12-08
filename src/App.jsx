@@ -1717,8 +1717,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               <button onClick={() => movePlayer('down')} aria-label="Mundur">↓</button>
               <button onClick={() => movePlayer('right')} aria-label="Kanan">→</button>
             </div>
-            <small>Gerak: tombol panah / WASD</small>
-            {playerPosition.seatId && <button className="classroom-stand-button" onClick={standUp}>Berdiri</button>}
+
           </div>
 
           <div className="classroom-tools-bar">
