@@ -121,8 +121,8 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
     initialPosition: trackedPresence.classroomPosition,
     channel,
     sendMessage: async (payload) => {
-      const { error } = await channel.send({ type: 'broadcast', event: 'room-message', payload });
-      if (error) throw error;
+      const status = await channel.send({ type: 'broadcast', event: 'room-message', payload });
+      if (status !== 'ok') throw new Error('Pesan belum diterima server: '+status);
       return true;
     },
     sendSignal: async (payload) => {

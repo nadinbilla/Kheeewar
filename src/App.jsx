@@ -1,3 +1,4 @@
+import { newChatTracker, recordSent, recordReply, newCallClock, updateCallClock, connectedSeconds, callRewards, socialKey } from './lib/socialRewards.js';
 import { catalog, palette, normalizeStyle, allowedStyle, migrateWardrobe, fits, owned, findModel, equipModel } from './lib/boutique.js';
 import AvatarAccessories from './AvatarAccessories.jsx';
 import AdventurePanel, { LevelRewards } from './AdventurePanel.jsx';
@@ -856,7 +857,7 @@ const destinationSeats = {
   ],
 };
 
-function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, onListen }) {
+function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, onListen, onSocial }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
     { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Pilih objek untuk mempelajari kosakata, lalu ajak teman yang sedang berada di ruangan ini untuk bercakap-cakap.`, system: true },
@@ -886,6 +887,12 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
   const localStreamRef = useRef(null);
   const remoteAudioRef = useRef(null);
   const voiceCallRef = useRef(null);
+  const socialRef = useRef(onSocial); socialRef.current = onSocial;
+  const chatRef = useRef(newChatTracker(dayKey()));
+  const membersRef = useRef([]);
+  const [callSeconds,setCallSeconds] = useState(0);
+  function chatTracker(){if(chatRef.current.day!==dayKey())chatRef.current=newChatTracker(dayKey());return chatRef.current;}
+  useEffect(()=>{if(voiceState==='idle')return;const tick=()=>{const c=voiceCallRef.current;setCallSeconds(c?.clock?connectedSeconds(c.clock,performance.now()):0);};tick();const timer=setInterval(tick,1000);return()=>clearInterval(timer);},[voiceState]);
   const pendingIceRef = useRef([]);
   const isStudyHall = place.id === 'study';
   const objects = baseObjects.filter((object) => !(isStudyHall && ['clock', 'paperPlane', 'bag'].includes(object.id)));
@@ -1087,6 +1094,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
 
   useEffect(() => {
     const handler = (event) => {
+      if (document.querySelector('.v6-reward-overlay')) return;
       const tag = event.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const key = event.key.toLowerCase();
@@ -1112,12 +1120,16 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
 
   function closeVoiceCall(notifyPeer = false) {
     const currentCall = voiceCallRef.current;
+    voiceCallRef.current = null; // settle only once, including cleanup/peer hangup
+    if(currentCall?.clock){updateCallClock(currentCall.clock,false,performance.now());const seconds=connectedSeconds(currentCall.clock,performance.now());for(const r of callRewards(seconds))socialRef.current?.(r);}
+    setCallSeconds(0);
     if (notifyPeer && currentCall) {
       sendVoiceSignal({ type: 'call-end', to: currentCall.peerId, callId: currentCall.callId }).catch(() => {});
     }
     if (peerConnectionRef.current) {
       peerConnectionRef.current.onicecandidate = null;
       peerConnectionRef.current.ontrack = null;
+      peerConnectionRef.current.onconnectionstatechange = null;
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
     }
@@ -1143,6 +1155,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       video: false,
     });
+    if(voiceCallRef.current?.callId!==callId){stream.getTracks().forEach(t=>t.stop());throw new Error('Panggilan sudah berakhir.');}
     localStreamRef.current = stream;
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
@@ -1162,11 +1175,14 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
       const streamFromPeer = event.streams?.[0];
       if (streamFromPeer) {
         setRemoteStream(streamFromPeer);
-        setVoiceState('active');
       }
     };
     pc.onconnectionstatechange = () => {
+      const call=voiceCallRef.current;
+      if(call?.callId!==callId||peerConnectionRef.current!==pc)return;
+      updateCallClock(call.clock,pc.connectionState==='connected',performance.now());
       if (pc.connectionState === 'connected') setVoiceState('active');
+      if (pc.connectionState === 'disconnected' || pc.connectionState === 'connecting') setVoiceState('connecting');
       if (pc.connectionState === 'failed') {
         setToast('Koneksi suara gagal. Coba panggil ulang.');
         closeVoiceCall(false);
@@ -1224,7 +1240,6 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
         if (!pc) return;
         await pc.setRemoteDescription(payload.sdp);
         await flushPendingIce(pc);
-        setVoiceState('active');
         return;
       }
 
@@ -1238,12 +1253,14 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
       }
 
       if (payload.type === 'call-reject') {
+        if(voiceCallRef.current?.callId!==payload.callId||voiceCallRef.current?.peerId!==payload.from)return;
         setToast('Panggilan ditolak atau pengguna sedang sibuk.');
         closeVoiceCall(false);
         return;
       }
 
       if (payload.type === 'call-end') {
+        if(voiceCallRef.current?.callId!==payload.callId||voiceCallRef.current?.peerId!==payload.from)return;
         setToast('Panggilan telah berakhir.');
         closeVoiceCall(false);
       }
@@ -1260,6 +1277,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
     setConnectionStatus('connecting');
     setConnectionMessage('Menghubungkan ke ruang bersama...');
     setMembers([]);
+    membersRef.current=[];chatRef.current=newChatTracker(dayKey());
     setRoomUserId('');
     setMessages([{ id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Percakapan di sini hanya ditujukan kepada anggota yang sedang berada di destinasi ini.`, system: true }]);
 
@@ -1268,6 +1286,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
       profile,
       onMembers: (nextMembers, selfId) => {
         if (!active) return;
+        membersRef.current=nextMembers;
         setMembers(nextMembers);
         if (place.id === 'study') {
           const sharedBoard = nextMembers.find((member) => member.userId !== selfId && typeof member.boardText === 'string' && member.boardText !== '');
@@ -1275,7 +1294,10 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
         }
       },
       onMessage: (payload) => {
-        if (!active) return;
+        if (!active || !payload) return;
+        if(payload.userId!==roomUserIdRef.current&&membersRef.current.some(m=>m.userId===payload.userId)){
+          for(const r of recordReply(chatTracker(),payload,performance.now()))socialRef.current?.(r);
+        }
         setMessages((old) => [...old, {
           id: payload.id || `${payload.userId}-${Date.now()}`,
           sender: payload.sender || 'Pengguna Kheewar',
@@ -1353,7 +1375,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
     setMessages((old) => [...old, { ...message, own: true }]);
     setDraft('');
     if (roomConnectionRef.current?.connected) {
-      try { await roomConnectionRef.current.sendMessage(message); }
+      try { const connection=roomConnectionRef.current;const sent=await connection.sendMessage(message);if(sent&&roomConnectionRef.current===connection&&membersRef.current.some(m=>m.userId!==roomUserIdRef.current))recordSent(chatTracker(),text,performance.now()); }
       catch { setToast('Pesan belum terkirim. Periksa koneksi internet.'); }
     } else {
       setToast('Pesan tersimpan di pratinjau perangkat ini. Hubungkan Supabase untuk chat bersama.');
@@ -1387,7 +1409,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
       return;
     }
     const callId = `${roomUserIdRef.current}-${Date.now()}`;
-    voiceCallRef.current = { callId, peerId: member.userId, role: 'caller' };
+    voiceCallRef.current = { callId, peerId: member.userId, role: 'caller', clock:newCallClock() };
     setVoicePeerName(member.name || 'Teman Kheewar');
     setVoiceState('calling');
     try {
@@ -1401,7 +1423,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
   async function acceptCall() {
     if (!incomingCall) return;
     const invite = incomingCall;
-    voiceCallRef.current = { callId: invite.callId, peerId: invite.from, role: 'callee' };
+    voiceCallRef.current = { callId: invite.callId, peerId: invite.from, role: 'callee', clock:newCallClock() };
     setVoicePeerName(invite.fromName || 'Teman Kheewar');
     setVoiceState('connecting');
     setIncomingCall(null);
@@ -1593,7 +1615,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
           </section>
 
           {incomingCall && <div className="incoming-call-card"><span>📞 Panggilan masuk</span><b>{incomingCall.fromName || 'Teman Kheewar'} ingin berbicara</b><div><button onClick={acceptCall}>Terima</button><button onClick={rejectCall}>Tolak</button></div></div>}
-          {voiceState !== 'idle' && <div className="active-call-card"><div><span className="call-wave">●</span><b>{voiceState === 'calling' ? 'Memanggil' : voiceState === 'connecting' ? 'Menghubungkan suara' : 'Sedang berbicara'}</b><small>{voicePeerName}</small></div><div className="active-call-actions"><button onClick={toggleMute} className={muted ? 'muted' : ''}>{muted ? 'Buka mic' : 'Mute'}</button><button onClick={hangUp} className="hangup-button">Akhiri</button></div></div>}
+          {voiceState !== 'idle' && <div className="active-call-card"><div><span className="call-wave">●</span><b>{voiceState === 'calling' ? 'Memanggil' : voiceState === 'connecting' ? 'Menghubungkan suara' : 'Sedang berbicara'}</b><small>{voicePeerName} · {Math.floor(callSeconds/60)}:{String(callSeconds%60).padStart(2,'0')}</small><small>Hadiah dihitung saat panggilan selesai.</small></div><div className="active-call-actions"><button onClick={toggleMute} className={muted ? 'muted' : ''}>{muted ? 'Buka mic' : 'Mute'}</button><button onClick={hangUp} className="hangup-button">Akhiri</button></div></div>}
           <audio ref={remoteAudioRef} autoPlay playsInline className="remote-audio-element" />
 
           <div className="scenario-card multiplayer-scenario-card">
@@ -1626,32 +1648,33 @@ export default function App() {
   const [activePlace,setActivePlace]=useState(places[0]);
   const [progress,setProgress]=useState(()=>{const p=getInitialProfile();return migrateWardrobe(p,loadProgress(p));});
   const [notice,setNotice]=useState('');
-  const [celebration,setCelebration]=useState(null);
+  const [celebration,setCelebration]=useState([]);
   const profileRef=useRef(profile),progressRef=useRef(progress),timer=useRef(null);
   profileRef.current=profile;progressRef.current=progress;
   function flash(message){setNotice(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setNotice(''),3000);}
   function storeProfile(p){profileRef.current=p;setProfile(p);saveAccount(p);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch{}}
   function commit(next){if(!profileRef.current)return;progressRef.current=next;setProgress(next);persistProgress(profileRef.current,next);}
-  function grant(key,label,xp,coins,gems=0,popup=false){const r=reward(progressRef.current,key,label,xp,coins,gems);if(!r.notice)return;commit(r.progress);if(r.notice.level||popup)setCelebration({...r.notice,totalXP:r.progress.xp});else flash(`✨ +${xp} XP · 🪙 +${coins} · ${label}`);}
+  function grant(key,label,xp,coins,gems=0,popup=false){const r=reward(progressRef.current,key,label,xp,coins,gems);if(!r.notice)return;commit(r.progress);setCelebration(q=>[...q,{...r.notice,totalXP:r.progress.xp,totalCoins:r.progress.coins,totalGems:r.progress.gems,key}]);}
+  function social(r){if(!profileRef.current)return;grant(socialKey(dayKey(),r.id),r.label,r.xp,r.coins,r.gems);}
   function event(kind,room,id,label,xp,coins){const suffix=`${room}${id?':'+id:''}`;commit(stamp(progressRef.current,`daily-${kind}:${dayKey()}:${suffix}`));grant(`${kind}:${suffix}`,label,xp,coins);}
   const openRoom=useCallback(place=>{setActivePlace(place);setScreen('room');event('visit',place.id,null,`Tiba di ${place.name}`,20,15);},[]);
   function learn(room,id){if(activeObjects(room).some(o=>o.id===id))event('object',room,id,'Kalimat baru ditemukan',5,5);}
   function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5);}
   function quiz(room,id){if(progressRef.current.events[`object:${room}:${id}`])event('quiz',room,id,'Jawaban benar',10,5);}
-  function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,0,true);return;}if(key==='daily-bonus'&&daily.every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
+  function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,d.gems||0,true);return;}if(key==='daily-bonus'&&daily.filter(x=>!x.optional).every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
   function buy(id){const item=catalog.find(i=>i.id===id);if(!fits(item,profileRef.current?.avatar))return;const next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
   function equip(id,color){const item=catalog.find(i=>i.id===id);if(fits(item,profileRef.current?.avatar)&&owned(progressRef.current,item)){storeProfile(equipModel(profileRef.current,progressRef.current,item,color));flash(`${item.name} dipakai!`);}}
   useEffect(()=>{if(profile){saveAccount(profile);persistProgress(profile,progressRef.current);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}},[profile]);
   function continueFromAuth(nextProfile){const identity=nextProfile.id||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);const p={...nextProfile,id:identity};const next=migrateWardrobe(p,loadProgress(p));storeProfile(allowedStyle(p,next));commit(next);setScreen('customize');}
   function saveAvatar(nextProfile){storeProfile(allowedStyle(nextProfile,progressRef.current));setScreen('world');flash('Avatar berhasil disimpan.');}
-  function logout(){if(profileRef.current)saveAccount(profileRef.current);localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration(null);setNotice('');}
+  function logout(){if(profileRef.current)saveAccount(profileRef.current);localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration([]);setNotice('');}
   return <>
     {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}
     {screen==='customize'&&profile&&<AvatarSetup profile={profile} progress={progress} onSave={saveAvatar} onBack={()=>setScreen('world')}/>}
     {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz}/>}
-    {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen}/>}
+    {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen} onSocial={social}/>}
     <GameMusic screen={screen}/>
     {notice&&<div className="v6-toast" role="status"><Check size={16}/>{notice}</div>}
-    <LevelRewards notice={celebration} onClose={()=>setCelebration(null)}/>
+    <LevelRewards key={celebration[0]?.key||'empty'} notice={celebration[0]} remaining={celebration.length} onClose={()=>setCelebration(q=>q.slice(1))}/>
   </>;
 }
