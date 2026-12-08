@@ -1731,7 +1731,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             <button type="button" className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button>
             <div className="pronunciation-heading"><span aria-hidden="true">{activeObject.icon}</span><b>{activeObject.label}</b></div>
             <strong lang="ar" dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small>
-            <ArabicPronunciation text={activeObject.arabic} onSpeaking={setIsPronouncing} />
+            <ArabicPronunciation key={`${place.id}-${activeObject.id}`} text={activeObject.arabic} roomId={roomObjects[place.id] ? place.id : 'plaza'} objectId={activeObject.id} onSpeaking={setIsPronouncing} />
             <div className="pronunciation-actions"><button type="button" className="object-use-button" onClick={() => { setDraft(activeObject.arabic); setShowChat(true); }}>Gunakan kalimat</button>
               {isStudyHall && activeObject.id === 'board' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openBoardEditor(); }}>Tulis di papan</button>}
               {isStudyHall && activeObject.id === 'notes' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openPaperEditor(classroomSeats[0]); }}>Buka catatan</button>}

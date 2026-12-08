@@ -1,0 +1,1 @@
+Folder MP3 bacaan Arab. File dibuat dengan npm run audio:generate (butuh internet) atau otomatis saat build Vercel. Daftar teks: scripts/arabic-lines.json. File MP3 asli belum disertakan dalam paket sumber V5.

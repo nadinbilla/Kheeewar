@@ -1,0 +1,226 @@
+[
+  {
+    "room": "home",
+    "id": "door",
+    "label": "Pintu rumah",
+    "text": "هَذَا بَابُ الْبَيْتِ",
+    "file": "home-door.mp3"
+  },
+  {
+    "room": "home",
+    "id": "sofa",
+    "label": "Ruang keluarga",
+    "text": "هَذِهِ غُرْفَةُ الْجُلُوسِ",
+    "file": "home-sofa.mp3"
+  },
+  {
+    "room": "home",
+    "id": "plant",
+    "label": "Tanaman",
+    "text": "هَذِهِ نَبَاتَةٌ جَمِيلَةٌ",
+    "file": "home-plant.mp3"
+  },
+  {
+    "room": "library",
+    "id": "books",
+    "label": "Rak buku",
+    "text": "هَذِهِ مَكْتَبَةٌ",
+    "file": "library-books.mp3"
+  },
+  {
+    "room": "library",
+    "id": "table",
+    "label": "Meja baca",
+    "text": "أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ",
+    "file": "library-table.mp3"
+  },
+  {
+    "room": "library",
+    "id": "globe",
+    "label": "Globe",
+    "text": "أُحِبُّ الْجُغْرَافِيَا",
+    "file": "library-globe.mp3"
+  },
+  {
+    "room": "cafe",
+    "id": "menu",
+    "label": "Menu café",
+    "text": "مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ",
+    "file": "cafe-menu.mp3"
+  },
+  {
+    "room": "cafe",
+    "id": "coffee",
+    "label": "Kopi",
+    "text": "أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ",
+    "file": "cafe-coffee.mp3"
+  },
+  {
+    "room": "cafe",
+    "id": "cake",
+    "label": "Kue",
+    "text": "هَلْ عِنْدَكُمْ كَعْكٌ؟",
+    "file": "cafe-cake.mp3"
+  },
+  {
+    "room": "lounge",
+    "id": "sofa",
+    "label": "Sofa",
+    "text": "هَذَا أَرِيْكَةٌ مُرِيحَةٌ",
+    "file": "lounge-sofa.mp3"
+  },
+  {
+    "room": "lounge",
+    "id": "lamp",
+    "label": "Lampu",
+    "text": "الْمَصْبَاحُ جَمِيلٌ",
+    "file": "lounge-lamp.mp3"
+  },
+  {
+    "room": "lounge",
+    "id": "tea",
+    "label": "Teh hangat",
+    "text": "هَلْ تُرِيدُ شَايًا؟",
+    "file": "lounge-tea.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "fountain",
+    "label": "Air mancur",
+    "text": "الْبِرْكَةُ فِي وَسَطِ السَّاحَةِ",
+    "file": "plaza-fountain.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "bench",
+    "label": "Bangku taman",
+    "text": "هَيَّا نَجْلِسُ هُنَا",
+    "file": "plaza-bench.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "flag",
+    "label": "Bendera",
+    "text": "مِنْ أَيْنَ أَنْتَ؟",
+    "file": "plaza-flag.mp3"
+  },
+  {
+    "room": "souq",
+    "id": "fruit",
+    "label": "Buah-buahan",
+    "text": "بِكَمْ هَذِهِ التُّفَّاحَةُ؟",
+    "file": "souq-fruit.mp3"
+  },
+  {
+    "room": "souq",
+    "id": "basket",
+    "label": "Keranjang",
+    "text": "أُرِيدُ سَلَّةً مِنَ الْفَوَاكِهِ",
+    "file": "souq-basket.mp3"
+  },
+  {
+    "room": "souq",
+    "id": "spices",
+    "label": "Rempah-rempah",
+    "text": "هَلْ يُمْكِنُ أَنْ تُخَفِّضَ السِّعْرَ؟",
+    "file": "souq-spices.mp3"
+  },
+  {
+    "room": "garden",
+    "id": "flowers",
+    "label": "Bunga",
+    "text": "هَذِهِ الْأَزْهَارُ جَمِيلَةٌ",
+    "file": "garden-flowers.mp3"
+  },
+  {
+    "room": "garden",
+    "id": "tree",
+    "label": "Pohon",
+    "text": "هَذِهِ شَجَرَةٌ كَبِيرَةٌ",
+    "file": "garden-tree.mp3"
+  },
+  {
+    "room": "garden",
+    "id": "bench",
+    "label": "Bangku",
+    "text": "الْجَوُّ لَطِيفٌ الْيَوْمَ",
+    "file": "garden-bench.mp3"
+  },
+  {
+    "room": "study",
+    "id": "board",
+    "label": "Papan tulis",
+    "text": "اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ",
+    "file": "study-board.mp3"
+  },
+  {
+    "room": "study",
+    "id": "clock",
+    "label": "Jam dinding",
+    "text": "السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ",
+    "file": "study-clock.mp3"
+  },
+  {
+    "room": "study",
+    "id": "teacherDesk",
+    "label": "Meja guru",
+    "text": "هَذَا مَكْتَبُ الْمُعَلِّمِ",
+    "file": "study-teacherDesk.mp3"
+  },
+  {
+    "room": "study",
+    "id": "studentDesk",
+    "label": "Meja dan kursi",
+    "text": "الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ",
+    "file": "study-studentDesk.mp3"
+  },
+  {
+    "room": "study",
+    "id": "books",
+    "label": "Tumpukan buku",
+    "text": "هَذِهِ كُتُبٌ سَمِيكَةٌ لِلدِّرَاسَةِ",
+    "file": "study-books.mp3"
+  },
+  {
+    "room": "study",
+    "id": "notes",
+    "label": "Kertas catatan",
+    "text": "هَذِهِ وُرَيْقَةٌ صَغِيرَةٌ لِلْمُلَاحَظَاتِ",
+    "file": "study-notes.mp3"
+  },
+  {
+    "room": "study",
+    "id": "paperPlane",
+    "label": "Pesawat kertas",
+    "text": "لَا تَرْمِ الطَّائِرَةَ الْوَرَقِيَّةَ فِي الْفَصْلِ",
+    "file": "study-paperPlane.mp3"
+  },
+  {
+    "room": "study",
+    "id": "stationery",
+    "label": "Pensil & penggaris",
+    "text": "عِنْدِي قَلَمٌ وَمِسْطَرَةٌ عَلَى الْمَكْتَبِ",
+    "file": "study-stationery.mp3"
+  },
+  {
+    "room": "study",
+    "id": "bag",
+    "label": "Tas ransel",
+    "text": "الْحَقِيبَةُ تَحْتَ الْكُرْسِيِّ",
+    "file": "study-bag.mp3"
+  },
+  {
+    "room": "study",
+    "id": "bookshelf",
+    "label": "Rak buku",
+    "text": "تَوْجَدُ خِزَانَةُ الْكُتُبِ فِي جَانِبِ الْغُرْفَةِ",
+    "file": "study-bookshelf.mp3"
+  },
+  {
+    "room": "study",
+    "id": "window",
+    "label": "Jendela besar",
+    "text": "أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا",
+    "file": "study-window.mp3"
+  }
+]
