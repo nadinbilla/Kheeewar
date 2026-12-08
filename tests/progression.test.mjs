@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {fresh,reward,purchase,levelInfo,stamp,dailyMissions,dayKey,loadProgress,persistProgress,localRanks,saveAccount,findAccount} from '../src/lib/progression.js';
+const mem=new Map();globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};
+let p=fresh();assert.deepEqual([p.xp,p.coins,p.gems,levelInfo(p.xp).level],[0,0,0,1]);
+let r=reward(p,'visit:home','Home',20,15);p=r.progress;assert.equal(p.xp,20);assert.equal(p.coins,15);assert.equal(reward(p,'visit:home','Home',20,15).progress,p);
+r=reward(p,'test','Test',180,0);p=r.progress;assert.equal(levelInfo(p.xp).level,2);assert.equal(p.coins,115);assert.equal(p.gems,5);assert.equal(r.notice.level,2);
+const shirt={id:'hoodie',price:40,currency:'coins'};p=purchase(p,shirt);assert.equal(p.coins,75);assert.ok(p.owned.includes('hoodie'));assert.equal(purchase(p,shirt),p);assert.equal(purchase(p,{id:'x',price:999,currency:'coins'}),p);
+p=stamp(p,`daily-visit:${dayKey()}:home`);p=stamp(p,`daily-visit:${dayKey()}:home`);assert.equal(dailyMissions(p).find(x=>x.id==='explore').done,1);
+p=stamp(p,`daily-visit:${dayKey()}:cafe`);assert.equal(dailyMissions(p).find(x=>x.id==='explore').done,2);
+const a={name:'A',email:'a@gmail.com'},b={name:'B',email:'b@gmail.com'};persistProgress(a,p);saveAccount(a);persistProgress(b,fresh());assert.equal(loadProgress(a).xp,200);assert.equal(loadProgress(b).xp,0);assert.equal(localRanks()[0].name,'A');assert.equal(findAccount(a.email).name,'A');assert.equal(levelInfo(2300).level,7);assert.equal(levelInfo(3300).level,8);
+console.log('PASS: saldo awal, reward anti-duplikat, kenaikan level, pembelian, misi harian, akun terpisah, peringkat.');

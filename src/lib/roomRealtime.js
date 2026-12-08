@@ -9,7 +9,7 @@ export function isRoomRealtimeConfigured() {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
-function getSupabase() {
+export function getSupabase() {
   if (!isRoomRealtimeConfigured()) return null;
   if (!supabaseClient) {
     supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

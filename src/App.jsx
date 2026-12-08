@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import AdventurePanel, { LevelRewards } from './AdventurePanel.jsx';
+import { levelInfo, loadProgress, persistProgress, reward, stamp, purchase, has, dailyMissions, dayKey, findAccount, saveAccount } from './lib/progression.js';
+import { useEffect, useMemo, useRef, useState, useCallback, useId } from 'react';
 import { joinDestinationRoom } from './lib/roomRealtime.js';
 import RoomChibi from './RoomChibi.jsx';
 import ArabicPronunciation from './ArabicPronunciation.jsx';
@@ -279,6 +281,8 @@ const outfits = [
   { id: 'berry', name: 'Berry red', desc: 'Manis & ekspresif', color: '#c96d91', light: '#f0b9ce', dark: '#95425f', swatch: '#c96d91' },
 ];
 
+outfits.push({id:'hoodie',name:'Hoodie cloud',desc:'Model hoodie',color:'#8eabc6',light:'#cddfee',dark:'#54708d',swatch:'#8eabc6',model:'hoodie'},{id:'cardigan',name:'Cardigan honey',desc:'Model cardigan',color:'#d3a65e',light:'#f5dfb1',dark:'#936b32',swatch:'#d3a65e',model:'cardigan'},{id:'tunic',name:'Tunik jade',desc:'Model tunic',color:'#559d86',light:'#b3e0cd',dark:'#34705e',swatch:'#559d86',model:'tunic'},{id:'varsity',name:'Jaket varsity',desc:'Model varsity',color:'#a37fb8',light:'#e3c9ee',dark:'#6b4885',swatch:'#a37fb8',model:'varsity'},{id:'sailor',name:'Blus sailor',desc:'Model sailor',color:'#5b7cbb',light:'#bdd5f4',dark:'#34548d',swatch:'#5b7cbb',model:'sailor'},{id:'star',name:'Sweater bintang',desc:'Model star',color:'#d889a9',light:'#ffcee0',dark:'#9e4e76',swatch:'#d889a9',model:'star'},{id:'linen',name:'Kemeja linen',desc:'Model cardigan',color:'#d5c3a3',light:'#f9ecd8',dark:'#9d8969',swatch:'#d5c3a3',model:'cardigan'},{id:'midnight',name:'Jaket midnight',desc:'Model varsity',color:'#374d73',light:'#91a8cb',dark:'#24324f',swatch:'#374d73',model:'varsity'});
+
 const hijabColors = [
   { id: 'navy', name: 'Navy', color: '#263b5b' },
   { id: 'rose', name: 'Rose', color: '#c87998' },
@@ -296,6 +300,8 @@ const pantsColors = [
   { id: 'plum', name: 'Soft plum', color: '#887493', light: '#b9a4c4', dark: '#5c4a68' },
   { id: 'rose', name: 'Dusty rose', color: '#bd8198', light: '#e3b8c8', dark: '#8c5369' },
 ];
+
+pantsColors.push({id:'cargo',name:'Cargo olive',color:'#65784b',light:'#a6b28c',dark:'#435337',model:'cargo'},{id:'wide',name:'Wide leg mocha',color:'#906b57',light:'#c6ab98',dark:'#664637',model:'wide'},{id:'jogger',name:'Jogger sky',color:'#7ca7bd',light:'#bddcea',dark:'#4c758c',model:'jogger'},{id:'pleat',name:'Celana lipit ivory',color:'#cbbd9b',light:'#f1e5c8',dark:'#9e8b67',model:'wide'},{id:'slim',name:'Slim navy',color:'#34476a',light:'#8094b1',dark:'#25334b',model:'slim'},{id:'cargo2',name:'Cargo lilac',color:'#a79ac5',light:'#d9cdec',dark:'#796c9b',model:'cargo'});
 
 const hairStyles = [
   { id: 'classic', name: 'Poni lembut', desc: 'Rambut depan natural', icon: '〰️' },
@@ -320,6 +326,16 @@ const accessories = [
   { id: 'flower', name: 'Bunga', icon: '🌸' },
   { id: 'headphones', name: 'Headphone', icon: '🎧' },
 ];
+
+const catalog = [
+ ...outfits.map((o,i)=>({id:`outfit-${o.id}`,field:'outfit',value:o.id,name:o.name,desc:o.model?`Model ${o.model}`:o.desc,color:o.color,price:i===0?0:i>=13?5+(i-13)*2:35+i*12,currency:i>=13?'gems':'coins'})),
+ ...pantsColors.map((o,i)=>({id:`pants-${o.id}`,field:'pantsColor',value:o.color,name:o.name,desc:o.model?`Model ${o.model}`:'Celana klasik',color:o.color,price:i===0?0:i>=10?4+(i-10)*2:25+i*9,currency:i>=10?'gems':'coins'})),
+ ...hijabColors.map((o,i)=>({id:`hijab-${o.id}`,field:'hijabColor',value:o.color,name:`Hijab ${o.name}`,desc:'Hijab chibi',color:o.color,price:i===0?0:25+i*10,currency:'coins'})),
+ ...accessories.map((o,i)=>({id:`accessory-${o.id}`,field:'accessory',value:o.id,name:o.name,desc:'Aksesori karakter',price:i===0?0:i===5?5:40+i*15,currency:i===5?'gems':'coins'})),
+];
+const canWear=(progress,field,value)=>has(progress,catalog.find(i=>i.field===field&&i.value===value));
+const activeObjects=id=>(roomObjects[id]||[]).filter(o=>o.x!==0||o.y!==0);
+const avatarStyle=p=>({shirtModel:outfits.find(o=>o.id===p.outfit)?.model||'classic',pantsModel:pantsColors.find(o=>o.color===p.pantsColor)?.model||'classic'});
 
 function getInitialProfile() {
   try {
@@ -359,10 +375,11 @@ function Avatar({
   const selectedPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
   const compact = size === 'tiny' || size === 'map-avatar';
   const profileCrop = size === 'profile-avatar';
-  const shirtGradient = `shirt-${type}-${selectedOutfit.id}`;
-  const skinGradient = `skin-${type}`;
-  const hairGradient = `hair-${type}`;
-  const pantsGradient = `pants-${type}-${selectedPants.id}`;
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const shirtGradient = `shirt-${uid}-${type}-${selectedOutfit.id}`;
+  const skinGradient = `skin-${uid}-${type}`;
+  const hairGradient = `hair-${uid}-${type}`;
+  const pantsGradient = `pants-${uid}-${type}-${selectedPants.id}`;
   const shirtFill = `url(#${shirtGradient})`;
   const skinFill = `url(#${skinGradient})`;
   const hairFill = `url(#${hairGradient})`;
@@ -399,8 +416,10 @@ function Avatar({
           </defs>
 
           {/* Shoes and trousers */}
-          <path className="avatar-trouser-left" d="M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
-          <path className="avatar-trouser-right" d="M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z" fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-left" d={selectedPants.model==='wide'?'M91 276 L132 276 L130 338 Q103 347 74 337 L79 302Z':selectedPants.model==='slim'?'M96 276 L132 276 L127 333 Q112 341 91 334 L90 302Z':'M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-right" d={selectedPants.model==='wide'?'M132 276 L171 276 L183 302 L188 337 Q157 347 132 338Z':selectedPants.model==='slim'?'M132 276 L166 276 L170 302 L169 334 Q150 341 136 333Z':'M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          {selectedPants.model==='cargo'&&<g fill={selectedPants.light} stroke={selectedPants.dark} strokeWidth="2"><rect x="83" y="295" width="23" height="24" rx="4"/><rect x="155" y="295" width="23" height="24" rx="4"/></g>}
+          {selectedPants.model==='jogger'&&<g stroke={selectedPants.light} strokeWidth="4"><path d="M91 321L126 321M139 321L172 321"/></g>}
           <path d="M83 330 Q105 339 130 331 L131 342 Q111 352 82 344Z" fill="#202b3c" />
           <path d="M133 331 Q153 339 177 330 L180 344 Q153 352 132 342Z" fill="#202b3c" />
           <path className="avatar-shoe-left" d="M79 342 Q103 350 131 342 Q136 354 120 358 L83 357 Q72 354 79 342Z" fill="#272832" />
@@ -435,6 +454,12 @@ function Avatar({
             </>
           )}
 
+          {selectedOutfit.model==='hoodie'&&<g><path d="M101 199Q130 220 159 199L150 235 110 235Z" fill={selectedOutfit.dark}/><path d="M106 260H154L165 280H95Z" fill={selectedOutfit.light}/><path d="M120 218v24m20-24v24" stroke="#fff" strokeWidth="3"/></g>}
+          {selectedOutfit.model==='cardigan'&&<g>{[235,250,265,280].map(y=><circle key={y} cx="130" cy={y} r="4" fill={selectedOutfit.dark}/>)}<path d="M99 258h18m26 0h18" stroke={selectedOutfit.light} strokeWidth="5"/></g>}
+          {selectedOutfit.model==='tunic'&&<path d="M91 247H172L184 306Q131 319 83 306Z" fill={shirtFill} stroke={selectedOutfit.dark} strokeWidth="2"/>}
+          {selectedOutfit.model==='varsity'&&<g fill={selectedOutfit.light}><path d="M66 238L94 241 89 278 70 278Z M166 241L195 238 191 278 174 278Z"/><path d="M101 271H175V286H101Z"/><circle cx="154" cy="239" r="9"/></g>}
+          {selectedOutfit.model==='sailor'&&<g fill={selectedOutfit.light}><path d="M95 205L130 239 167 205 157 229 130 249 104 229Z"/><path d="M130 239L118 254H142Z" fill={selectedOutfit.dark}/></g>}
+          {selectedOutfit.model==='star'&&<path d="M130 233l7 15 17 2-12 11 3 16-15-8-15 8 3-16-12-11 17-2Z" fill="#fff1b0"/>}
           {type === 'ikhwan' ? (
             <>
               {/* Ears and face */}
@@ -595,14 +620,15 @@ function WelcomeScreen({ onContinue }) {
       return;
     }
     if (mode === 'signup') {
+      if (findAccount(normalizedEmail) || getInitialProfile()?.email === normalizedEmail) { setError('Profil sudah ada di perangkat ini. Gunakan menu Masuk.'); return; }
       if (!name.trim()) { setError('Nama panggilan harus diisi.'); return; }
       if (password !== confirm) { setError('Konfirmasi kata sandi belum sama.'); return; }
       onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', pantsColor: pantsColors[0].color, hairStyle: 'classic', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
       return;
     }
-    const existing = getInitialProfile();
+    const existing = findAccount(normalizedEmail) || getInitialProfile();
     if (!existing || existing.email !== normalizedEmail) {
-      setError('Akun demo belum ditemukan di perangkat ini. Silakan buat akun terlebih dahulu.');
+      setError('Profil lokal belum ditemukan di perangkat ini. Silakan buat akun terlebih dahulu.');
       return;
     }
     onContinue(existing);
@@ -648,7 +674,7 @@ function WelcomeScreen({ onContinue }) {
   );
 }
 
-function AvatarSetup({ profile, onSave, onBack }) {
+function AvatarSetup({ profile, progress, onSave, onBack }) {
   const [type, setType] = useState(profile.avatar || 'akhwat');
   const [outfit, setOutfit] = useState(outfits.some((item) => item.id === profile.outfit) ? profile.outfit : 'rose');
   const [accessory, setAccessory] = useState(profile.accessory || 'none');
@@ -683,17 +709,17 @@ function AvatarSetup({ profile, onSave, onBack }) {
               <button className={type === 'akhwat' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('akhwat')}><Avatar type="akhwat" outfit={outfit} hijabColor={hijabColor} pantsColor={pantsColor} hairStyle={hairStyle} size="choice-avatar" /><span><b>Akhwat</b><small>Karakter perempuan</small></span>{type === 'akhwat' && <Check size={17} />}</button>
             </div>
           </div>
-          <div className="customize-section"><div className="section-title"><span>02</span><div><b>Pilih pakaian</b><small>Gaya yang cocok untuk petualanganmu</small></div></div>
-            <div className="outfit-choices">{outfits.map((item) => <button key={item.id} className={outfit === item.id ? 'outfit-choice selected' : 'outfit-choice'} onClick={() => setOutfit(item.id)}><i style={{ background: item.swatch }} /><span><b>{item.name}</b><small>{item.desc}</small></span>{outfit === item.id && <Check size={15} />}</button>)}</div>
+          <div className="customize-section"><div className="section-title"><span>02</span><div><b>Pilih pakaian</b><small>Pilih koleksi milikmu · Koleksi lain tersedia di Toko</small></div></div>
+            <div className="outfit-choices">{outfits.filter(item => canWear(progress,'outfit',item.id) || profile.outfit === item.id).map((item) => <button key={item.id} className={outfit === item.id ? 'outfit-choice selected' : 'outfit-choice'} onClick={() => setOutfit(item.id)}><i style={{ background: item.swatch }} /><span><b>{item.name}</b><small>{item.desc}</small></span>{outfit === item.id && <Check size={15} />}</button>)}</div>
             <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenOutfit?.color }} /> Warna pilihan: <b>{chosenOutfit?.name}</b></div>
           </div>
           <div className="customize-section"><div className="section-title"><span>03</span><div><b>Warna celana</b><small>Pilih warna celana avatarmu</small></div></div>
-            <div className="color-swatch-row">{pantsColors.map((item) => <button key={item.id} className={pantsColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setPantsColor(item.color)} title={item.name} aria-label={`Warna celana ${item.name}`}><i style={{ background: item.color }} />{pantsColor === item.color && <Check size={12} />}</button>)}</div>
+            <div className="color-swatch-row">{pantsColors.filter(item => canWear(progress,'pantsColor',item.color) || profile.pantsColor === item.color).map((item) => <button key={item.id} className={pantsColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setPantsColor(item.color)} title={item.name} aria-label={`Warna celana ${item.name}`}><i style={{ background: item.color }} />{pantsColor === item.color && <Check size={12} />}</button>)}</div>
             <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenPants.color }} /> Warna celana: <b>{chosenPants.name}</b></div>
           </div>
           {type === 'akhwat' ? (
             <div className="customize-section"><div className="section-title"><span>04</span><div><b>Warna kerudung</b><small>Pilih warna hijab yang kamu suka</small></div></div>
-              <div className="color-swatch-row">{hijabColors.map((item) => <button key={item.id} className={hijabColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setHijabColor(item.color)} title={item.name} aria-label={`Warna kerudung ${item.name}`}><i style={{ background: item.color }} />{hijabColor === item.color && <Check size={12} />}</button>)}</div>
+              <div className="color-swatch-row">{hijabColors.filter(item => canWear(progress,'hijabColor',item.color) || profile.hijabColor === item.color).map((item) => <button key={item.id} className={hijabColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setHijabColor(item.color)} title={item.name} aria-label={`Warna kerudung ${item.name}`}><i style={{ background: item.color }} />{hijabColor === item.color && <Check size={12} />}</button>)}</div>
               <div className="outfit-selected-note"><span className="color-dot" style={{ background: hijabColor }} /> Warna kerudung: <b>{chosenHijab.name}</b></div>
             </div>
           ) : (
@@ -703,7 +729,7 @@ function AvatarSetup({ profile, onSave, onBack }) {
             </div>
           )}
           <div className="customize-section"><div className="section-title"><span>05</span><div><b>Pilih aksesori</b><small>Tambahkan detail pada avatarmu</small></div></div>
-            <div className="accessory-choices">{accessories.map((item) => <button key={item.id} className={accessory === item.id ? 'accessory-choice selected' : 'accessory-choice'} onClick={() => setAccessory(item.id)}><span>{item.icon}</span><small>{item.name}</small></button>)}</div>
+            <div className="accessory-choices">{accessories.filter(item => canWear(progress,'accessory',item.id) || profile.accessory === item.id).map((item) => <button key={item.id} className={accessory === item.id ? 'accessory-choice selected' : 'accessory-choice'} onClick={() => setAccessory(item.id)}><span>{item.icon}</span><small>{item.name}</small></button>)}</div>
             {accessory !== 'none' && <><div className="accessory-color-title">Warna aksesori</div><div className="color-swatch-row">{accessoryColors.map((item) => <button key={item.id} className={accessoryColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setAccessoryColor(item.color)} title={item.name} aria-label={`Warna aksesori ${item.name}`}><i style={{ background: item.color }} />{accessoryColor === item.color && <Check size={12} />}</button>)}</div><div className="outfit-selected-note"><span className="color-dot" style={{ background: accessoryColor }} /> Warna aksesori: <b>{chosenAccessoryColor.name}</b></div></>}
           </div>
           <button className="primary-button save-avatar-button" onClick={() => onSave({ ...profile, avatar: type, outfit, pantsColor, hairStyle, accessory, accessoryColor, hijabColor })}>Simpan avatar & masuk dunia <ArrowRight size={17} /></button>
@@ -713,7 +739,7 @@ function AvatarSetup({ profile, onSave, onBack }) {
   );
 }
 
-function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
+function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onClaim, onBuy, onEquip, onQuiz }) {
   const [showDestinations, setShowDestinations] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
@@ -789,37 +815,7 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
     { id: 'inventory', label: 'Inventori', emoji: '🎒' },
   ];
 
-  const panelContent = {
-    missions: {
-      eyebrow: 'PETUALANGAN HARI INI', title: 'Misi Kheewar', description: 'Selesaikan misi kecil sambil berlatih bahasa Arab.',
-      items: [
-        ['👋', 'Sapa teman baru', 'Ucapkan السَّلَامُ عَلَيْكُمْ kepada satu teman.', '0/1'],
-        ['☕', 'Pesan minuman di café', 'Gunakan أُرِيدُ قَهْوَةً مِنْ فَضْلِكَ.', '0/1'],
-        ['📚', 'Temukan kosakata baru', 'Pelajari lima kata dari perpustakaan.', '0/5'],
-      ],
-    },
-    store: {
-      eyebrow: 'KEEWARD & AKSESORI', title: 'Toko Kheewar', description: 'Koleksi demo untuk mempercantik avatarmu.',
-      items: [['🧢', 'Topi petualang', 'Aksesori avatar', '120 koin'], ['🎧', 'Headphone pastel', 'Aksesori avatar', '180 koin'], ['🎒', 'Tas penjelajah', 'Aksesori avatar', '150 koin']],
-    },
-    ranking: {
-      eyebrow: 'KOMUNITAS KHEEWAR', title: 'Peringkat petualang', description: 'Papan peringkat contoh untuk aktivitas belajar.',
-      items: [['🥇', 'Layla', 'Level 8 · 1.240 XP', '#1'], ['🥈', 'Omar', 'Level 6 · 980 XP', '#2'], ['🥉', profile.name, 'Level 3 · 420 XP', '#3']],
-    },
-    inventory: {
-      eyebrow: 'KOLEKSI AVATARMU', title: 'Inventori', description: 'Atur penampilan karakter sebelum memasuki dunia.',
-      items: [['👕', 'Pakaian', 'Warna dan gaya pakaian', 'Tersedia'], ['👖', 'Celana', 'Warna celana avatar', 'Tersedia'], ['✨', 'Aksesori', 'Topi, kacamata, tas, dan headphone', 'Tersedia']],
-    },
-    notifications: {
-      eyebrow: 'PEMBERITAHUAN', title: 'Kabar dari Kheewar', description: 'Aktivitas terbaru di dunia belajar.',
-      items: [['🌸', 'Selamat datang!', 'Dunia Kheewar siap kamu jelajahi.', 'Baru'], ['🗺️', 'Destinasi tersedia', 'Delapan tempat latihan sudah dibuka.', 'Hari ini']],
-    },
-    settings: {
-      eyebrow: 'PENGATURAN AKUN', title: 'Pengaturan', description: 'Kelola profil dan sesi Kheewar.',
-      items: [['👤', 'Profil & avatar', 'Ubah karakter dan penampilanmu.', 'Edit'], ['🔒', 'Privasi', 'Kamu tampil menggunakan avatar, bukan wajah asli.', 'Aktif']],
-    },
-  };
-
+  const level = levelInfo(progress.xp);
   const handleMenu = (id) => {
     if (id === 'home') {
       setActivePanel(null);
@@ -919,8 +915,8 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
           </button>
           <div className="game-profile-copy">
             <b>{profile.name}</b>
-            <div className="game-profile-level"><span>Level 3</span><small>420 XP</small></div>
-            <div className="game-profile-xp" aria-label="Progress pengalaman"><i /></div>
+            <div className="game-profile-level"><span>Level {level.level}</span><small>{progress.xp.toLocaleString('id-ID')} XP</small></div>
+            <div className="game-profile-xp" role="progressbar" aria-label="Progress pengalaman" aria-valuenow={Math.round(level.percent)} aria-valuemin={0} aria-valuemax={100} title={`${level.next-progress.xp} XP lagi`}><i style={{width:`${level.percent}%`}} /></div>
           </div>
           <button className="game-profile-edit" onClick={onCustomize} aria-label="Edit profil dan avatar" title="Edit avatar"><Pencil size={17} strokeWidth={2.8} /></button>
         </section>
@@ -943,8 +939,10 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
           ))}
         </nav>
 
-        <button className="immersive-hotspot coins-hotspot" onClick={() => setActivePanel('store')} aria-label="Tambah koin" title="Toko koin" />
-        <button className="immersive-hotspot gems-hotspot" onClick={() => setActivePanel('store')} aria-label="Tambah diamond" title="Toko diamond" />
+        <span className="v6-hud-balance coins" aria-label={`${progress.coins} koin`}>{progress.coins.toLocaleString('id-ID')}</span>
+        <span className="v6-hud-balance gems" aria-label={`${progress.gems} permata`}>{progress.gems.toLocaleString('id-ID')}</span>
+        <button className="immersive-hotspot coins-hotspot" onClick={() => setActivePanel('store')} aria-label="Toko koin" title="Toko koin" />
+        <button className="immersive-hotspot gems-hotspot" onClick={() => setActivePanel('store')} aria-label="Toko permata" title="Toko permata" />
         <button className="immersive-hotspot notifications-hotspot" onClick={() => setActivePanel('notifications')} aria-label="Notifikasi" title="Notifikasi" />
         <button className="immersive-hotspot settings-hotspot" onClick={() => setActivePanel('settings')} aria-label="Pengaturan" title="Pengaturan" />
         <button className="immersive-hotspot choose-destination-hotspot" disabled={Boolean(walkingTo)} onClick={() => setShowDestinations(true)} aria-label="Pilih destinasi" title="Pilih Destinasi" />
@@ -970,30 +968,7 @@ function MapScreen({ profile, onOpenRoom, onCustomize, onLogout }) {
         </div>
       )}
 
-      {activePanel && panelContent[activePanel] && (
-        <div className="game-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActivePanel(null); }}>
-          <section className="game-dialog" role="dialog" aria-modal="true" aria-labelledby="game-dialog-title">
-            <button className="game-dialog-close" onClick={() => setActivePanel(null)} aria-label="Tutup"><X size={19} /></button>
-            <span className="game-dialog-eyebrow">{panelContent[activePanel].eyebrow}</span>
-            <h2 id="game-dialog-title">{panelContent[activePanel].title}</h2>
-            <p>{panelContent[activePanel].description}</p>
-            <div className="game-dialog-list">
-              {panelContent[activePanel].items.map((item, index) => (
-                <div className="game-dialog-row" key={`${activePanel}-${index}`}>
-                  <span className="game-dialog-emoji">{item[0]}</span>
-                  <span className="game-dialog-copy"><b>{item[1]}</b><small>{item[2]}</small></span>
-                  <em>{item[3]}</em>
-                </div>
-              ))}
-            </div>
-            <div className="game-dialog-actions">
-              {(activePanel === 'inventory' || activePanel === 'settings') && <button className="game-secondary-action" onClick={() => { setActivePanel(null); onCustomize(); }}>Edit avatar</button>}
-              {activePanel === 'settings' && <button className="game-logout-action" onClick={onLogout}>Keluar akun</button>}
-              <button className="game-primary-action" onClick={() => setActivePanel(null)}>Selesai <ArrowRight size={15} /></button>
-            </div>
-          </section>
-        </div>
-      )}
+      {activePanel && <AdventurePanel key={activePanel} panel={activePanel} close={()=>setActivePanel(null)} profile={profile} progress={progress} catalog={catalog} places={places} roomObjects={roomObjects} onClaim={onClaim} onBuy={onBuy} onEquip={onEquip} onQuiz={onQuiz} onVisit={walkToDestination} onCustomize={onCustomize} onLogout={onLogout} AvatarView={WorldAvatar} onPanel={setActivePanel} />}
       {toast && <div className="immersive-toast">✦ {toast}</div>}
     </main>
   );
@@ -1045,7 +1020,7 @@ const destinationSeats = {
   ],
 };
 
-function RoomScreen({ profile, place, onBack, onCustomize }) {
+function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, onListen }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
     { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Pilih objek untuk mempelajari kosakata, lalu ajak teman yang sedang berada di ruangan ini untuk bercakap-cakap.`, system: true },
@@ -1641,7 +1616,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
       <header className="room-header">
         <button className="back-map-button" onClick={onBack}><ArrowLeft size={17} /> Kembali ke peta</button>
         <div className="room-heading-center"><span>{place.icon}</span><div><b>{place.name}</b><small><i /> Dunia interaktif · {place.level}</small></div></div>
-        <button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name}</span></button>
+        <button className="room-profile" onClick={onCustomize}><WorldAvatar profile={profile} size="tiny" className="room-profile-world-avatar" /><span>{profile.name} · Lv {levelInfo(progress.xp).level}</span></button>
       </header>
 
       <section className={`room-layout game-room-layout multiplayer-room-layout ${showChat ? 'chat-visible' : ''}`}>
@@ -1666,6 +1641,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               style={{ left: `${object.x}%`, top: `${object.y}%` }}
               onClick={() => {
                 setActiveObject(object);
+                onLearn(place.id, object.id);
                 if (isStudyHall && object.id === 'studentDesk') setToast('Pilih salah satu kursi yang ditandai di dalam kelas.');
               }}
               aria-label={`Interaksi ${object.label}`}
@@ -1695,7 +1671,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
             >
               <div className="study-person-meta"><b>{profile.name}</b><small><i /> {connectionStatus === 'connected' ? 'Online' : 'Kamu'}</small></div>
-              <RoomChibi profile={{...profile,shirtColor:(outfits.find(o => o.id === profile.outfit)||outfits[0]).color}} position={playerPosition} fallback={<WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />} />
+              <RoomChibi profile={{...profile,...avatarStyle(profile),shirtColor:(outfits.find(o => o.id === profile.outfit)||outfits[0]).color}} position={playerPosition} fallback={<WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />} />
             </div>
             {otherMembers.slice(0, 3).map((member, index) => {
               const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
@@ -1704,7 +1680,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
               return (
                 <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''} ${remotePosition.moving ? 'is-walking' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
-                  <RoomChibi profile={{...member,shirtColor:(outfits.find(o => o.id === member.outfit)||outfits[0]).color}} position={remotePosition} fallback={<WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />} />
+                  <RoomChibi profile={{...member,...avatarStyle(member),shirtColor:(outfits.find(o => o.id === member.outfit)||outfits[0]).color}} position={remotePosition} fallback={<WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />} />
                 </div>
               );
             })}
@@ -1731,7 +1707,7 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
             <button type="button" className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button>
             <div className="pronunciation-heading"><span aria-hidden="true">{activeObject.icon}</span><b>{activeObject.label}</b></div>
             <strong lang="ar" dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small>
-            <ArabicPronunciation key={`${place.id}-${activeObject.id}`} text={activeObject.arabic} roomId={roomObjects[place.id] ? place.id : 'plaza'} objectId={activeObject.id} onSpeaking={setIsPronouncing} />
+            <ArabicPronunciation key={`${place.id}-${activeObject.id}`} text={activeObject.arabic} roomId={roomObjects[place.id] ? place.id : 'plaza'} objectId={activeObject.id} onSpeaking={setIsPronouncing} onComplete={()=>onListen(place.id, activeObject.id)} />
             <div className="pronunciation-actions"><button type="button" className="object-use-button" onClick={() => { setDraft(activeObject.arabic); setShowChat(true); }}>Gunakan kalimat</button>
               {isStudyHall && activeObject.id === 'board' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openBoardEditor(); }}>Tulis di papan</button>}
               {isStudyHall && activeObject.id === 'notes' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openPaperEditor(classroomSeats[0]); }}>Buka catatan</button>}
@@ -1809,43 +1785,37 @@ function RoomScreen({ profile, place, onBack, onCustomize }) {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState(() => getInitialProfile());
-  const [screen, setScreen] = useState(() => getInitialProfile() ? 'world' : 'welcome');
-  const [activePlace, setActivePlace] = useState(places[0]);
-  const [notice, setNotice] = useState('');
-
-  useEffect(() => {
-    if (profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  }, [profile]);
-
-  function continueFromAuth(nextProfile) {
-    const identity = nextProfile.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-    const profileWithIdentity = { ...nextProfile, id: identity };
-    setProfile(profileWithIdentity);
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profileWithIdentity));
-    setScreen('customize');
-  }
-
-  function saveAvatar(nextProfile) {
-    setProfile(nextProfile);
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
-    setScreen('world');
-    setNotice('Avatar berhasil disimpan. Selamat menjelajahi Kheewar!');
-    window.setTimeout(() => setNotice(''), 3200);
-  }
-
-  function logout() {
-    localStorage.removeItem(PROFILE_KEY);
-    setProfile(null);
-    setScreen('welcome');
-  }
-
+  const [profile,setProfile]=useState(()=>getInitialProfile());
+  const [screen,setScreen]=useState(()=>getInitialProfile()?'world':'welcome');
+  const [activePlace,setActivePlace]=useState(places[0]);
+  const [progress,setProgress]=useState(()=>{const p=getInitialProfile(),g=loadProgress(p);if(p){for(const i of catalog)if(i.price&&p[i.field]===i.value&&!g.owned.includes(i.id))g.owned.push(i.id);}return g;});
+  const [notice,setNotice]=useState('');
+  const [celebration,setCelebration]=useState(null);
+  const profileRef=useRef(profile),progressRef=useRef(progress),timer=useRef(null);
+  profileRef.current=profile;progressRef.current=progress;
+  function flash(message){setNotice(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setNotice(''),3000);}
+  function storeProfile(p){profileRef.current=p;setProfile(p);saveAccount(p);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch{}}
+  function commit(next){if(!profileRef.current)return;progressRef.current=next;setProgress(next);persistProgress(profileRef.current,next);}
+  function grant(key,label,xp,coins,gems=0,popup=false){const r=reward(progressRef.current,key,label,xp,coins,gems);if(!r.notice)return;commit(r.progress);if(r.notice.level||popup)setCelebration({...r.notice,totalXP:r.progress.xp});else flash(`✨ +${xp} XP · 🪙 +${coins} · ${label}`);}
+  function event(kind,room,id,label,xp,coins){const suffix=`${room}${id?':'+id:''}`;commit(stamp(progressRef.current,`daily-${kind}:${dayKey()}:${suffix}`));grant(`${kind}:${suffix}`,label,xp,coins);}
+  const openRoom=useCallback(place=>{setActivePlace(place);setScreen('room');event('visit',place.id,null,`Tiba di ${place.name}`,20,15);},[]);
+  function learn(room,id){if(activeObjects(room).some(o=>o.id===id))event('object',room,id,'Kalimat baru ditemukan',5,5);}
+  function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5);}
+  function quiz(room,id){if(progressRef.current.events[`object:${room}:${id}`])event('quiz',room,id,'Jawaban benar',10,5);}
+  function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,0,true);return;}if(key==='daily-bonus'&&daily.every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
+  function buy(id){const item=catalog.find(i=>i.id===id),next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
+  function equip(id){const item=catalog.find(i=>i.id===id);if(item&&has(progressRef.current,item)){storeProfile({...profileRef.current,[item.field]:item.value});flash(`${item.name} dipakai!`);}}
+  useEffect(()=>{if(profile){saveAccount(profile);persistProgress(profile,progressRef.current);}},[profile]);
+  function continueFromAuth(nextProfile){const identity=nextProfile.id||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);const p={...nextProfile,id:identity};storeProfile(p);const next=loadProgress(p);for(const i of catalog)if(i.price&&p[i.field]===i.value&&!next.owned.includes(i.id))next.owned.push(i.id);commit(next);setScreen('customize');}
+  function saveAvatar(nextProfile){storeProfile(nextProfile);setScreen('world');flash('Avatar berhasil disimpan.');}
+  function logout(){if(profileRef.current)saveAccount(profileRef.current);localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration(null);setNotice('');}
   return <>
-    {screen === 'welcome' && <WelcomeScreen onContinue={continueFromAuth} />}
-    {screen === 'customize' && profile && <AvatarSetup profile={profile} onSave={saveAvatar} onBack={() => setScreen('welcome')} />}
-    {screen === 'world' && profile && <MapScreen profile={profile} onOpenRoom={(place) => { setActivePlace(place); setScreen('room'); }} onCustomize={() => setScreen('customize')} onLogout={logout} />}
-    {screen === 'room' && profile && <RoomScreen profile={profile} place={activePlace} onBack={() => setScreen('world')} onCustomize={() => setScreen('customize')} />}
-    <GameMusic screen={screen} />
-    {notice && <div className="toast"><Check size={16} />{notice}</div>}
+    {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}
+    {screen==='customize'&&profile&&<AvatarSetup profile={profile} progress={progress} onSave={saveAvatar} onBack={()=>setScreen('world')}/>}
+    {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz}/>}
+    {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen}/>}
+    <GameMusic screen={screen}/>
+    {notice&&<div className="v6-toast" role="status"><Check size={16}/>{notice}</div>}
+    <LevelRewards notice={celebration} onClose={()=>setCelebration(null)}/>
   </>;
 }

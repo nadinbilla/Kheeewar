@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Volume2, Square } from 'lucide-react';
 
 // Static MP3 first: no Arabic voice installation is needed once assets are generated.
-export default function ArabicPronunciation({ text, roomId, objectId, onSpeaking }) {
+export default function ArabicPronunciation({ text, roomId, objectId, onSpeaking, onComplete }) {
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState('');
   const session = useRef(null);
@@ -47,7 +47,7 @@ export default function ArabicPronunciation({ text, roomId, objectId, onSpeaking
       current.utterance = u;
       u.voice = voice; u.lang = voice.lang; u.rate = .82;
       u.onstart = () => { if (valid()) setStatus('Memutar suara cadangan dari browser…'); };
-      u.onend = () => finish('Selesai. Klik untuk mengulang.');
+      u.onend = () => { if(valid()) { onComplete?.(); finish('Selesai. Klik untuk mengulang.'); } };
       u.onerror = () => finish('Audio belum dapat diputar. Coba lagi.');
       try { synth.speak(u); } catch { finish('Audio belum dapat diputar. Coba lagi.'); }
     };
@@ -55,7 +55,7 @@ export default function ArabicPronunciation({ text, roomId, objectId, onSpeaking
     audio.preload = 'auto';
     audio.src = `${import.meta.env.BASE_URL}audio/arabic/${roomId}-${objectId}.mp3`;
     audio.onplaying = () => { if (valid()) setStatus('Sedang membacakan kalimat…'); };
-    audio.onended = () => finish('Selesai. Klik untuk mengulang.');
+    audio.onended = () => { if(valid()) { onComplete?.(); finish('Selesai. Klik untuk mengulang.'); } };
     audio.onerror = fail;
     setPlaying(true); onSpeaking(true); setStatus('Memuat audio bacaan…');
     current.timer = setTimeout(() => finish('Waktu pemuatan habis. Klik untuk mencoba lagi.'), 45000);
