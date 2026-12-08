@@ -1,5 +1,7 @@
+import { catalog, palette, normalizeStyle, allowedStyle, migrateWardrobe, fits, owned, findModel, equipModel } from './lib/boutique.js';
+import AvatarAccessories from './AvatarAccessories.jsx';
 import AdventurePanel, { LevelRewards } from './AdventurePanel.jsx';
-import { levelInfo, loadProgress, persistProgress, reward, stamp, purchase, has, dailyMissions, dayKey, findAccount, saveAccount } from './lib/progression.js';
+import { levelInfo, loadProgress, persistProgress, reward, stamp, purchase, dailyMissions, dayKey, findAccount, saveAccount } from './lib/progression.js';
 import { useEffect, useMemo, useRef, useState, useCallback, useId } from 'react';
 import { joinDestinationRoom } from './lib/roomRealtime.js';
 import RoomChibi from './RoomChibi.jsx';
@@ -270,89 +272,15 @@ const practiceScenarios = {
 };
 
 
-const outfits = [
-  { id: 'rose', name: 'Rose pink', desc: 'Lembut & ceria', color: '#ed8fb4', light: '#ffd0e1', dark: '#bd5d86', swatch: '#ed8fb4' },
-  { id: 'sand', name: 'Butter cream', desc: 'Hangat & natural', color: '#d7b47c', light: '#f3ddb4', dark: '#a67e4d', swatch: '#d7b47c' },
-  { id: 'mint', name: 'Mint green', desc: 'Segar & tenang', color: '#83bca5', light: '#c4e8d7', dark: '#4f8f79', swatch: '#83bca5' },
-  { id: 'ocean', name: 'Ocean blue', desc: 'Sejuk & berani', color: '#79a8d6', light: '#c5def5', dark: '#4e77a8', swatch: '#79a8d6' },
-  { id: 'lavender', name: 'Lavender day', desc: 'Lembut & manis', color: '#ad94d2', light: '#ded0f4', dark: '#8066a9', swatch: '#ad94d2' },
-  { id: 'peach', name: 'Peach cream', desc: 'Hangat & ceria', color: '#e9a17f', light: '#ffd7c2', dark: '#b96d51', swatch: '#e9a17f' },
-  { id: 'sage', name: 'Sage garden', desc: 'Natural & kalem', color: '#9aa982', light: '#d7e0c5', dark: '#687b59', swatch: '#9aa982' },
-  { id: 'berry', name: 'Berry red', desc: 'Manis & ekspresif', color: '#c96d91', light: '#f0b9ce', dark: '#95425f', swatch: '#c96d91' },
-];
-
-outfits.push({id:'hoodie',name:'Hoodie cloud',desc:'Model hoodie',color:'#8eabc6',light:'#cddfee',dark:'#54708d',swatch:'#8eabc6',model:'hoodie'},{id:'cardigan',name:'Cardigan honey',desc:'Model cardigan',color:'#d3a65e',light:'#f5dfb1',dark:'#936b32',swatch:'#d3a65e',model:'cardigan'},{id:'tunic',name:'Tunik jade',desc:'Model tunic',color:'#559d86',light:'#b3e0cd',dark:'#34705e',swatch:'#559d86',model:'tunic'},{id:'varsity',name:'Jaket varsity',desc:'Model varsity',color:'#a37fb8',light:'#e3c9ee',dark:'#6b4885',swatch:'#a37fb8',model:'varsity'},{id:'sailor',name:'Blus sailor',desc:'Model sailor',color:'#5b7cbb',light:'#bdd5f4',dark:'#34548d',swatch:'#5b7cbb',model:'sailor'},{id:'star',name:'Sweater bintang',desc:'Model star',color:'#d889a9',light:'#ffcee0',dark:'#9e4e76',swatch:'#d889a9',model:'star'},{id:'linen',name:'Kemeja linen',desc:'Model cardigan',color:'#d5c3a3',light:'#f9ecd8',dark:'#9d8969',swatch:'#d5c3a3',model:'cardigan'},{id:'midnight',name:'Jaket midnight',desc:'Model varsity',color:'#374d73',light:'#91a8cb',dark:'#24324f',swatch:'#374d73',model:'varsity'});
-
-const hijabColors = [
-  { id: 'navy', name: 'Navy', color: '#263b5b' },
-  { id: 'rose', name: 'Rose', color: '#c87998' },
-  { id: 'lilac', name: 'Lilac', color: '#9d8bbd' },
-  { id: 'sage', name: 'Sage', color: '#809b87' },
-  { id: 'sand', name: 'Sand', color: '#b69a75' },
-  { id: 'charcoal', name: 'Charcoal', color: '#44424c' },
-];
-
-const pantsColors = [
-  { id: 'denim', name: 'Denim blue', color: '#617b9a', light: '#91a8c2', dark: '#354b68' },
-  { id: 'charcoal', name: 'Charcoal', color: '#5b5964', light: '#8b8793', dark: '#393741' },
-  { id: 'sand', name: 'Sand beige', color: '#b99d78', light: '#dfc9a8', dark: '#8c704f' },
-  { id: 'sage', name: 'Sage green', color: '#7f9d8b', light: '#b8d0bd', dark: '#526e60' },
-  { id: 'plum', name: 'Soft plum', color: '#887493', light: '#b9a4c4', dark: '#5c4a68' },
-  { id: 'rose', name: 'Dusty rose', color: '#bd8198', light: '#e3b8c8', dark: '#8c5369' },
-];
-
-pantsColors.push({id:'cargo',name:'Cargo olive',color:'#65784b',light:'#a6b28c',dark:'#435337',model:'cargo'},{id:'wide',name:'Wide leg mocha',color:'#906b57',light:'#c6ab98',dark:'#664637',model:'wide'},{id:'jogger',name:'Jogger sky',color:'#7ca7bd',light:'#bddcea',dark:'#4c758c',model:'jogger'},{id:'pleat',name:'Celana lipit ivory',color:'#cbbd9b',light:'#f1e5c8',dark:'#9e8b67',model:'wide'},{id:'slim',name:'Slim navy',color:'#34476a',light:'#8094b1',dark:'#25334b',model:'slim'},{id:'cargo2',name:'Cargo lilac',color:'#a79ac5',light:'#d9cdec',dark:'#796c9b',model:'cargo'});
-
-const hairStyles = [
-  { id: 'classic', name: 'Poni lembut', desc: 'Rambut depan natural', icon: '〰️' },
-  { id: 'side', name: 'Belah samping', desc: 'Samping rapi', icon: '↗️' },
-  { id: 'curly', name: 'Keriting', desc: 'Ikal natural', icon: '🌀' },
-  { id: 'short', name: 'Short crop', desc: 'Pendek modern', icon: '✂️' },
-];
-
-const accessoryColors = [
-  { id: 'pink', name: 'Pink', color: '#e95d91' },
-  { id: 'blue', name: 'Biru', color: '#6d9fcf' },
-  { id: 'lilac', name: 'Lilac', color: '#a58acb' },
-  { id: 'gold', name: 'Emas', color: '#c99a50' },
-  { id: 'mint', name: 'Mint', color: '#65a990' },
-];
-
-const accessories = [
-  { id: 'none', name: 'Tanpa aksesori', icon: '—' },
-  { id: 'glasses', name: 'Kacamata', icon: '👓' },
-  { id: 'cap', name: 'Topi', icon: '🧢' },
-  { id: 'bag', name: 'Tas kecil', icon: '🎒' },
-  { id: 'flower', name: 'Bunga', icon: '🌸' },
-  { id: 'headphones', name: 'Headphone', icon: '🎧' },
-];
-
-const catalog = [
- ...outfits.map((o,i)=>({id:`outfit-${o.id}`,field:'outfit',value:o.id,name:o.name,desc:o.model?`Model ${o.model}`:o.desc,color:o.color,price:i===0?0:i>=13?5+(i-13)*2:35+i*12,currency:i>=13?'gems':'coins'})),
- ...pantsColors.map((o,i)=>({id:`pants-${o.id}`,field:'pantsColor',value:o.color,name:o.name,desc:o.model?`Model ${o.model}`:'Celana klasik',color:o.color,price:i===0?0:i>=10?4+(i-10)*2:25+i*9,currency:i>=10?'gems':'coins'})),
- ...hijabColors.map((o,i)=>({id:`hijab-${o.id}`,field:'hijabColor',value:o.color,name:`Hijab ${o.name}`,desc:'Hijab chibi',color:o.color,price:i===0?0:25+i*10,currency:'coins'})),
- ...accessories.map((o,i)=>({id:`accessory-${o.id}`,field:'accessory',value:o.id,name:o.name,desc:'Aksesori karakter',price:i===0?0:i===5?5:40+i*15,currency:i===5?'gems':'coins'})),
-];
-const canWear=(progress,field,value)=>has(progress,catalog.find(i=>i.field===field&&i.value===value));
 const activeObjects=id=>(roomObjects[id]||[]).filter(o=>o.x!==0||o.y!==0);
-const avatarStyle=p=>({shirtModel:outfits.find(o=>o.id===p.outfit)?.model||'classic',pantsModel:pantsColors.find(o=>o.color===p.pantsColor)?.model||'classic'});
+const avatarStyle=normalizeStyle;
+const tint=(hex,amount)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-Math.abs(amount))+(amount>0?255:0)*Math.abs(amount)).toString(16).padStart(2,'0')).join('');
 
 function getInitialProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (!raw) return null;
-    const saved = JSON.parse(raw);
-    const validOutfit = outfits.some((item) => item.id === saved.outfit);
-    const validPantsColor = pantsColors.some((item) => item.color === saved.pantsColor);
-    const validHairStyle = hairStyles.some((item) => item.id === saved.hairStyle);
-    return {
-      ...saved,
-      outfit: validOutfit ? saved.outfit : 'rose',
-      pantsColor: validPantsColor ? saved.pantsColor : pantsColors[0].color,
-      hairStyle: validHairStyle ? saved.hairStyle : 'classic',
-      accessoryColor: saved.accessoryColor || '#e95d91',
-      hijabColor: saved.hijabColor || '#263b5b',
-    };
+    return JSON.parse(raw);
   } catch {
     return null;
   }
@@ -366,13 +294,17 @@ function Avatar({
   hijabColor = '#263b5b',
   pantsColor = '#617b9a',
   hairStyle = 'classic',
+  shirtColor, shirtModel, pantsModel, hijabModel = 'classic', shoeColor = '#272832',
   size = 'normal',
   showName = false,
   name = '',
   className = '',
 }) {
-  const selectedOutfit = outfits.find((item) => item.id === outfit) || outfits[0];
-  const selectedPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
+  const style=normalizeStyle({avatar:type,outfit,shirtColor,shirtModel,pantsColor,pantsModel,hijabColor,hijabModel,hairStyle,accessory,accessoryColor,shoeColor});
+  const colored=(color,model)=>({id:model,model,color,light:tint(color,.43),dark:tint(color,-.3)});
+  const selectedOutfit=colored(style.shirtColor,style.shirtModel);
+  const selectedPants=colored(style.pantsColor,style.pantsModel);
+  hijabColor=style.hijabColor; hijabModel=style.hijabModel; hairStyle=style.hairStyle; accessory=style.accessory; accessoryColor=style.accessoryColor; shoeColor=style.shoeColor;
   const compact = size === 'tiny' || size === 'map-avatar';
   const profileCrop = size === 'profile-avatar';
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -416,16 +348,17 @@ function Avatar({
           </defs>
 
           {/* Shoes and trousers */}
-          <path className="avatar-trouser-left" d={selectedPants.model==='wide'?'M91 276 L132 276 L130 338 Q103 347 74 337 L79 302Z':selectedPants.model==='slim'?'M96 276 L132 276 L127 333 Q112 341 91 334 L90 302Z':'M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
-          <path className="avatar-trouser-right" d={selectedPants.model==='wide'?'M132 276 L171 276 L183 302 L188 337 Q157 347 132 338Z':selectedPants.model==='slim'?'M132 276 L166 276 L170 302 L169 334 Q150 341 136 333Z':'M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-left" d={['wide','culotte'].includes(selectedPants.model)?'M91 276 L132 276 L130 338 Q103 347 74 337 L79 302Z':selectedPants.model==='slim'?'M96 276 L132 276 L127 333 Q112 341 91 334 L90 302Z':'M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
+          <path className="avatar-trouser-right" d={['wide','culotte'].includes(selectedPants.model)?'M132 276 L171 276 L183 302 L188 337 Q157 347 132 338Z':selectedPants.model==='slim'?'M132 276 L166 276 L170 302 L169 334 Q150 341 136 333Z':'M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
           {selectedPants.model==='cargo'&&<g fill={selectedPants.light} stroke={selectedPants.dark} strokeWidth="2"><rect x="83" y="295" width="23" height="24" rx="4"/><rect x="155" y="295" width="23" height="24" rx="4"/></g>}
           {selectedPants.model==='jogger'&&<g stroke={selectedPants.light} strokeWidth="4"><path d="M91 321L126 321M139 321L172 321"/></g>}
-          <path d="M83 330 Q105 339 130 331 L131 342 Q111 352 82 344Z" fill="#202b3c" />
-          <path d="M133 331 Q153 339 177 330 L180 344 Q153 352 132 342Z" fill="#202b3c" />
-          <path className="avatar-shoe-left" d="M79 342 Q103 350 131 342 Q136 354 120 358 L83 357 Q72 354 79 342Z" fill="#272832" />
-          <path className="avatar-shoe-right" d="M132 342 Q156 350 181 342 Q187 354 170 358 L139 357 Q127 354 132 342Z" fill="#272832" />
+          <path d="M83 330 Q105 339 130 331 L131 342 Q111 352 82 344Z" fill={tint(shoeColor,-.22)} />
+          <path d="M133 331 Q153 339 177 330 L180 344 Q153 352 132 342Z" fill={tint(shoeColor,-.22)} />
+          <path className="avatar-shoe-left" d="M79 342 Q103 350 131 342 Q136 354 120 358 L83 357 Q72 354 79 342Z" fill={shoeColor} />
+          <path className="avatar-shoe-right" d="M132 342 Q156 350 181 342 Q187 354 170 358 L139 357 Q127 354 132 342Z" fill={shoeColor} />
           <path d="M87 345 L119 349 M140 349 L172 345" stroke="#d9e3ee" strokeWidth="3" strokeLinecap="round" />
 
+          {['cuff','chino','pleat','stripe','culotte'].includes(selectedPants.model)&&<g fill="none" stroke={selectedPants.light} strokeWidth={selectedPants.model==='stripe'?5:3}>{selectedPants.model==='cuff'?<path d="M84 326h45m5 0h43"/>:selectedPants.model==='stripe'?<path d="M85 284l-3 48m94-48 3 48"/>:<path d="M112 288l-4 42m40-42 4 42"/>}</g>}
           {type === 'ikhwan' ? (
             <>
               {/* Arms, shirt and jacket */}
@@ -455,11 +388,17 @@ function Avatar({
           )}
 
           {selectedOutfit.model==='hoodie'&&<g><path d="M101 199Q130 220 159 199L150 235 110 235Z" fill={selectedOutfit.dark}/><path d="M106 260H154L165 280H95Z" fill={selectedOutfit.light}/><path d="M120 218v24m20-24v24" stroke="#fff" strokeWidth="3"/></g>}
-          {selectedOutfit.model==='cardigan'&&<g>{[235,250,265,280].map(y=><circle key={y} cx="130" cy={y} r="4" fill={selectedOutfit.dark}/>)}<path d="M99 258h18m26 0h18" stroke={selectedOutfit.light} strokeWidth="5"/></g>}
+          {['cardigan','linen'].includes(selectedOutfit.model)&&<g>{[235,250,265,280].map(y=><circle key={y} cx="130" cy={y} r="4" fill={selectedOutfit.dark}/>)}<path d="M99 258h18m26 0h18" stroke={selectedOutfit.light} strokeWidth="5"/></g>}
           {selectedOutfit.model==='tunic'&&<path d="M91 247H172L184 306Q131 319 83 306Z" fill={shirtFill} stroke={selectedOutfit.dark} strokeWidth="2"/>}
-          {selectedOutfit.model==='varsity'&&<g fill={selectedOutfit.light}><path d="M66 238L94 241 89 278 70 278Z M166 241L195 238 191 278 174 278Z"/><path d="M101 271H175V286H101Z"/><circle cx="154" cy="239" r="9"/></g>}
+          {['varsity','midnight'].includes(selectedOutfit.model)&&<g fill={selectedOutfit.light}><path d="M66 238L94 241 89 278 70 278Z M166 241L195 238 191 278 174 278Z"/><path d="M101 271H175V286H101Z"/><circle cx="154" cy="239" r="9"/></g>}
           {selectedOutfit.model==='sailor'&&<g fill={selectedOutfit.light}><path d="M95 205L130 239 167 205 157 229 130 249 104 229Z"/><path d="M130 239L118 254H142Z" fill={selectedOutfit.dark}/></g>}
           {selectedOutfit.model==='star'&&<path d="M130 233l7 15 17 2-12 11 3 16-15-8-15 8 3-16-12-11 17-2Z" fill="#fff1b0"/>}
+          {selectedOutfit.model==='stripe'&&<g stroke={selectedOutfit.light} strokeWidth="9"><path d="M95 245h74m-75 20h78m-72 20h70"/></g>}
+          {['denim','utility'].includes(selectedOutfit.model)&&<g fill={selectedOutfit.light} stroke={selectedOutfit.dark} strokeWidth="2"><rect x="99" y="240" width="23" height="21" rx="3"/><rect x="139" y="240" width="23" height="21" rx="3"/>{selectedOutfit.model==='utility'&&<><rect x="94" y="270" width="29" height="16" rx="2"/><rect x="139" y="270" width="29" height="16" rx="2"/></>}</g>}
+          {['polo','formal','sport'].includes(selectedOutfit.model)&&<g fill={selectedOutfit.light}><path d="M98 202l32 23 32-23-10 34-22-9-22 9Z"/>{selectedOutfit.model==='formal'?<path d="M130 226l-8 11 8 43 8-43Z" fill={selectedOutfit.dark}/>:selectedOutfit.model==='sport'?<path d="M93 243l73 29-3 13-69-29Z"/>:<path d="M124 235h12v24h-12Z"/>}</g>}
+          {selectedOutfit.model==='peplum'&&<path d="M95 270H166L186 302Q130 316 79 302Z" fill={shirtFill} stroke={selectedOutfit.dark} strokeWidth="2"/>}
+          {selectedOutfit.model==='bow'&&<path d="M130 250l-28-16v32l28-11 28 11v-32Z" fill={selectedOutfit.light} stroke={selectedOutfit.dark} strokeWidth="2"/>}
+          {selectedOutfit.model==='floral'&&<g fill="#fff0c8">{[[106,249],[151,264],[120,282]].map(([x,y])=><g key={x}>{[0,72,144,216,288].map(a=><ellipse key={a} cx={x} cy={y-5} rx="3" ry="5" transform={`rotate(${a} ${x} ${y})`}/>)}<circle cx={x} cy={y} r="3" fill={selectedOutfit.dark}/></g>)}</g>}
           {type === 'ikhwan' ? (
             <>
               {/* Ears and face */}
@@ -477,7 +416,7 @@ function Avatar({
               <ellipse cx="130" cy="145" rx="6" ry="4" fill="#e99b83" opacity=".7" />
               <path d="M119 160 Q130 173 141 160" fill="none" stroke="#bd7774" strokeWidth="2.8" strokeLinecap="round" />
               {/* Hair sits above the eyes so the character's expression stays visible. */}
-              {hairStyle === 'side' ? (
+              {['middle','quiff','spiky','wave'].includes(hairStyle) ? (<g fill={hairFill} stroke="#17151a" strokeWidth="2"><path d={hairStyle==='middle'?'M48 113Q34 62 65 35Q101 4 130 31Q159 4 195 35Q226 62 212 113Q164 113 130 56Q98 112 48 113Z':hairStyle==='quiff'?'M49 113Q34 62 68 39Q82 2 142 7Q207 3 214 49Q223 83 211 110L183 87Q132 103 93 78L58 113Z':hairStyle==='spiky'?'M48 111L39 65 62 70 63 31 87 46 113 8 130 38 154 13 168 45 197 25 195 57 223 60 212 111 183 91 160 104 135 87 110 103 83 91Z':'M49 112Q35 63 68 38Q100 2 137 28Q164 5 193 38Q224 70 211 111Q188 86 161 106Q133 123 110 91Q80 110 49 112Z'}/><path d="M72 66Q103 32 146 37" fill="none" stroke="#fff" opacity=".12" strokeWidth="5"/></g>) : hairStyle === 'side' ? (
                 <>
                   <path d="M49 111 Q40 67 67 39 Q88 17 116 23 Q132 9 151 23 Q180 15 196 42 Q217 68 211 111 Q198 105 187 96 Q174 106 160 96 Q146 107 132 96 Q117 107 101 96 Q82 107 58 103Z" fill={hairFill} stroke="#17151a" strokeWidth="2" />
                   <path d="M69 67 Q104 31 153 43 Q126 49 105 82 Q94 94 82 96" fill="none" stroke="#6a6269" strokeWidth="5" strokeLinecap="round" opacity=".16" />
@@ -517,56 +456,8 @@ function Avatar({
             </>
           )}
 
-          {/* Accessory overlays are drawn as real avatar details, not floating stickers */}
-          {accessory === 'glasses' && (
-            <g fill="none" stroke={accessoryColor} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-              {/* The Ikhwan frames sit slightly lower; the Akhwat position is kept unchanged. */}
-              <rect x="77" y={type === 'ikhwan' ? 109 : 102} width="43" height="28" rx="10" />
-              <rect x="140" y={type === 'ikhwan' ? 109 : 102} width="43" height="28" rx="10" />
-              <path d={type === 'ikhwan' ? 'M120 120 Q130 115 140 120' : 'M120 113 Q130 108 140 113'} />
-              <path d={type === 'ikhwan' ? 'M77 118 L68 113 M183 118 L192 113' : 'M77 111 L68 106 M183 111 L192 106'} strokeWidth="3" />
-            </g>
-          )}
-          {accessory === 'cap' && (
-            <g>
-              {/* A wider cap crown and brim are scaled to fit both head silhouettes. */}
-              <path d="M42 69 Q49 10 130 8 Q211 10 218 69 Q130 51 42 69Z" fill={accessoryColor} stroke="#7f4c69" strokeWidth="2.5" />
-              <path d="M37 69 Q130 49 223 72 Q211 90 130 88 Q49 86 37 69Z" fill={selectedOutfit.light} stroke={accessoryColor} strokeWidth="2.5" />
-              <path d="M130 14 L130 49" stroke="#fff" strokeWidth="3.5" opacity=".5" />
-            </g>
-          )}
-          {accessory === 'bag' && (
-            <g>
-              <path d="M178 203 Q199 225 195 280" fill="none" stroke="#684c40" strokeWidth="6" strokeLinecap="round" />
-              <path d="M178 254 Q193 247 205 258 L208 293 Q195 303 178 293Z" fill={accessoryColor} stroke="#805a62" strokeWidth="2" />
-              <path d="M184 259 Q193 254 201 260" fill="none" stroke="#fff" strokeWidth="2" opacity=".6" />
-            </g>
-          )}
-          {accessory === 'flower' && (
-            <g transform="translate(190 70)">
-              {[0, 72, 144, 216, 288].map((angle) => (
-                <ellipse key={angle} cx="0" cy="-10" rx="6" ry="10" fill={accessoryColor} transform={`rotate(${angle})`} />
-              ))}
-              <circle r="6" fill="#f7d27d" />
-            </g>
-          )}
-          {accessory === 'headphones' && (
-            <g fill="none" stroke={accessoryColor} strokeWidth="7" strokeLinecap="round">
-              {type === 'ikhwan' ? (
-                <>
-                  {/* Larger band and ear cups follow the wider Ikhwan head. */}
-                  <path d="M47 113 Q37 9 130 8 Q223 9 213 113" />
-                  <path d="M47 93 L47 134 M213 93 L213 134" strokeWidth="14" />
-                </>
-              ) : (
-                <>
-                  {/* Keep the Akhwat headphone size and placement as in the approved version. */}
-                  <path d="M65 111 Q57 32 130 29 Q203 32 195 111" />
-                  <path d="M64 99 L64 131 M196 99 L196 131" strokeWidth="12" />
-                </>
-              )}
-            </g>
-          )}
+          {type==='akhwat'&&hijabModel!=='classic'&&<g fill={hijabColor} stroke={tint(hijabColor,-.25)} strokeWidth="2"><path d={hijabModel==='pashmina'?'M56 157Q72 224 145 218L188 193 213 292Q169 306 143 258L72 240Z':hijabModel==='square'?'M57 154Q80 224 130 225Q182 222 206 156L218 232 131 285 42 232Z':hijabModel==='khimar'?'M55 149Q70 220 130 223Q190 220 207 149L238 287Q130 332 23 287Z':hijabModel==='instant'?'M54 147Q65 220 131 222Q199 218 206 147L221 241Q130 271 43 241Z':hijabModel==='layered'?'M52 153Q85 222 130 218L206 177 220 252 173 274 72 248Z':'M55 151Q80 222 130 221Q180 222 205 151L226 259Q130 283 36 259Z'}/>{hijabModel==='pleated'?<g fill="none" stroke={tint(hijabColor,.2)}>{[65,85,105,125,145,165,185].map(x=><path key={x} d={`M${x} 225l${(x-130)*.35} 37`}/>)}</g>:<path d="M70 219Q130 255 195 226" fill="none" stroke={tint(hijabColor,.23)} strokeWidth="3"/>}{hijabModel==='layered'&&<path d="M64 221Q133 265 204 207L213 228Q130 287 66 244Z" fill={tint(hijabColor,.13)}/>}</g>}
+          <AvatarAccessories accessory={accessory} color={accessoryColor} type={type}/>
         </svg>
       </div>
       {showName && <span className="avatar-name">{name || 'Pengunjung'}</span>}
@@ -583,8 +474,9 @@ function WorldAvatar({ profile, size = 'world-avatar', className = '' }) {
       accessory={selected.accessory || 'none'}
       accessoryColor={selected.accessoryColor || '#e95d91'}
       hijabColor={selected.hijabColor || '#263b5b'}
-      pantsColor={selected.pantsColor || pantsColors[0].color}
+      pantsColor={selected.pantsColor || '#617b9a'}
       hairStyle={selected.hairStyle || 'classic'}
+      shirtColor={selected.shirtColor} shirtModel={selected.shirtModel} pantsModel={selected.pantsModel} hijabModel={selected.hijabModel} shoeColor={selected.shoeColor}
       size={size}
       className={className}
     />
@@ -623,7 +515,7 @@ function WelcomeScreen({ onContinue }) {
       if (findAccount(normalizedEmail) || getInitialProfile()?.email === normalizedEmail) { setError('Profil sudah ada di perangkat ini. Gunakan menu Masuk.'); return; }
       if (!name.trim()) { setError('Nama panggilan harus diisi.'); return; }
       if (password !== confirm) { setError('Konfirmasi kata sandi belum sama.'); return; }
-      onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', pantsColor: pantsColors[0].color, hairStyle: 'classic', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
+      onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', pantsColor: '#617b9a', hairStyle: 'classic', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
       return;
     }
     const existing = findAccount(normalizedEmail) || getInitialProfile();
@@ -675,68 +567,12 @@ function WelcomeScreen({ onContinue }) {
 }
 
 function AvatarSetup({ profile, progress, onSave, onBack }) {
-  const [type, setType] = useState(profile.avatar || 'akhwat');
-  const [outfit, setOutfit] = useState(outfits.some((item) => item.id === profile.outfit) ? profile.outfit : 'rose');
-  const [accessory, setAccessory] = useState(profile.accessory || 'none');
-  const [hijabColor, setHijabColor] = useState(profile.hijabColor || '#263b5b');
-  const [pantsColor, setPantsColor] = useState(profile.pantsColor || pantsColors[0].color);
-  const [hairStyle, setHairStyle] = useState(profile.hairStyle || 'classic');
-  const [accessoryColor, setAccessoryColor] = useState(profile.accessoryColor || '#e95d91');
-  const chosenOutfit = outfits.find((item) => item.id === outfit);
-  const chosenHijab = hijabColors.find((item) => item.color === hijabColor) || hijabColors[0];
-  const chosenPants = pantsColors.find((item) => item.color === pantsColor) || pantsColors[0];
-  const chosenHair = hairStyles.find((item) => item.id === hairStyle) || hairStyles[0];
-  const chosenAccessoryColor = accessoryColors.find((item) => item.color === accessoryColor) || accessoryColors[0];
-  return (
-    <main className="setup-page">
-      <header className="simple-header"><Brand onClick={onBack} /><button className="text-back" onClick={onBack}><ArrowLeft size={16} /> Kembali</button></header>
-      <div className="setup-heading"><div className="eyebrow"><Sparkles size={14} /> AVATAR STUDIO</div><h1>Kenalan dulu dengan avatarmu!</h1><p>Pilih karakter, pakaian, dan aksesori yang mewakili dirimu di dunia Kheewar.</p></div>
-      <section className="avatar-studio">
-        <div className="avatar-preview-panel">
-          <div className="preview-label"><span>PREVIEW AVATAR</span><span className="preview-live"><i /> LIVE PREVIEW</span></div>
-          <div className="avatar-preview-stage">
-            <div className="preview-orbit orbit-a" /><div className="preview-orbit orbit-b" />
-            <Avatar type={type} outfit={outfit} accessory={accessory} accessoryColor={accessoryColor} hijabColor={hijabColor} pantsColor={pantsColor} hairStyle={hairStyle} size="hero-avatar" />
-            <div className="preview-spark spark-a">✦</div><div className="preview-spark spark-b">✧</div>
-          </div>
-          <div className="preview-user"><div><b>{profile.name}</b><span>{profile.email}</span></div><span className="ready-pill"><Check size={13} /> Siap menjelajah</span></div>
-          <p className="preview-footnote">Kamu akan tampil sebagai avatar, bukan menggunakan foto wajah asli.</p>
-        </div>
-        <div className="customize-panel">
-          <div className="customize-section"><div className="section-title"><span>01</span><div><b>Pilih karakter</b><small>Pilih avatar yang ingin kamu gunakan</small></div></div>
-            <div className="character-choices">
-              <button className={type === 'ikhwan' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('ikhwan')}><Avatar type="ikhwan" outfit={outfit} pantsColor={pantsColor} hairStyle={hairStyle} size="choice-avatar" /><span><b>Ikhwan</b><small>Karakter laki-laki</small></span>{type === 'ikhwan' && <Check size={17} />}</button>
-              <button className={type === 'akhwat' ? 'character-choice selected' : 'character-choice'} onClick={() => setType('akhwat')}><Avatar type="akhwat" outfit={outfit} hijabColor={hijabColor} pantsColor={pantsColor} hairStyle={hairStyle} size="choice-avatar" /><span><b>Akhwat</b><small>Karakter perempuan</small></span>{type === 'akhwat' && <Check size={17} />}</button>
-            </div>
-          </div>
-          <div className="customize-section"><div className="section-title"><span>02</span><div><b>Pilih pakaian</b><small>Pilih koleksi milikmu · Koleksi lain tersedia di Toko</small></div></div>
-            <div className="outfit-choices">{outfits.filter(item => canWear(progress,'outfit',item.id) || profile.outfit === item.id).map((item) => <button key={item.id} className={outfit === item.id ? 'outfit-choice selected' : 'outfit-choice'} onClick={() => setOutfit(item.id)}><i style={{ background: item.swatch }} /><span><b>{item.name}</b><small>{item.desc}</small></span>{outfit === item.id && <Check size={15} />}</button>)}</div>
-            <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenOutfit?.color }} /> Warna pilihan: <b>{chosenOutfit?.name}</b></div>
-          </div>
-          <div className="customize-section"><div className="section-title"><span>03</span><div><b>Warna celana</b><small>Pilih warna celana avatarmu</small></div></div>
-            <div className="color-swatch-row">{pantsColors.filter(item => canWear(progress,'pantsColor',item.color) || profile.pantsColor === item.color).map((item) => <button key={item.id} className={pantsColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setPantsColor(item.color)} title={item.name} aria-label={`Warna celana ${item.name}`}><i style={{ background: item.color }} />{pantsColor === item.color && <Check size={12} />}</button>)}</div>
-            <div className="outfit-selected-note"><span className="color-dot" style={{ background: chosenPants.color }} /> Warna celana: <b>{chosenPants.name}</b></div>
-          </div>
-          {type === 'akhwat' ? (
-            <div className="customize-section"><div className="section-title"><span>04</span><div><b>Warna kerudung</b><small>Pilih warna hijab yang kamu suka</small></div></div>
-              <div className="color-swatch-row">{hijabColors.filter(item => canWear(progress,'hijabColor',item.color) || profile.hijabColor === item.color).map((item) => <button key={item.id} className={hijabColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setHijabColor(item.color)} title={item.name} aria-label={`Warna kerudung ${item.name}`}><i style={{ background: item.color }} />{hijabColor === item.color && <Check size={12} />}</button>)}</div>
-              <div className="outfit-selected-note"><span className="color-dot" style={{ background: hijabColor }} /> Warna kerudung: <b>{chosenHijab.name}</b></div>
-            </div>
-          ) : (
-            <div className="customize-section"><div className="section-title"><span>04</span><div><b>Style rambut</b><small>Pilih model rambut karakter laki-laki</small></div></div>
-              <div className="hair-style-choices">{hairStyles.map((item) => <button key={item.id} className={hairStyle === item.id ? 'hair-style-choice selected' : 'hair-style-choice'} onClick={() => setHairStyle(item.id)}><span>{item.icon}</span><b>{item.name}</b><small>{item.desc}</small>{hairStyle === item.id && <Check size={13} />}</button>)}</div>
-              <div className="outfit-selected-note"><span className="color-dot" style={{ background: '#29262d' }} /> Model rambut: <b>{chosenHair.name}</b></div>
-            </div>
-          )}
-          <div className="customize-section"><div className="section-title"><span>05</span><div><b>Pilih aksesori</b><small>Tambahkan detail pada avatarmu</small></div></div>
-            <div className="accessory-choices">{accessories.filter(item => canWear(progress,'accessory',item.id) || profile.accessory === item.id).map((item) => <button key={item.id} className={accessory === item.id ? 'accessory-choice selected' : 'accessory-choice'} onClick={() => setAccessory(item.id)}><span>{item.icon}</span><small>{item.name}</small></button>)}</div>
-            {accessory !== 'none' && <><div className="accessory-color-title">Warna aksesori</div><div className="color-swatch-row">{accessoryColors.map((item) => <button key={item.id} className={accessoryColor === item.color ? 'color-swatch selected' : 'color-swatch'} onClick={() => setAccessoryColor(item.color)} title={item.name} aria-label={`Warna aksesori ${item.name}`}><i style={{ background: item.color }} />{accessoryColor === item.color && <Check size={12} />}</button>)}</div><div className="outfit-selected-note"><span className="color-dot" style={{ background: accessoryColor }} /> Warna aksesori: <b>{chosenAccessoryColor.name}</b></div></>}
-          </div>
-          <button className="primary-button save-avatar-button" onClick={() => onSave({ ...profile, avatar: type, outfit, pantsColor, hairStyle, accessory, accessoryColor, hijabColor })}>Simpan avatar & masuk dunia <ArrowRight size={17} /></button>
-        </div>
-      </section>
-    </main>
-  );
+ const [draft,setDraft]=useState(()=>allowedStyle(profile,progress));
+ const patch=(key,value)=>setDraft(d=>key==='accessory'?equipModel(d,progress,findModel('accessory',value)):key==='accessoryColor'?{...d,accessoryColor:value,accessoryColorsByModel:{...d.accessoryColorsByModel,[d.accessory]:value}}:{...d,[key]:value});
+ const switchType=avatar=>setDraft(d=>allowedStyle({...d,avatar},progress));
+ const colorRow=(field,title)=><div className="v7-color-section"><b>{title}</b><div className="v7-swatches">{palette.map(c=><button type="button" key={c.color} className={draft[field]===c.color?'selected':''} aria-label={`${title}: ${c.name}`} title={c.name} aria-pressed={draft[field]===c.color} onClick={()=>patch(field,c.color)} style={{background:c.color}}>{draft[field]===c.color?'✓':''}</button>)}</div><label className="v7-custom-color">Warna lainnya <input type="color" value={draft[field]} onChange={e=>patch(field,e.target.value)}/></label></div>;
+ const modelRow=(field,title)=><div className="v7-model-section"><b>{title}</b><div className="v7-model-grid">{catalog.filter(i=>i.field===field&&fits(i,draft.avatar)&&owned(progress,i)).map(i=><button type="button" className={draft[field]===i.value?'selected':''} key={i.id} onClick={()=>patch(field,i.value)} aria-pressed={draft[field]===i.value}><WorldAvatar profile={{...draft,[field]:i.value}} size="room-avatar"/><span>{i.name}</span></button>)}</div></div>;
+ return <main className="setup-page v7-studio"><header className="simple-header"><Brand onClick={onBack}/><button className="text-back" onClick={onBack}><ArrowLeft size={16}/> Kembali</button></header><div className="setup-heading"><div className="eyebrow"><Sparkles size={14}/> AVATAR STUDIO</div><h1>Gaya kamu, dunia kamu!</h1><p>Semua warna gratis. Koleksi model baru bisa dibuka lewat Toko.</p></div><section className="avatar-studio"><div className="avatar-preview-panel v7-preview"><div className="preview-label"><span>LIVE PREVIEW</span><span className="preview-live"><i/> {draft.avatar==='ikhwan'?'IKHWAN':'AKHWAT'}</span></div><div className="avatar-preview-stage"><div className="preview-orbit orbit-a"/><div className="preview-orbit orbit-b"/><WorldAvatar profile={draft} size="hero-avatar"/><div className="preview-spark spark-a">✦</div></div><div className="preview-user"><div><b>{profile.name}</b><span>Gaya pilihanmu</span></div><span className="ready-pill">✓ Siap menjelajah</span></div></div><div className="customize-panel"><div className="v7-section-title">01 · Pilih karakter</div><div className="character-choices">{['akhwat','ikhwan'].map(t=><button key={t} className={`character-choice ${draft.avatar===t?'selected':''}`} onClick={()=>switchType(t)}><WorldAvatar profile={{...draft,avatar:t}} size="choice-avatar"/><span><b>{t==='akhwat'?'Akhwat':'Ikhwan'}</b><small>Pilih karakter</small></span>{draft.avatar===t&&<Check size={16}/>}</button>)}</div><div className="v7-section-title">02 · Warna gratis</div>{colorRow('shirtColor','Warna baju')}{colorRow('pantsColor','Warna celana')}{colorRow('shoeColor','Warna sepatu')}{draft.avatar==='akhwat'&&colorRow('hijabColor','Warna kerudung')}<div className="v7-section-title">03 · Koleksi model yang dimiliki</div><p className="v7-studio-note">Pilih model yang sudah dibeli di Toko, atau gunakan model dasar tanpa biaya.</p>{modelRow('shirtModel','Model baju')}{modelRow('pantsModel','Model celana')}{draft.avatar==='akhwat'?modelRow('hijabModel','Model kerudung'):modelRow('hairStyle','Model rambut')}{modelRow('accessory','Aksesori')}{draft.accessory!=='none'&&colorRow('accessoryColor','Warna aksesori (gratis setelah dibeli)')}<button className="primary-button save-avatar-button" onClick={()=>onSave(allowedStyle(draft,progress))}>Simpan avatar & masuk dunia <ArrowRight size={17}/></button></div></section></main>;
 }
 
 function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onClaim, onBuy, onEquip, onQuiz }) {
@@ -826,7 +662,7 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
     setActivePanel(id);
   };
 
-  const selectedWorldOutfit = outfits.find((item) => item.id === profile.outfit) || outfits[0];
+  const selectedWorldOutfit = {color:normalizeStyle(profile).shirtColor};
   const worldThemeStyle = {
     '--avatar-world-color': selectedWorldOutfit.color,
     '--avatar-world-secondary': profile.avatar === 'akhwat'
@@ -1671,7 +1507,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
               style={{ left: `${playerPosition.x}%`, top: `${playerPosition.y}%`, '--player-scale': playerScale, zIndex: Math.round(playerPosition.y * 10) }}
             >
               <div className="study-person-meta"><b>{profile.name}</b><small><i /> {connectionStatus === 'connected' ? 'Online' : 'Kamu'}</small></div>
-              <RoomChibi profile={{...profile,...avatarStyle(profile),shirtColor:(outfits.find(o => o.id === profile.outfit)||outfits[0]).color}} position={playerPosition} fallback={<WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />} />
+              <RoomChibi profile={avatarStyle(profile)} position={playerPosition} fallback={<WorldAvatar profile={profile} size="room-avatar" className="room-world-avatar" />} />
             </div>
             {otherMembers.slice(0, 3).map((member, index) => {
               const slot = studyGuestSlots[index] || studyGuestSlots[studyGuestSlots.length - 1];
@@ -1680,7 +1516,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
               return (
                 <div className={`study-person guest-person guest-${index + 1} facing-${remotePosition.facing || 'front'} ${remotePosition.seatId ? 'is-seated' : ''} ${remotePosition.moving ? 'is-walking' : ''}`} key={member.userId} style={{ left: `${remotePosition.x}%`, top: `${remotePosition.y}%`, '--player-scale': guestScale, zIndex: Math.round(remotePosition.y * 10) }}>
                   <div className="study-person-meta"><b>{member.name || 'Teman Kheewar'}</b><small><i /> Online</small></div>
-                  <RoomChibi profile={{...member,...avatarStyle(member),shirtColor:(outfits.find(o => o.id === member.outfit)||outfits[0]).color}} position={remotePosition} fallback={<WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />} />
+                  <RoomChibi profile={avatarStyle(member)} position={remotePosition} fallback={<WorldAvatar profile={member} size="room-avatar" className="room-world-avatar" />} />
                 </div>
               );
             })}
@@ -1785,10 +1621,10 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
 }
 
 export default function App() {
-  const [profile,setProfile]=useState(()=>getInitialProfile());
+  const [profile,setProfile]=useState(()=>{const p=getInitialProfile();return p?allowedStyle(p,migrateWardrobe(p,loadProgress(p))):null;});
   const [screen,setScreen]=useState(()=>getInitialProfile()?'world':'welcome');
   const [activePlace,setActivePlace]=useState(places[0]);
-  const [progress,setProgress]=useState(()=>{const p=getInitialProfile(),g=loadProgress(p);if(p){for(const i of catalog)if(i.price&&p[i.field]===i.value&&!g.owned.includes(i.id))g.owned.push(i.id);}return g;});
+  const [progress,setProgress]=useState(()=>{const p=getInitialProfile();return migrateWardrobe(p,loadProgress(p));});
   const [notice,setNotice]=useState('');
   const [celebration,setCelebration]=useState(null);
   const profileRef=useRef(profile),progressRef=useRef(progress),timer=useRef(null);
@@ -1803,11 +1639,11 @@ export default function App() {
   function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5);}
   function quiz(room,id){if(progressRef.current.events[`object:${room}:${id}`])event('quiz',room,id,'Jawaban benar',10,5);}
   function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,0,true);return;}if(key==='daily-bonus'&&daily.every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
-  function buy(id){const item=catalog.find(i=>i.id===id),next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
-  function equip(id){const item=catalog.find(i=>i.id===id);if(item&&has(progressRef.current,item)){storeProfile({...profileRef.current,[item.field]:item.value});flash(`${item.name} dipakai!`);}}
-  useEffect(()=>{if(profile){saveAccount(profile);persistProgress(profile,progressRef.current);}},[profile]);
-  function continueFromAuth(nextProfile){const identity=nextProfile.id||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);const p={...nextProfile,id:identity};storeProfile(p);const next=loadProgress(p);for(const i of catalog)if(i.price&&p[i.field]===i.value&&!next.owned.includes(i.id))next.owned.push(i.id);commit(next);setScreen('customize');}
-  function saveAvatar(nextProfile){storeProfile(nextProfile);setScreen('world');flash('Avatar berhasil disimpan.');}
+  function buy(id){const item=catalog.find(i=>i.id===id);if(!fits(item,profileRef.current?.avatar))return;const next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
+  function equip(id,color){const item=catalog.find(i=>i.id===id);if(fits(item,profileRef.current?.avatar)&&owned(progressRef.current,item)){storeProfile(equipModel(profileRef.current,progressRef.current,item,color));flash(`${item.name} dipakai!`);}}
+  useEffect(()=>{if(profile){saveAccount(profile);persistProgress(profile,progressRef.current);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}},[profile]);
+  function continueFromAuth(nextProfile){const identity=nextProfile.id||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);const p={...nextProfile,id:identity};const next=migrateWardrobe(p,loadProgress(p));storeProfile(allowedStyle(p,next));commit(next);setScreen('customize');}
+  function saveAvatar(nextProfile){storeProfile(allowedStyle(nextProfile,progressRef.current));setScreen('world');flash('Avatar berhasil disimpan.');}
   function logout(){if(profileRef.current)saveAccount(profileRef.current);localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration(null);setNotice('');}
   return <>
     {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}

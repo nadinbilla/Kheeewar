@@ -92,6 +92,7 @@ export async function joinDestinationRoom({ placeId, profile, onMembers, onMessa
     accessory: profile.accessory || 'none',
     accessoryColor: profile.accessoryColor,
     hairStyle: profile.hairStyle,
+    shirtColor: profile.shirtColor, shirtModel: profile.shirtModel, pantsModel: profile.pantsModel, hijabModel: profile.hijabModel, shoeColor: profile.shoeColor,
     placeId,
     joinedAt: new Date().toISOString(),
     classroomPosition: { x: spawnX, y: spawnY, facing: 'front', seatId: null, moving: false },
