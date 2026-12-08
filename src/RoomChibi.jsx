@@ -1,21 +1,67 @@
-import { useEffect, useRef, useState } from 'react';
-import { createChibi } from './lib/chibiRenderer.js';
-const directions={front:0,right:Math.PI/2,back:Math.PI,left:-Math.PI/2};
-export default function RoomChibi({profile,position,fallback}) {
-  const canvas=useRef(null),renderer=useRef(null),angle=useRef(0),latest=useRef(null),[failed,setFailed]=useState(false);
-  latest.current={profile,position};
-  useEffect(()=>{
-    const el=canvas.current;let frame;let last=0;let lastDraw=0;let oldProfile,oldSeat,oldMoving,oldAngle;
-    try{renderer.current=createChibi(el);if(!renderer.current){setFailed(true);return;}}catch{setFailed(true);return;}
-    angle.current=directions[latest.current.position.facing]??0;
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function tick(t){const {profile:p,position:pos}=latest.current;const target=directions[pos.facing]??0;let delta=Math.atan2(Math.sin(target-angle.current),Math.cos(target-angle.current));let animate=Math.abs(delta)>.008;
-      angle.current=reduced||Math.abs(delta)<.008?target:angle.current+delta*Math.min(1,(t-last)/85);last=t;
-      if(t-lastDraw>30&&(animate||pos.moving||oldProfile!==p||oldSeat!==pos.seatId||oldMoving!==pos.moving||oldAngle!==angle.current||lastDraw===0)){renderer.current.draw(p,angle.current,pos.moving&&!reduced?t/85:0,Boolean(pos.seatId));lastDraw=t;oldProfile=p;oldSeat=pos.seatId;oldMoving=pos.moving;oldAngle=angle.current;}
-      frame=requestAnimationFrame(tick);
-    }
-    const lost=e=>{e.preventDefault();cancelAnimationFrame(frame);setFailed(true);};el.addEventListener('webglcontextlost',lost);frame=requestAnimationFrame(tick);
-    return()=>{cancelAnimationFrame(frame);el.removeEventListener('webglcontextlost',lost);renderer.current?.destroy();renderer.current=null;};
-  },[]);
-  return <div className="room-chibi" data-facing={position.facing||'front'}><span className="chibi-shadow"/><canvas ref={canvas} width="432" height="594" aria-label="Avatar chibi 3D" hidden={failed}/>{failed&&<div className="chibi-fallback">{fallback}</div>}</div>;
+import { cloneElement, useId } from 'react';
+import { normalizeStyle, accessoryFamily } from './lib/boutique.js';
+import AvatarAccessories from './AvatarAccessories.jsx';
+
+const tint=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-Math.abs(a))+(a>0?255:0)*Math.abs(a)).toString(16).padStart(2,'0')).join('');
+
+// Dedicated drawn views, not an edge-on rotation of a flat portrait.
+function TurnedAvatar({profile, facing, seated}) {
+ const p=normalizeStyle(profile), back=facing==='back', girl=p.avatar==='akhwat', left=facing==='left';
+ const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const fill=n=>`url(#${id}-${n})`;
+ const c=p.shirtColor, trousers=p.pantsColor, h=p.hijabColor, ac=p.accessoryColor, shoes=p.shoeColor;
+ const family=accessoryFamily(p.accessory), variant=p.accessory.split('-')[1]||'classic', long=p.shirtModel==='tunic'||p.shirtModel==='peplum';
+ const wide=['wide','culotte'].includes(p.pantsModel), thin=p.pantsModel==='slim';
+ const hem=long?306:291;
+ const headBack='M50 118Q39 55 76 30Q130 -4 183 26Q223 53 211 125Q217 171 205 190Q172 210 130 205Q86 210 54 181Z';
+ const headSide='M62 112Q48 61 79 31Q112 9 156 25Q198 40 204 91L204 109Q218 123 216 129L207 135Q213 154 198 171Q178 195 147 200Q98 205 74 173Z';
+ return <svg className="v11-direction-art" viewBox={`0 0 260 ${seated?326:360}`} role="img" aria-label={`Avatar ${back?'belakang':left?'kiri':'kanan'}`}>
+  <defs>{[['shirt',c],['pants',trousers],['hijab',h],['accessory',ac]].map(([n,col])=><linearGradient key={n} id={`${id}-${n}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={tint(col,.43)}/><stop offset="55%" stopColor={col}/><stop offset="100%" stopColor={tint(col,-.3)}/></linearGradient>)}<linearGradient id={`${id}-skin`} x2=".9" y2="1"><stop stopColor="#ffd9bd"/><stop offset="100%" stopColor="#f3a987"/></linearGradient><linearGradient id={`${id}-hair`} x2="1" y2="1"><stop stopColor="#333039"/><stop offset="100%" stopColor="#09090d"/></linearGradient></defs>
+  <g transform={left?'translate(260 0) scale(-1 1)':undefined}>
+   {back?<g transform={seated?'translate(0 124.2) scale(1 .55)':undefined}>
+    {[0,1].map(i=><g key={i} className={`v11-leg v11-leg-${i}`}><path d={i?`M132 276H171L${wide?188:thin?169:176} 337Q155 345 132 333Z`:`M91 276H132L130 333Q107 345 ${wide?74:thin?90:84} 337L82 302Z`} fill={fill('pants')} stroke={tint(trousers,-.3)} strokeWidth="2"/><path d={i?'M132 334Q155 342 177 334L183 349Q180 359 135 357Q128 353 132 334Z':'M82 334Q106 342 130 334L132 349Q129 359 81 357Q75 353 82 334Z'} fill={shoes}/><path d={i?'M139 350h37':'M85 350h38'} stroke="#d9e3ee" strokeWidth="3" strokeLinecap="round"/>{p.pantsModel==='cargo'&&<rect x={i?157:84} y="300" width="18" height="22" rx="3" fill={tint(trousers,.2)}/>}</g>)}
+    <path d="M132 280v48" stroke={tint(trousers,-.3)} strokeWidth="2"/>
+   </g>:<g>{[0,1].map(i=><g key={i} className={`v11-leg v11-leg-${i}`} transform={`translate(${i?0:15} ${i?0:-3})`}><path d={seated?'M105 269Q132 265 169 280L184 291 177 310 151 309 150 294 104 294Z':`M${i?100:134} 270L${i?147:170} 270L${i?wide?155:145:177} 335Q${i?122:151} 345 ${i?wide?91:thin?110:103:135} 335Z`} fill={i?fill('pants'):tint(trousers,-.22)} stroke={tint(trousers,-.3)} strokeWidth="2"/><path d={seated?'M154 303L179 303Q184 308 194 311Q204 325 176 325L153 323Z':i?'M101 334L145 333Q147 340 162 343Q170 357 144 358L105 356Q96 353 101 334Z':'M134 334L174 334Q177 342 190 344Q197 357 174 357L136 355Z'} fill={shoes}/><path d={seated?'M159 319h35':i?'M105 351h49':'M140 351h46'} stroke="#d9e3ee" strokeWidth="3" strokeLinecap="round"/>{i===1&&p.pantsModel==='cargo'&&<rect x="112" y={seated?277:296} width="22" height="23" rx="4" fill={tint(trousers,.25)} stroke={tint(trousers,-.2)}/>}</g>)}</g>}
+   {/* Coat silhouette and sleeve use the same soft gradients as the front. */}
+   <path d={back?`M88 193Q130 180 173 193L${long?186:181} ${hem}Q130 ${hem+16} ${long?78:101} ${hem}Z`:`M105 193Q137 182 165 196Q178 220 172 250L${long?186:174} ${hem}Q135 ${hem+10} 91 ${hem}L96 224Z`} fill={fill('shirt')} stroke={tint(c,-.3)} strokeWidth="2"/>
+   {back?<><path d="M88 199Q68 207 64 238L69 282Q77 295 89 284L102 238Z M173 199Q195 207 198 238L192 282Q185 295 173 284L160 238Z" fill={fill('shirt')} stroke={tint(c,-.3)} strokeWidth="2"/><path d="M70 275Q79 286 90 280L93 290Q80 299 72 289Z M177 280Q190 286 195 275L198 288Q188 299 175 290Z" fill={fill('skin')}/></>:<g className="v11-arm"><path d={seated?'M111 204Q95 214 103 242L121 266Q134 278 159 266L171 257 162 245 134 252 125 219Z':'M111 201Q94 211 92 234L98 278Q107 293 121 281L137 235Q137 212 125 202Z'} fill={fill('shirt')} stroke={tint(c,-.3)} strokeWidth="2"/><path d={seated?'M159 246Q174 239 181 251Q182 263 164 268L156 259Z':'M98 273Q110 283 121 276L123 288Q112 299 101 290Z'} fill={fill('skin')}/></g>}
+   {['varsity','midnight'].includes(p.shirtModel)&&<path d={back?'M100 271H176V285H100Z M66 239L94 241 89 278 70 278Z M166 241L195 239 191 278 174 278Z':'M96 241L130 244 121 276 99 276Z M124 272H172V286H124Z'} fill={tint(c,.43)}/>}
+   {p.shirtModel==='stripe'&&<path d={back?'M98 245h73m-74 20h75m-73 20h73':'M135 244h36m-40 20h41m-44 20h46'} stroke={tint(c,.43)} strokeWidth="7"/>}
+   {p.shirtModel==='hoodie'&&<path d={back?'M96 196Q130 235 164 196Q130 185 96 196Z':'M101 196Q96 221 127 228L147 201Z'} fill={tint(c,-.26)} stroke={tint(c,-.33)} strokeWidth="2"/>}
+   {!back&&['denim','utility','cardigan','linen','polo','formal','sailor','sport'].includes(p.shirtModel)&&<g fill={tint(c,.43)} stroke={tint(c,-.25)} strokeWidth="2"><path d="M145 198l23 4-9 20-17-8Z"/>{['denim','utility'].includes(p.shirtModel)?<rect x="144" y="239" width="22" height="19" rx="3"/>:<path d="M165 226v45" fill="none"/>}</g>}
+   {p.shirtModel==='floral'&&<g fill="#fff0c8">{[[114,240],[151,263],[133,282]].map(([x,y])=><g key={x}>{[0,72,144,216,288].map(a=><ellipse key={a} cx={x} cy={y-5} rx="3" ry="5" transform={`rotate(${a} ${x} ${y})`}/>)}<circle cx={x} cy={y} r="3" fill={tint(c,-.3)}/></g>)}</g>}
+   {family==='bag'&&<g fill={fill('accessory')} stroke={tint(ac,-.35)} strokeWidth="2"><path d={back?'M91 210Q80 197 76 224M169 210Q180 197 184 224':'M100 202Q79 209 80 242'} fill="none" stroke={ac} strokeWidth="8"/><rect x={back?83:57} y={variant==='tote'?236:220} width={back?94:49} height={variant==='tote'?56:66} rx={variant==='satchel'?5:16}/><rect x={back?94:63} y="253" width={back?72:34} height="23" rx="7"/><path d={back?'M103 261h53':'M70 261h20'} stroke="#fff" opacity=".6"/>{variant==='bunny'&&<><ellipse cx={back?110:70} cy="216" rx="7" ry="17"/><ellipse cx={back?151:94} cy="216" rx="7" ry="17"/></>}{variant==='heart'&&<path d={back?'M130 255Q95 235 112 225Q124 219 130 230Q148 215 153 230Q159 242 130 255Z':'M82 256Q58 241 68 230Q78 224 82 235Q94 223 101 233Q109 244 82 256Z'} fill={tint(ac,.25)}/>}</g>}
+   {/* A full-width rounded skull, same facial proportions and ink as Avatar Studio. */}
+   {girl?<>{back?<path d="M53 126Q38 53 91 23Q130 -2 177 22Q224 50 211 126Q203 164 225 219Q212 241 181 231L77 232Q48 209 47 166Z" fill={fill('hijab')} stroke={tint(h,-.3)} strokeWidth="2"/>:<><path d="M62 129Q47 68 78 35Q109 9 153 24Q195 39 204 94Q199 136 211 163L225 219Q214 243 171 240L82 232Q49 207 51 165Z" fill={fill('hijab')} stroke={tint(h,-.3)} strokeWidth="2"/><path d="M151 66Q180 65 196 89Q203 102 202 111L211 126Q214 133 205 137Q204 161 190 179Q174 194 151 185Q131 169 131 125Q130 90 151 66Z" fill={fill('skin')}/></>}
+   <path d={back?'M62 105Q73 40 123 30M59 178Q97 235 179 221':'M70 91Q76 47 119 35M63 173Q100 223 174 218'} fill="none" stroke="#fff" strokeWidth="4" opacity=".12" strokeLinecap="round"/>
+   {p.hijabModel!=='classic'&&<g fill={fill('hijab')} stroke={tint(h,-.3)} strokeWidth="2"><path d={back?`M56 161Q130 225 207 161L${p.hijabModel==='khimar'?235:221} ${p.hijabModel==='khimar'?287:p.hijabModel==='pashmina'?285:259}Q130 284 39 255Z`:`M57 161Q109 220 164 204L${p.hijabModel==='khimar'?232:211} ${p.hijabModel==='khimar'?287:p.hijabModel==='pashmina'?292:255}Q146 285 65 242Z`}/><path d="M74 218Q134 257 198 235" stroke={tint(h,.22)} fill="none" strokeWidth="3"/>{p.hijabModel==='pleated'&&[80,100,120,140,160,180].map(x=><path key={x} d={`M${x} 225l5 28`} stroke={tint(h,.22)} fill="none"/>)}</g>}
+   </>:<>{!back&&<path d={headSide} fill={fill('skin')}/>}<path d={back?(p.hairStyle==='spiky'?'M49 117L38 66 62 68 62 28 87 43 113 8 130 35 154 13 170 43 197 25 196 56 222 62 211 139Q191 187 130 199Q66 188 49 117Z':headBack):(p.hairStyle==='spiky'?'M62 139L49 68 71 68 70 33 101 46 115 11 142 35 165 17 175 44 198 30 194 63 217 69 202 106Q184 100 171 89Q150 113 132 99L114 155Q83 176 62 139Z':p.hairStyle==='quiff'?'M60 144Q43 67 79 36Q112 -1 161 8Q221 10 211 64L201 99Q179 99 166 88Q144 109 126 99L113 151Q80 170 60 144Z':'M60 144Q43 70 78 36Q102 14 127 24Q147 12 169 26Q208 31 207 84L201 109Q188 105 178 95Q164 107 152 96Q140 108 125 96L114 152Q80 170 60 144Z')} fill={fill('hair')} stroke="#17151a" strokeWidth="2"/>
+   {p.hairStyle==='curly'&&[0,1,2,3,4].map(i=><ellipse key={i} cx={75+i*26} cy={44+Math.abs(2-i)*7} rx="23" ry="24" fill={fill('hair')}/>)}<path d={back?'M69 65Q102 31 153 36':'M73 66Q102 32 145 36'} stroke="#777078" opacity=".17" strokeWidth="5" strokeLinecap="round" fill="none"/>{!back&&<ellipse cx="116" cy="131" rx="15" ry="22" fill={fill('skin')}/>}{back&&<><ellipse cx="52" cy="123" rx="9" ry="19" fill={fill('skin')}/><ellipse cx="208" cy="123" rx="9" ry="19" fill={fill('skin')}/></>}</>}
+   {!back&&<><ellipse cx="180" cy="119" rx="17" ry="12" fill="#fffaf4"/><ellipse cx="184" cy="120" rx="12" ry="13" fill="#111116"/><circle cx="179" cy="115" r="3.5" fill="#fff"/><ellipse cx="174" cy="143" rx="12" ry="7" fill="#ee8f91" opacity=".18"/><ellipse cx="201" cy="139" rx="4" ry="3" fill="#e99b83" opacity=".7"/><path d="M188 158Q195 166 202 157" fill="none" stroke="#bd7774" strokeWidth="2.8" strokeLinecap="round"/></>}
+   {family==='cap'&&<g transform={back?undefined:'translate(9 0)'}><AvatarAccessories accessory={p.accessory} color={ac} type={p.avatar}/></g>}
+   {family==='headphones'&&<g fill={ac} stroke={tint(ac,-.3)} strokeWidth="2"><path d={back?'M48 109Q38 6 130 9Q222 6 212 109':'M103 114Q68 10 152 15Q192 18 201 65'} stroke={ac} strokeWidth={['studio','gaming'].includes(variant)?12:8} fill="none"/>{(back?[49,211]:[110]).map(x=><rect key={x} x={x-10} y="94" width="20" height="38" rx="8"/>)}{variant==='gaming'&&!back&&<path d="M116 128Q143 151 187 151" stroke={ac} strokeWidth="5" fill="none"/>}{variant==='cat'&&<path d="M87 40L91 4 119 26M155 25L185 4 189 44Z"/>}{variant==='star'&&<path d="M110 101l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#fff0b7" stroke="none"/>}</g>}
+   {family==='glasses'&&!back&&<g fill={variant==='sun'?'#323a4bd9':'none'} stroke={ac} strokeWidth="4.5" strokeLinejoin="round"><path d="M120 113L159 115"/>{variant==='round'?<circle cx="182" cy="120" r="23"/>:variant==='heart'?<path d="M182 143Q146 121 164 105Q177 97 182 111Q195 95 206 108Q218 122 182 143Z"/>:<rect x="159" y="104" width="47" height="32" rx={variant==='square'?3:12}/>}</g>}
+   {family==='flower'&&girl&&<g transform={back?'translate(-100 0)':'translate(-38 9)'}><AvatarAccessories accessory={p.accessory} color={ac} type={p.avatar}/></g>}
+  </g>
+ </svg>;
+}
+
+const roomStyle=`
+.room-chibi.v11-chibi{aspect-ratio:260/360;position:relative;display:block;width:100%;isolation:isolate}
+.room-chibi.v11-chibi[data-seated="true"]{aspect-ratio:260/326;margin-top:0!important}
+.v11-chibi .v11-avatar-motion{position:absolute;inset:0;z-index:2;transform-origin:50% 97%;filter:drop-shadow(0 2px 2px #402a1729)}
+.v11-chibi .v11-shared-avatar,.v11-chibi .v11-shared-avatar .avatar-art{width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;transform:none!important;animation:none!important;overflow:visible!important}
+.v11-chibi .v11-shared-avatar .avatar-svg,.v11-chibi .v11-direction-art{display:block;width:100%;height:100%;overflow:visible;filter:none!important}
+.v11-chibi .v11-shared-avatar .avatar-trouser-left,.v11-chibi .v11-shared-avatar .avatar-trouser-right,.v11-chibi .v11-shared-avatar .avatar-shoe-left,.v11-chibi .v11-shared-avatar .avatar-shoe-right{opacity:1!important;transform:none!important}
+.v11-chibi .chibi-shadow{bottom:0!important;width:45%;left:27.5%;opacity:.7}
+.v11-chibi[data-moving="true"] .v11-avatar-motion{animation:v11-walk .32s ease-in-out infinite alternate}
+.v11-chibi[data-moving="true"] .v11-leg{transform-box:fill-box;transform-origin:50% 0;animation:v11-step .32s ease-in-out infinite alternate}
+.v11-chibi[data-moving="true"] .v11-leg-1{animation-direction:alternate-reverse}
+@keyframes v11-walk{from{translate:0 0;rotate:-1.3deg}to{translate:0 -3%;rotate:1.3deg}}
+@keyframes v11-step{from{rotate:-8deg}to{rotate:8deg}}
+@media(prefers-reduced-motion:reduce){.v11-chibi *{animation:none!important}}
+`;
+export default function RoomChibi({profile,position={},fallback}) {
+ const facing=['front','left','right','back'].includes(position.facing)?position.facing:'front', seated=Boolean(position.seatId);
+ return <div className="room-chibi v11-chibi" data-facing={facing} data-seated={seated} data-moving={Boolean(position.moving&&!seated)}><style>{roomStyle}</style><span className="chibi-shadow"/><div className="v11-avatar-motion">{facing==='front'?cloneElement(fallback,{size:'v11-room-avatar',className:'v11-shared-avatar',seated}):<TurnedAvatar profile={profile} facing={facing} seated={seated}/>}</div></div>;
 }

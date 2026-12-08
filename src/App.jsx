@@ -307,6 +307,7 @@ function Avatar({
   showName = false,
   name = '',
   className = '',
+  seated = false,
 }) {
   const style=normalizeStyle({avatar:type,outfit,shirtColor,shirtModel,pantsColor,pantsModel,hijabColor,hijabModel,hairStyle,accessory,accessoryColor,shoeColor});
   const colored=(color,model)=>({id:model,model,color,light:tint(color,.43),dark:tint(color,-.3)});
@@ -330,7 +331,7 @@ function Avatar({
       <div className={`avatar-art ${type}`} style={{ '--avatar-hijab-color': hijabColor, '--avatar-shirt-color': selectedOutfit.dark }}>
         <svg
           className="avatar-svg"
-          viewBox={profileCrop ? "34 0 192 220" : compact ? "34 0 192 184" : "0 0 260 360"}
+          viewBox={profileCrop ? "34 0 192 220" : compact ? "34 0 192 184" : seated ? "0 0 260 326" : "0 0 260 360"}
           role="img"
           aria-label={type === 'ikhwan' ? 'Avatar chibi laki-laki' : 'Avatar chibi perempuan berhijab'}
         >
@@ -356,6 +357,7 @@ function Avatar({
           </defs>
 
           {/* Shoes and trousers */}
+          <g transform={seated ? "translate(0 124.2) scale(1 .55)" : undefined}>
           <path className="avatar-trouser-left" d={['wide','culotte'].includes(selectedPants.model)?'M91 276 L132 276 L130 338 Q103 347 74 337 L79 302Z':selectedPants.model==='slim'?'M96 276 L132 276 L127 333 Q112 341 91 334 L90 302Z':'M91 276 L132 276 L130 333 Q112 344 84 337 L82 302Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
           <path className="avatar-trouser-right" d={['wide','culotte'].includes(selectedPants.model)?'M132 276 L171 276 L183 302 L188 337 Q157 347 132 338Z':selectedPants.model==='slim'?'M132 276 L166 276 L170 302 L169 334 Q150 341 136 333Z':'M132 276 L171 276 L179 302 L176 337 Q151 344 132 333Z'} fill={pantsFill} stroke="#34465c" strokeWidth="2" />
           {selectedPants.model==='cargo'&&<g fill={selectedPants.light} stroke={selectedPants.dark} strokeWidth="2"><rect x="83" y="295" width="23" height="24" rx="4"/><rect x="155" y="295" width="23" height="24" rx="4"/></g>}
@@ -367,6 +369,7 @@ function Avatar({
           <path d="M87 345 L119 349 M140 349 L172 345" stroke="#d9e3ee" strokeWidth="3" strokeLinecap="round" />
 
           {['cuff','chino','pleat','stripe','culotte'].includes(selectedPants.model)&&<g fill="none" stroke={selectedPants.light} strokeWidth={selectedPants.model==='stripe'?5:3}>{selectedPants.model==='cuff'?<path d="M84 326h45m5 0h43"/>:selectedPants.model==='stripe'?<path d="M85 284l-3 48m94-48 3 48"/>:<path d="M112 288l-4 42m40-42 4 42"/>}</g>}
+          </g>
           {type === 'ikhwan' ? (
             <>
               {/* Arms, shirt and jacket */}
@@ -473,7 +476,7 @@ function Avatar({
   );
 }
 
-function WorldAvatar({ profile, size = 'world-avatar', className = '' }) {
+function WorldAvatar({ profile, size = 'world-avatar', className = '', seated = false }) {
   const selected = profile || {};
   return (
     <Avatar
@@ -486,6 +489,7 @@ function WorldAvatar({ profile, size = 'world-avatar', className = '' }) {
       hairStyle={selected.hairStyle || 'classic'}
       shirtColor={selected.shirtColor} shirtModel={selected.shirtModel} pantsModel={selected.pantsModel} hijabModel={selected.hijabModel} shoeColor={selected.shoeColor}
       size={size}
+      seated={seated}
       className={className}
     />
   );
