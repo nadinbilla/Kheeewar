@@ -979,11 +979,24 @@
   box-shadow: inset 5px 0 7px #ffffff20, inset -5px 0 9px #00000026 !important;
 }
 
-/* Do not draw a chair on the avatar: the chairs are part of the fixed classroom
-   background. Only the avatar position changes when another seat is selected. */
+/* The chair back is a foreground layer: the avatar's lower torso sits visually behind it. */
 .study-person.is-seated::after {
-  content: none !important;
-  display: none !important;
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 3 !important;
+  left: 13% !important;
+  bottom: 13% !important;
+  width: 74% !important;
+  height: 27% !important;
+  border: 2px solid #704329 !important;
+  border-bottom: 5px solid #704329 !important;
+  border-radius: 9px 9px 5px 5px !important;
+  background:
+    linear-gradient(90deg, transparent 9%, #71452b 10%, #71452b 13%, transparent 14%, transparent 86%, #71452b 87%, #71452b 90%, transparent 91%),
+    linear-gradient(180deg, #d49a5e 0%, #b87840 48%, #8b542f 100%) !important;
+  box-shadow: inset 0 3px 4px #f5d4a080, 0 3px 5px #34251b55 !important;
+  pointer-events: none !important;
 }
 .study-person.is-seated .room-world-avatar {
   position: relative;
@@ -998,3 +1011,56 @@
 .study-person.is-seated .avatar-shoe-right {
   opacity: 0 !important;
 }
+
+/* KHEEWAR IMMERSIVE v2 — isolated to the inside of destinations. */
+.room-page{padding:0 clamp(8px,1.4vw,24px) 12px;background:#f6efe5;color:#493a2c}
+.room-page .room-header{height:64px;border-color:#e8ddcf}
+.room-page .back-map-button{background:#fffaf2;border:1px solid #e8d9c5;border-radius:12px;padding:10px 13px;color:#72543e;font-size:13px}
+.room-page .room-heading-center b{font-size:16px;color:#3d5143}.room-page .room-heading-center small{font-size:10px}.room-page .room-profile{font-size:12px}
+.room-page .multiplayer-room-layout{display:block;position:relative;margin:10px auto 0;max-width:1700px;min-width:0;width:100%}
+.room-page .destination-immersive-stage{container-type:inline-size;position:relative;width:100%;height:auto;min-height:0;aspect-ratio:16/9;border-radius:19px;box-shadow:0 12px 30px #50382225;background:#b88c61;overflow:hidden;isolation:isolate}
+.room-page .destination-3d-backdrop{width:100%;height:100%;object-fit:fill;filter:none!important;transform:none!important;image-rendering:auto}
+.room-page .study-hall-stage::after{inset:0;background:linear-gradient(180deg,#21180b35,transparent 22%,transparent 76%,#35231035);z-index:2}
+.room-page .study-scene-title{top:13px;left:15px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1px;max-width:70%;line-height:1.2}
+.room-page .study-scene-title b{font-size:13px;background:#3d2c2199;border:1px solid #fff6;padding:7px 11px;border-radius:999px;color:#fff}
+.room-page .room-live-pill{font-size:9px;padding:6px 9px;white-space:nowrap}
+.room-page .study-scene-hint{top:60px;left:15px;font-size:12px;padding:8px 12px;border-radius:999px;max-width:70%;white-space:normal;line-height:1.35;background:#30251ec7}
+.room-page .study-hotspot{z-index:13;width:38px;height:38px}.room-page .study-hotspot::before{width:17px;height:17px;box-shadow:0 0 0 5px #e95d9140,0 2px 9px #1c160d80;animation:roomHotspotPulse 2.8s infinite}
+@keyframes roomHotspotPulse{50%{box-shadow:0 0 0 8px #e95d9115,0 2px 9px #1c160d80}}
+.room-page .study-hotspot .object-label{font-size:11px;z-index:3}
+.room-page .study-person,.room-page .study-person.guest-person{width:clamp(62px,10cqw,165px);transform:translate(-50%,-100%) scale(var(--player-scale,1));animation:none;transition:left .17s linear,top .17s linear,transform .17s linear;overflow:visible;z-index:3}
+.room-page .study-person.is-seated::after{display:none!important;content:none!important}
+.room-page .study-person-meta{margin:0 0 -1px;z-index:4;text-shadow:0 2px 3px #1f1916;position:relative;pointer-events:none;line-height:1.05;white-space:nowrap}
+.room-page .study-person-meta b{font-size:clamp(9px,1.02cqw,16px);max-width:150px;text-shadow:0 1px 3px #17120d,0 2px 6px #17120d}
+.room-page .study-person-meta small{font-size:clamp(7px,.72cqw,11px);color:#fff;text-shadow:0 1px 3px #17120d}
+.room-chibi{width:100%;aspect-ratio:272/374;position:relative;isolation:isolate;flex:none;display:block}
+.room-chibi canvas{width:100%;height:100%;display:block;position:relative;z-index:2;filter:drop-shadow(0 2px 2px #402a172a)}.room-chibi canvas[hidden]{display:none}
+.room-chibi .chibi-shadow{position:absolute;bottom:4%;left:20%;width:60%;height:5.4%;border-radius:50%;background:#35231b75;filter:blur(3px);z-index:0}
+.room-page .study-person.is-seated .room-chibi{margin-top:-12%;height:auto}.room-page .study-person.is-seated .chibi-shadow{bottom:5%;opacity:.6}
+.room-page .study-person .chibi-fallback .room-world-avatar{transform:none!important;perspective:none!important;width:100%!important;height:auto!important;max-width:none!important}
+.room-page .study-person.facing-left .chibi-fallback .room-world-avatar{transform:scaleX(-1)!important}
+.room-page .study-person .chibi-fallback .avatar-art{width:100%!important;height:auto!important;aspect-ratio:260/360}
+.room-page .study-person.facing-back .chibi-fallback .avatar-art{transform:none!important}
+.room-page .classroom-seat-hotspot,.room-page .classroom-seat-hotspot:hover,.room-page .classroom-seat-hotspot.selected{z-index:12!important;min-width:24px;min-height:24px;width:30px;height:30px;border-radius:50%;border:1px solid #fff9!important;background:#fdf3e1b5!important;box-shadow:0 2px 6px #2a180e50!important;color:#694c32!important;opacity:1}
+.room-page .classroom-seat-hotspot::before{content:'↧'!important;display:block!important;position:static;color:#6e4c32;font-size:17px;font-weight:900;line-height:1}
+.room-page .classroom-seat-hotspot.selected{background:#47785deb!important;border:1px solid #fff!important}.room-page .classroom-seat-hotspot.selected::before{color:#fff;content:'✓'!important}.room-page .classroom-seat-hotspot.occupied{opacity:.35}
+.room-page .classroom-board-writing{left:28%;top:7%;width:44%;height:29%;font-size:clamp(14px,2.6cqw,43px);z-index:7;padding:2% 3%}
+.room-page .classroom-paper-preview{left:27%;top:73%;width:9%;height:5%;font-size:clamp(5px,.8cqw,12px)}
+.room-page .scene-chat-toggle{position:absolute;z-index:901;top:13px;right:14px;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #fff9;border-radius:999px;background:#fff8ec;color:#624b36;box-shadow:0 3px 12px #30201230;font-size:12px;font-weight:800;cursor:pointer}.scene-chat-toggle span{background:#dcead9;color:#325f43;border-radius:20px;padding:2px 7px}
+.room-page .study-move-pad{z-index:900;right:15px;bottom:53px;padding:11px;gap:7px;background:#fff9edeb;border-radius:17px;box-shadow:0 5px 18px #30201245}
+.room-page .study-move-pad>button,.room-page .study-move-pad>div button{width:clamp(31px,4.2cqw,52px);height:clamp(29px,3.7cqw,45px);font-size:22px;border-radius:12px;color:#604a36;touch-action:manipulation}.room-page .study-move-pad small{font-size:9px}
+.room-page .classroom-tools-bar{left:15px;bottom:53px;gap:7px;padding:8px;max-width:calc(100% - 210px);background:#fff9edeb;border-radius:16px;box-shadow:0 5px 18px #30201245}.room-page .classroom-tools-bar button{font-size:clamp(10px,1.1cqw,15px);padding:10px 13px;border-radius:11px;background:#f2e6d5;color:#674d36}.room-page .classroom-tools-bar button:first-child{background:#3d7259;color:white}
+.room-page .study-stage-bottom{height:40px;z-index:899;background:#382b20b5;color:#fff;font-size:clamp(9px,1cqw,14px);padding:0 17px;display:flex;align-items:center;justify-content:space-between}
+.room-page .study-object-detail{top:105px;right:15px;z-index:905;width:min(300px,48%);background:#fff9ed;box-shadow:0 7px 25px #37261955;font-size:13px}.room-page .study-object-detail b{font-size:12px}.room-page .study-object-detail strong{font-size:21px}.room-page .study-object-detail small{font-size:12px}.room-page .object-use-button{font-size:11px}
+.room-page .multiplayer-chat-panel{display:none;position:absolute;z-index:1200;right:14px;top:60px;bottom:49px;width:min(345px,35%);height:auto;min-height:0;max-height:none;background:#fffaf1f7;border:1px solid #fff9;border-radius:17px;box-shadow:0 10px 40px #2e1e1350;overflow:auto}
+.room-page .chat-visible .multiplayer-chat-panel{display:flex}.room-page .chat-visible .study-move-pad{right:calc(min(345px,35%) + 27px)}.room-page .chat-visible .study-object-detail{right:calc(min(345px,35%) + 27px)}
+.room-page .room-chat-head h2{font-size:16px}.room-page .room-member-copy>b,.room-page .room-members-heading b,.room-page .room-message p{font-size:12px}.room-page .room-member-copy>span,.room-page .room-message small,.room-page .room-members-heading span,.room-page .room-connection-note,.room-page .room-empty-members{font-size:10px}.room-page .room-messages{min-height:100px;overflow:auto;flex:1 0 100px}.room-page .scenario-card{max-height:150px;overflow:auto;flex:none}.room-page .room-composer{flex:none;position:sticky;bottom:0;background:#fffaf1;z-index:2}.room-page .room-composer input{font-size:12px}
+.game-music-control{position:fixed;z-index:1500;display:flex;align-items:center;gap:3px;border:1px solid #fff9;border-radius:999px;padding:3px;background:#fff9edee;color:#624b36;box-shadow:0 3px 15px #33231635;bottom:12px;left:12px;font-size:12px}.game-music-control.music-room{position:fixed;top:15px;bottom:auto;left:50%;transform:translateX(120px)}.game-music-control button{border:0;background:transparent;cursor:pointer;color:#624b36;font-weight:800;display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:20px}.game-music-control button:hover{background:#ebdfcd}.game-music-control .music-options{font-size:19px;padding:2px 7px}.music-popover{position:absolute;bottom:calc(100% + 8px);left:0;background:#fffaf1;border:1px solid #e5d4ba;border-radius:12px;box-shadow:0 5px 20px #3c2a1c30;padding:12px;width:200px;display:grid;gap:8px}.music-room .music-popover{top:calc(100% + 8px);bottom:auto}.music-popover label{display:flex;gap:8px;align-items:center}.music-popover input{width:110px;accent-color:#527b62}.music-popover small{color:#8c755d}
+@media(min-width:1500px){.room-page .destination-immersive-stage{max-width:calc((100dvh - 96px)*16/9);margin:auto}.room-page .multiplayer-room-layout{max-width:calc((100dvh - 96px)*16/9)}}
+@media(max-width:820px){.room-page .room-header{height:56px}.room-page .room-heading-center small{display:none}.room-page .room-profile>span{display:none}.room-page .back-map-button{font-size:10px;padding:7px 8px}.room-page .study-scene-title{font-size:9px;top:8px;left:8px;gap:5px}.room-page .study-scene-title b{font-size:10px;padding:5px 7px}.room-page .room-live-pill{font-size:7px;padding:4px 6px}.room-page .study-scene-hint{top:40px;left:8px;padding:5px 7px;font-size:9px;max-width:74%}.room-page .scene-chat-toggle{top:8px;right:8px;font-size:9px;padding:5px 7px}.room-page .study-move-pad{right:8px;bottom:34px;padding:6px;gap:4px}.room-page .study-move-pad small{font-size:7px}.room-page .classroom-tools-bar{left:8px;bottom:34px;max-width:calc(100% - 130px);padding:5px;gap:4px}.room-page .classroom-tools-bar button{font-size:9px;padding:7px 8px}.room-page .study-stage-bottom{height:28px;font-size:8px;padding:0 8px}.room-page .study-hotspot{width:30px;height:30px}.room-page .study-hotspot::before{width:12px;height:12px;border-width:2px}.room-page .classroom-seat-hotspot,.room-page .classroom-seat-hotspot:hover,.room-page .classroom-seat-hotspot.selected{width:22px;height:22px;min-width:0;min-height:0}.room-page .classroom-seat-hotspot::before{font-size:13px}.room-page .study-object-detail{top:75px;right:8px}.room-page .multiplayer-chat-panel{position:relative;inset:auto;width:100%;max-height:none;min-height:480px;margin-top:10px}.room-page .chat-visible .study-move-pad,.room-page .chat-visible .study-object-detail{right:8px}.game-music-control.music-room{top:10px;left:auto;right:51px;transform:none}.game-music-control.music-room .music-main span{display:none}.music-room .music-popover{left:auto;right:0}.room-page .classroom-editor-card{max-height:96%;padding:10px}.room-page .classroom-editor-card textarea{min-height:70px}.room-page .classroom-editor-card h3{font-size:17px}.room-page .classroom-editor-card p{font-size:10px}}
+@media(max-width:560px){.room-page .room-heading-center b{font-size:12px}.room-page .room-heading-center>span{display:none}.room-page .room-header{grid-template-columns:1fr 1fr .7fr}.room-page .study-scene-hint{font-size:7px;top:34px;max-width:68%}.room-page .study-scene-title{font-size:7px}.room-page .study-scene-title b{font-size:8px}.room-page .room-live-pill{font-size:6px}.room-page .scene-chat-toggle{font-size:0;gap:3px}.room-page .scene-chat-toggle span{font-size:9px}.room-page .study-move-pad{bottom:28px;padding:4px}.room-page .study-move-pad>button,.room-page .study-move-pad>div button{width:25px;height:23px;font-size:15px;border-radius:7px}.room-page .study-move-pad small{display:none}.room-page .classroom-tools-bar{bottom:28px;max-width:calc(100% - 100px);padding:3px;gap:3px}.room-page .classroom-tools-bar button{padding:5px 6px;font-size:8px}.room-page .study-stage-bottom{height:24px}.room-page .study-person,.room-page .study-person.guest-person{width:clamp(35px,10cqw,58px)}.room-page .study-hotspot{width:25px;height:25px}.room-page .study-hotspot::before{width:10px;height:10px}.room-page .classroom-seat-hotspot,.room-page .classroom-seat-hotspot:hover,.room-page .classroom-seat-hotspot.selected{width:17px;height:17px}.room-page .classroom-seat-hotspot::before{font-size:11px}.room-page .study-object-detail{top:51px;width:60%;padding:7px}.room-page .study-object-detail strong{font-size:16px}.room-page .study-object-detail small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.room-page .study-hotspot::before{animation:none}.room-page .study-person{transition:none}}
+.room-page .study-seat-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1000;pointer-events:none;user-select:none}
+/* Music does not cover the destination-selection button on the original map. */
+.game-music-control.music-world{bottom:12px;left:12px}
+@media(max-width:560px){.game-music-control.music-world .music-main span{display:none}}
