@@ -52,3 +52,13 @@
 .scene-cafe .kcb-served{z-index:4}
 .scene-cafe .study-hotspot[aria-label="Interaksi Roti"]{left:8%!important;top:50%!important}
 .scene-cafe .kcb-npc{clip-path:none!important}
+
+/* Cake-side checkout: register rests on the countertop immediately beside the glass display. */
+.scene-cafe .kcb-register{left:46.1%;top:56.1%;width:4.1%;}
+.scene-cafe .kcb-register svg{filter:drop-shadow(1px 2px 1px #442e2940)}
+/* Hide lower body only behind the original counter. The foreground plant also masks the behind-counter actor at the exit. */
+.scene-cafe .kcb-npc-stage.kcb-counter-mask{clip-path:polygon(0 0,100% 0,100% 100%,58% 100%,58% 70%,55.5% 70%,55.5% 60.2%,52.3% 60.2%,52.3% 52.1%,44.5% 55.6%,39.4% 30.6%,23% 30%,23% 58.9%,18% 60%,0 61%)!important;}
+
+/* Stable checkout: independent of NPC stage, so the register does not change layer or orientation during deliveries. */
+.scene-cafe .kcb-register{left:47.2%;top:54.7%;width:5.1%;z-index:9;transform:translate(-50%,-100%);transform-origin:center bottom;filter:none;transition:none;}
+.scene-cafe .kcb-register svg{display:block;width:100%;height:auto;filter:none;}

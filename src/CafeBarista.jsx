@@ -14,20 +14,25 @@ export const BARISTA_GREETING = 'أَهْلًا وَسَهْلًا! مَاذَا
 export const BARISTA_READY = 'تَفَضَّلْ، هَذَا طَلَبُكَ. بِالْهَنَاءِ وَالشِّفَاءِ!';
 // Coordinates match the V14 Sofa Panjang cafe.webp (1600 x 900).
 // Occlusion belongs to the counter, not to Mary's body. All floor steps are full body.
-const HOME={x:48.5,y:62.8,facing:'front',behind:true};
-const PREP={x:47.7,y:63,facing:'right',behind:true};
-const COUNTER_EXIT={x:53.1,y:67,facing:'right',behind:true};
-const EXIT_FLOOR={x:53.3,y:75,facing:'right',behind:false};
-const AISLE={x:50.5,y:86,facing:'right',behind:false};
+// Checkout is directly beside the right edge of the cake display.
+// The exit follows the end of the counter, then the open floor; never jump from the counter to a table.
+const HOME={x:47.8,y:61.8,facing:'front',behind:true};
+const PREP={x:48.3,y:62.3,facing:'right',behind:true};
+const COUNTER_EXIT={x:51.3,y:64.8,facing:'right',behind:true};
+const COUNTER_CORNER={x:52.2,y:70.5,facing:'right',behind:true};
+const EXIT_FLOOR={x:51.1,y:76.5,facing:'left',behind:false};
+const AISLE={x:49.7,y:86,facing:'right',behind:false};
 const FRONT_EDGE={x:51.5,y:97.5,facing:'right',behind:false};
 const FRONT_TURN={x:74,y:97.5,facing:'right',behind:false};
 const FRONT={x:74,y:94,facing:'front',behind:false};
-const BACK_AISLE={x:57,y:69,facing:'right',behind:false};
+const BACK_EXIT={x:54.6,y:59.4,facing:'right',behind:true};
+const BACK_AISLE={x:58.8,y:62.1,facing:'right',behind:false};
 const BACK={x:60.5,y:64.5,facing:'right',behind:false};
+const FRONT_ROUTE=[COUNTER_EXIT,COUNTER_CORNER,EXIT_FLOOR,AISLE,FRONT_EDGE,FRONT_TURN,FRONT];
 const TABLES={
- 'cafe-seat-middle':{label:'Sofa kiri meja depan',x:73.5,y:78.5,route:[COUNTER_EXIT,EXIT_FLOOR,AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
- 'cafe-seat-front':{label:'Sofa kanan meja depan',x:81,y:77,route:[COUNTER_EXIT,EXIT_FLOOR,AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
- 'cafe-seat-back':{label:'Sofa meja belakang',x:71,y:60.5,route:[COUNTER_EXIT,EXIT_FLOOR,BACK_AISLE,BACK]},
+ 'cafe-seat-middle':{label:'Sofa kiri meja depan',x:73.5,y:78.5,route:FRONT_ROUTE},
+ 'cafe-seat-front':{label:'Sofa kanan meja depan',x:81,y:77,route:FRONT_ROUTE},
+ 'cafe-seat-back':{label:'Sofa meja belakang',x:71,y:60.5,route:[COUNTER_EXIT,BACK_EXIT,BACK_AISLE,BACK]},
 };
 function resolveTable(position){
  if(TABLES[position?.seatId])return position.seatId;
@@ -99,7 +104,7 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
          setPhase('served');complete.current?.();
          later(1750,()=>{
            setPhase('returning');
-           const reverse=table.route.slice(0,-1).reverse().map(point=>({...point,facing:'left'}));
+           const reverse=table.route.slice(0,-1).reverse().map((point,i,points)=>({...point,facing:point.x<(i?points[i-1].x:table.route.at(-1).x)?'left':'right'}));
            walkRoute([...reverse,HOME],0,()=>{
              setBehind(true);setPhase('idle');lock.current=false;setItem(null);setAnswer('');setFeedback('');
            });
@@ -115,8 +120,9 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
  const status={idle:'Maryam · Barista',preparing:'Mengambil bahan…',making:'Menyiapkan pesanan…',carrying:'Mengantar pesanan…',placing:'Meletakkan pesanan…',served:'Pesanan siap!',returning:'Kembali ke kasir…'}[phase];
  const choices=item? [item,...BARISTA_MENU.filter(m=>m.id!==item.id).slice(0,2)].sort((a,b)=>a.id.localeCompare(b.id)):[];
  return <>
+  <div className="kcb-register" aria-hidden="true"><svg viewBox="0 0 144 110" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kcb-register-frame" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#886957"/><stop offset="1" stopColor="#533b32"/></linearGradient></defs><ellipse cx="72" cy="99" rx="62" ry="7" fill="#71472f" opacity=".18"/><path d="M13 92L33 84H112L136 90V99L13 105Z" fill="#604338" stroke="#4c332b" strokeWidth="2" strokeLinejoin="round"/><path d="M13 92L136 90V99L13 105Z" fill="#493329"/><path d="M62 59H79L85 85H53Z" fill="#735448" stroke="#4c332b" strokeWidth="2"/><rect x="13" y="8" width="111" height="59" rx="7" fill="url(#kcb-register-frame)" stroke="#493329" strokeWidth="3"/><rect x="20" y="15" width="97" height="45" rx="4" fill="#29383d" stroke="#a3836e" strokeWidth="1.5"/><rect x="26" y="21" width="85" height="33" rx="2" fill="#374b4d"/><path d="M30 26H69" stroke="#b6d1c8" opacity=".35" strokeWidth="2" strokeLinecap="round"/><circle cx="69" cy="63" r="1.6" fill="#dfc6a8"/><path d="M103 72H126L139 89V95H109L99 78Z" fill="#51443e" stroke="#3f302a" strokeWidth="2" strokeLinejoin="round"/><rect x="105" y="75" width="18" height="7" rx="1.5" fill="#b5d8ce"/><path d="M111 86H130M114 89H132" stroke="#ddcdbb" strokeWidth="2" strokeDasharray="3 2"/><rect x="128" y="89" width="5" height="3" rx="1" fill="#78b88a"/></svg></div>
   <div className={`kcb-layer ${behind?'kcb-at-counter':'kcb-on-floor'}`} aria-hidden="true">
-   <div className="kcb-register"><svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 71L72 65 113 74 113 83 12 87 5 80Z" fill="#513629" stroke="#6c4d39" strokeWidth="2"/><path d="M56 48L74 46 79 71 48 73Z" fill="#604234" stroke="#412b24" strokeWidth="2"/><path d="M12 14L96 7 88 50 9 56Z" fill="#785848" stroke="#4c332a" strokeWidth="3" strokeLinejoin="round"/><path d="M18 20L89 13 83 44 16 49Z" fill="#35454a"/><path d="M22 22L82 17" stroke="#a3c2b7" strokeWidth="2" opacity=".7"/><path d="M96 49L111 53 118 72 99 75 90 65Z" fill="#57473f" stroke="#493228" strokeWidth="2"/><path d="M97 54L109 57 112 64 100 63Z" fill="#b7ddd0"/><path d="M101 68L114 70" stroke="#e5c8a9" strokeWidth="2"/></svg></div>
+
    <div className={`kcb-npc-stage ${behind?'kcb-counter-mask':''}`}>
     <div className={`kcb-npc ${moving?'kcb-walk':''} ${phase==='making'?'kcb-making':''} ${wave?'kcb-wave':''} ${carrying?'kcb-carrying':''}`} style={{left:`${npc.x}%`,top:`${npc.y}%`,'--maryam-depth':npcScale}}>
      <div className={`kcb-avatar ${npc.facing==='left'?'kcb-face-left':''}`}><MaryamAvatar/>{(carrying||phase==='making')&&<span className="kcb-tray"><span>{item?.icon||'☕'}</span></span>}</div>
