@@ -96,10 +96,10 @@
 .game-profile-xp>i{display:block;width:43%;height:100%;border-radius:20px;background:linear-gradient(90deg,#ffe18a,#f5a93d);box-shadow:inset 0 1px 1px #fff9}
 .game-profile-edit{width:clamp(27px,2.5vw,42px);height:clamp(27px,2.5vw,42px);flex:none;display:grid;place-items:center;border:2px solid #ffd9e8;border-radius:13px;background:linear-gradient(145deg,#ff9ac2,#e34e8b 70%,#b92e70);color:#fff;box-shadow:inset 0 2px 3px #fff9,0 4px 0 #a83e6a,0 6px 10px #9d416833;transition:transform .18s,filter .18s}
 .game-profile-edit:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.hotspot-home{left:15.3%;top:17.6%;width:13.2%;height:13.3%}
-.hotspot-library{left:33.1%;top:12.2%;width:16.2%;height:13.2%}
-.hotspot-cafe{left:55.8%;top:16.7%;width:15.4%;height:13.3%}
-.hotspot-lounge{left:77.1%;top:18.5%;width:16.2%;height:13.1%}
+.hotspot-home{left:17.1%;top:21.5%;width:11.0%;height:7.3%}
+.hotspot-library{left:35.2%;top:16.8%;width:14.5%;height:7.6%}
+.hotspot-cafe{left:57.8%;top:21.2%;width:11.8%;height:7.7%}
+.hotspot-lounge{left:80.5%;top:23.2%;width:12.7%;height:8.0%}
 .hotspot-plaza{left:43.5%;top:34%;width:15.4%;height:23.5%;z-index:5;border:0;display:flex;align-items:flex-start;justify-content:center;background:transparent;box-shadow:none}
 .hotspot-plaza:hover,.hotspot-plaza:focus-visible{transform:none;background:transparent;box-shadow:none;outline:none;border:0}
 .plaza-destination-plaque{display:inline-flex;align-items:center;gap:.38em;white-space:nowrap;font-size:clamp(7px,min(1.55vw,2.75vh),25px);font-weight:900;line-height:1;color:#fffaf1;padding:.08em .85em .08em .08em;border:.13em solid #ffda99;border-radius:999px;background:linear-gradient(180deg,#8c5c45 0%,#6b4637 48%,#573a2e 100%);box-shadow:0 0 .28em .08em #ffdb9c,0 0 .75em #ffd7829c,inset 0 .08em .16em #f8d4aa88,0 .18em .25em #4b2c2255;text-shadow:0 .08em .12em #38221c;pointer-events:none;transition:filter .18s,transform .18s}
@@ -110,9 +110,9 @@
 .hotspot-plaza:focus-visible .plaza-destination-plaque{outline:2px solid #fff;outline-offset:3px}
 .hotspot-plaza:disabled{cursor:default}
 
-.hotspot-souq{left:10.8%;top:44.5%;width:14.6%;height:13.7%}
-.hotspot-garden{left:27.0%;top:53.0%;width:15.1%;height:13.7%}
-.hotspot-study{left:74.9%;top:44.2%;width:19.4%;height:14.5%}
+.hotspot-souq{left:12.5%;top:47.6%;width:12.2%;height:8.5%}
+.hotspot-garden{left:29.1%;top:55.8%;width:11.9%;height:8.9%}
+.hotspot-study{left:76.1%;top:47.7%;width:14.0%;height:8.7%}
 .side-home{left:.7%;top:21.3%;width:8.1%;height:11.4%}
 .side-missions{left:.7%;top:32.5%;width:8.1%;height:10.2%}
 .side-store{left:.7%;top:43.2%;width:8.1%;height:10.2%}
@@ -1127,3 +1127,26 @@
 
 /* V13 cloud save */
 .v13-loading{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center;background:#fff5e5;color:#365f4c}.v13-loading p{max-width:500px}.v13-cloud-status{position:fixed;bottom:5px;right:8px;z-index:70;background:#244a3eed;color:#fff;padding:5px 10px;border-radius:12px;font-size:10px;max-width:min(420px,85vw);box-shadow:0 2px 6px #0002}.v13-cloud-status button{margin-left:7px;padding:4px 7px;border:0;border-radius:6px;color:#315d48;background:#fff2d5;cursor:pointer}.v13-auth-info{background:#e7f2df;color:#315d48;padding:9px;border-radius:8px;font-size:12px}
+
+/* V13 — clickable map plaques: original art stays intact; no rectangular hover overlay. */
+.destination-hotspots > .immersive-hotspot,
+.destination-hotspots > .immersive-hotspot:hover,
+.destination-hotspots > .immersive-hotspot:active,
+.destination-hotspots > .immersive-hotspot:focus-visible {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.destination-hotspots > .immersive-hotspot:not(.hotspot-plaza):focus-visible {
+  outline: 2px solid #f5b84e;
+  outline-offset: 2px;
+}
+.destination-hotspots > .hotspot-plaza:focus-visible .plaza-destination-plaque {
+  outline: 2px solid #f5b84e;
+  outline-offset: 2px;
+}
+.destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
