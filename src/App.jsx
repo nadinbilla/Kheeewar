@@ -113,7 +113,7 @@ const roomObjects = {
   ],
   cafe: [
     { id: 'menu', label: 'Menu café', icon: '📋', x: 20, y: 22, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
-    { id: 'coffee', label: 'Kopi', icon: '☕', x: 94, y: 69, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
+    { id: 'coffee', label: 'Kopi', icon: '☕', x: 75.5, y: 74, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
     { id: 'cake', label: 'Kue', icon: '🍰', x: 30, y: 45, arabic: 'هَلْ عِنْدَكُمْ كَعْكٌ؟', meaning: 'Apakah kalian punya kue?' },
     { id: 'bread-shelf', label: 'Roti', icon: '🥖', x: 10, y: 49, arabic: 'هَذِهِ أَرْغِفَةُ خُبْزٍ طَازَجَةٌ', meaning: 'Ini roti-roti yang masih segar.' },
     { id: 'drinks', label: 'Minuman botol', icon: '🧃', x: 18, y: 48, arabic: 'هُنَاكَ مَشْرُوبَاتٌ بَارِدَةٌ عَلَى الرَّفِّ', meaning: 'Ada minuman dingin di rak.' },
@@ -932,9 +932,9 @@ const destinationSeats = {
     { id: 'library-reading-chair', label: 'Kursi baca kanan', x: 67, y: 80, sitX: 68, sitY: 86, hitW: 8, hitH: 10, facing: 'right' }
   ],
   cafe: [
-    { id: 'cafe-seat-back', label: 'Booth café belakang', x: 78, y: 58, sitX: 79, sitY: 65, hitW: 8, hitH: 10, facing: 'left' },
-    { id: 'cafe-seat-middle', label: 'Booth café tengah', x: 83, y: 70, sitX: 84, sitY: 76, hitW: 8, hitH: 10, facing: 'left' },
-    { id: 'cafe-seat-front', label: 'Booth café depan', x: 89, y: 82, sitX: 89, sitY: 87, hitW: 8, hitH: 10, facing: 'left' }
+    { id: 'cafe-seat-middle', label: 'Sofa kiri meja depan', x: 60.4, y: 83.5, sitX: 63.2, sitY: 91.8, hitW: 6, hitH: 7, facing: 'right' },
+    { id: 'cafe-seat-front', label: 'Sofa kanan meja depan', x: 94.1, y: 83.5, sitX: 90.1, sitY: 91.8, hitW: 6, hitH: 7, facing: 'left' },
+    { id: 'cafe-seat-back', label: 'Sofa meja belakang', x: 68.5, y: 54.8, sitX: 69.7, sitY: 65.5, hitW: 6, hitH: 7, facing: 'right' }
   ],
   lounge: [
     { id: 'lounge-left', label: 'Sofa kiri', x: 17, y: 68, sitX: 17, sitY: 74, hitW: 8, hitH: 10, facing: 'right' },
@@ -1100,6 +1100,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
     let nextX = current.x;
     let nextY = current.y;
     let facing = current.facing;
+    if (place.id === 'cafe' && current.seatId) { nextX = 50; nextY = current.seatId === 'cafe-seat-back' ? 73 : 88; }
     if (direction === 'left') { nextX -= stepX; facing = 'left'; }
     if (direction === 'right') { nextX += stepX; facing = 'right'; }
     if (direction === 'up') { nextY -= stepY; facing = 'back'; }
@@ -1135,7 +1136,9 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
   }
 
   function standUp() {
-    syncPlayerPosition({ ...playerPositionRef.current, y: Math.min(92, playerPositionRef.current.y + 2.5), seatId: null, moving: false });
+    const current = playerPositionRef.current;
+    const exit = place.id === 'cafe' && current.seatId ? { x: 50, y: current.seatId === 'cafe-seat-back' ? 73 : 88, facing: 'front' } : { y: Math.min(92, current.y + 2.5) };
+    syncPlayerPosition({ ...current, ...exit, seatId: null, moving: false });
     setToast('Kamu berdiri dari kursi.');
     window.setTimeout(() => setToast(''), 2000);
   }
@@ -1641,6 +1644,9 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
               );
             })}
             {isStudyHall && [...seatedIds].filter(id => studyChairMasks[id]).map(id => <img key={id} src={destinationBackgrounds.study} className="study-seat-foreground" alt="" aria-hidden="true" style={{clipPath:studyChairMasks[id]}} />)}
+            {place.id === 'cafe' && seatedIds.has('cafe-seat-back') && <img src={destinationBackgrounds.cafe} className="study-seat-foreground cafe-back-mask" alt="" aria-hidden="true" />}
+            {place.id === 'cafe' && (seatedIds.has('cafe-seat-middle') || seatedIds.has('cafe-seat-front')) && <img src={destinationBackgrounds.cafe} className="study-seat-foreground cafe-front-mask" alt="" aria-hidden="true" />}
+
           </div>
           <div className="study-move-pad" aria-label="Kontrol gerak avatar">
             <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>
