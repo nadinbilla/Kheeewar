@@ -1,0 +1,88 @@
+/* Kheewar V13 — game HUD. Loaded after styles.css; no changes to account or game logic. */
+.immersive-scene { container-type: inline-size; }
+.immersive-scene .immersive-sidebar {
+  position:absolute; z-index:9; left:1.05%; top:18.7%; width:7.72%; height:57.1%;
+  display:grid; grid-template-rows:repeat(5,minmax(0,1fr)); gap:1.5%; padding:3.2% 0 2%;
+  padding: .48cqw .42cqw; box-sizing:border-box;
+  border:1px solid #eacda5; border-radius:1.75cqw;
+  background:linear-gradient(155deg,#fff1dc,#f8e3ca 52%,#fff0da);
+  box-shadow:inset 0 0 0 .14cqw #fff9e8,0 .14cqw .4cqw #6b432e55;
+}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot {
+  position:relative; inset:auto; width:100%; height:100%; min-width:0; min-height:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15cqw;
+  padding:.1cqw .15cqw .25cqw; margin:0; border:1px solid #e4c5a3; outline:none;
+  border-radius:1cqw; background:linear-gradient(160deg,#fff9eb,#f3d4b5);
+  box-shadow:inset 0 .12cqw .2cqw #fff9,0 .18cqw 0 #d5a77e,0 .28cqw .45cqw #66422922;
+  color:#65432d; cursor:pointer; transform:none; transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot::before {
+  content:''; display:block; width:65%; height:63%; flex:none; background:var(--kh-icon) center / contain no-repeat;
+  filter:drop-shadow(0 .14cqw .12cqw #754c3244); pointer-events:none;
+}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot::after {
+  content:var(--kh-name); display:block; color:inherit; font-size:clamp(5px,1.02cqw,18px); font-weight:900;
+  line-height:1.1; white-space:nowrap; pointer-events:none;
+}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot:hover,
+.immersive-scene .immersive-sidebar > button.immersive-hotspot:focus-visible {
+  transform:translateY(-.15cqw) scale(1.035); filter:brightness(1.06); border-color:#d9a45b;
+  box-shadow:inset 0 .12cqw .2cqw #fff9,0 .2cqw 0 #c38c59,0 0 .45cqw #ffcf75aa;
+}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot:active {transform:translateY(.13cqw) scale(.98);filter:brightness(.98);}
+.immersive-scene .immersive-sidebar > button.immersive-hotspot.side-home { background:linear-gradient(160deg,#fff9eb,#f3d4b5); }
+.immersive-scene .immersive-sidebar .hotspot-alert-dot {z-index:2;top:4%;right:5%;width:clamp(6px,.95cqw,16px);height:clamp(6px,.95cqw,16px);border-color:#fff3df;}
+/* Actual balance values remain in the existing React spans. Both full currency bars open the existing store. */
+.immersive-scene > .immersive-hotspot.coins-hotspot,
+.immersive-scene > .immersive-hotspot.gems-hotspot {
+  z-index:8; top:2.1%; width:12.35%; height:6.5%; border:1px solid #c48c56; border-radius:999px;
+  background:linear-gradient(180deg,#8d634a,#604131); box-shadow:inset 0 .1cqw .24cqw #f4bf8b66,0 .2cqw .4cqw #3b261f55;
+  outline:none; transform:none; transition:filter .16s,box-shadow .16s; -webkit-tap-highlight-color:transparent;
+}
+.immersive-scene > .immersive-hotspot.coins-hotspot {left:64.05%;}
+.immersive-scene > .immersive-hotspot.gems-hotspot {left:77.05%;width:11.65%;}
+.immersive-scene > .immersive-hotspot.coins-hotspot::before,
+.immersive-scene > .immersive-hotspot.gems-hotspot::before {
+  content:''; position:absolute; left:-.18cqw; top:50%; transform:translateY(-50%); width:3.25cqw; height:3.25cqw;
+  background:var(--kh-icon) center / contain no-repeat; filter:drop-shadow(0 .12cqw .1cqw #3d281a77);pointer-events:none;
+}
+.immersive-scene > .immersive-hotspot.coins-hotspot::after,
+.immersive-scene > .immersive-hotspot.gems-hotspot::after {
+  content:'+'; position:absolute; right:1%; top:50%; transform:translateY(-50%); display:grid; place-items:center;
+  width:2.65cqw; height:2.65cqw; border-radius:.9cqw; color:white; font-size:2.05cqw; font-weight:900; line-height:1;
+  background:linear-gradient(145deg,#ff9ec8,#d64b8a); box-shadow:inset 0 .13cqw .2cqw #fff8,0 .2cqw 0 #a33a6a;pointer-events:none;
+}
+.immersive-scene > .v6-hud-balance {z-index:9;top:2.1%;height:6.5%;background:none;box-shadow:none;font-size:clamp(6px,1.38cqw,24px);pointer-events:none;}
+.immersive-scene > .v6-hud-balance.coins {left:67.4%;width:6.1%;}
+.immersive-scene > .v6-hud-balance.gems {left:80.2%;width:5.7%;}
+.immersive-scene > .immersive-hotspot.notifications-hotspot,
+.immersive-scene > .immersive-hotspot.settings-hotspot {
+  z-index:8; top:1.65%; width:4.35%; height:7.75%; border:1px solid #f4d2a0; border-radius:50%; outline:none;
+  background:var(--kh-bg); box-shadow:inset 0 .16cqw .25cqw #fff7,0 .2cqw 0 #513b2e77,0 .23cqw .5cqw #302b2466;
+  transform:none; transition:transform .16s,filter .16s,box-shadow .16s; -webkit-tap-highlight-color:transparent;
+}
+.immersive-scene > .immersive-hotspot.notifications-hotspot {left:89.6%; --kh-bg:radial-gradient(circle at 32% 20%,#91c8f2,#3a78bb 65%,#24518d);}
+.immersive-scene > .immersive-hotspot.settings-hotspot {left:94.1%; --kh-bg:radial-gradient(circle at 32% 20%,#c8956b,#94603e 70%,#66452f);}
+.immersive-scene > .immersive-hotspot.notifications-hotspot::before,
+.immersive-scene > .immersive-hotspot.settings-hotspot::before {content:'';position:absolute;inset:17%;background:var(--kh-icon) center / contain no-repeat;pointer-events:none;}
+.immersive-scene > .immersive-hotspot.notifications-hotspot .hotspot-alert-dot {right:1%;top:1%;z-index:2;border-color:#fff3df;}
+.immersive-scene > .immersive-hotspot:is(.coins-hotspot,.gems-hotspot,.notifications-hotspot,.settings-hotspot):hover,
+.immersive-scene > .immersive-hotspot:is(.coins-hotspot,.gems-hotspot,.notifications-hotspot,.settings-hotspot):focus-visible {filter:brightness(1.12);border-color:#efb95e;box-shadow:inset 0 .15cqw .2cqw #fff6,0 0 .45cqw #ffd68c;outline:none;}
+.immersive-scene > .immersive-hotspot:is(.notifications-hotspot,.settings-hotspot):hover {transform:translateY(-.13cqw) scale(1.04);}
+.immersive-scene > .immersive-hotspot:is(.coins-hotspot,.gems-hotspot,.notifications-hotspot,.settings-hotspot):active {filter:brightness(.97);transform:scale(.98);}
+/* No transparent white rectangle on destination selection or other map hit areas. */
+.immersive-scene .destination-hotspots > .immersive-hotspot:is(:hover,:active,:focus-visible),
+.immersive-scene > .choose-destination-hotspot:is(:hover,:active,:focus-visible) {border:0;background:transparent;outline:none;box-shadow:none;transform:none;}
+.immersive-scene .destination-hotspots > .immersive-hotspot:focus-visible {filter:drop-shadow(0 0 2px #efb95e);}
+.immersive-scene > .choose-destination-hotspot:focus-visible {outline:2px solid #edb34f;outline-offset:-4px;border-radius:999px;}
+@media(prefers-reduced-motion:reduce){.immersive-scene .immersive-hotspot{transition:none!important;}}
+.immersive-scene .immersive-sidebar > .side-home { --kh-name:"Beranda"; --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M7%2023%2024%208l17%2015v19H7Z%22%20fill%3D%22%23fff0cd%22%20stroke%3D%22%23ad7855%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2023%2024%205l21%2018-4%205L24%2014%207%2028Z%22%20fill%3D%22%23e88a9b%22%20stroke%3D%22%23a75365%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2228%22%20width%3D%229%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%23a66b46%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2227%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%238cd1d9%22%2F%3E%3Cpath%20d%3D%22M33%2027h6v8h-6z%22%20fill%3D%22%238cd1d9%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene .immersive-sidebar > .side-missions { --kh-name:"Misi"; --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M24%2012C17%206%209%207%204%2010v28c8-4%2014-3%2020%203%206-6%2012-7%2020-3V10c-5-3-13-4-20%202Z%22%20fill%3D%22%23559bdd%22%20stroke%3D%22%2337658f%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M24%2013v27M10%2016c5-1%208%200%2010%202m-10%207c5-1%208%200%2010%202m8-9c4-2%207-3%2011-2m-11%2011c4-2%207-3%2011-2%22%20fill%3D%22none%22%20stroke%3D%22%23def1ff%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene .immersive-sidebar > .side-store { --kh-name:"Toko"; --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%228%22%20y%3D%2217%22%20width%3D%2232%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22%23f6dfac%22%20stroke%3D%22%23a66e4d%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2229%22%20width%3D%229%22%20height%3D%2214%22%20rx%3D%221%22%20fill%3D%22%23507864%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2229%22%20width%3D%2210%22%20height%3D%229%22%20rx%3D%221%22%20fill%3D%22%23a8d9df%22%2F%3E%3Cpath%20d%3D%22M7%208h34l5%2015H2Z%22%20fill%3D%22%23f5ead2%22%20stroke%3D%22%23aa5b46%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M8%209h7l-2%2013H3Zm13%200h7v13h-9Zm13%200h7l5%2013h-10Z%22%20fill%3D%22%23e97368%22%2F%3E%3Cpath%20d%3D%22M3%2023q5%207%2011%200%205%207%2010%200%205%207%2011%200%205%207%2010%200%22%20fill%3D%22%23fff3df%22%20stroke%3D%22%23c27d63%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene .immersive-sidebar > .side-ranking { --kh-name:"Peringkat"; --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M12%2010H4v7c0%208%207%2010%2013%2010m19-17h8v7c0%208-7%2010-13%2010%22%20fill%3D%22none%22%20stroke%3D%22%23c88a26%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%207h24v13c0%2010-6%2015-12%2015S12%2030%2012%2020Z%22%20fill%3D%22%23ffc858%22%20stroke%3D%22%23b77b21%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M24%2034v7m-10%202h20%22%20stroke%3D%22%23b77b21%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m24%2012%203%206%207%201-5%205%201%207-6-3-6%203%201-7-5-5%207-1Z%22%20fill%3D%22%23fff4bf%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene .immersive-sidebar > .side-inventory { --kh-name:"Inventori"; --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M19%2012V8q5-8%2010%200v4%22%20fill%3D%22none%22%20stroke%3D%22%2377528b%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2220%22%20width%3D%227%22%20height%3D%2219%22%20rx%3D%223%22%20fill%3D%22%239161ae%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2220%22%20width%3D%227%22%20height%3D%2219%22%20rx%3D%223%22%20fill%3D%22%239161ae%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%229%22%20width%3D%2228%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%23c18bda%22%20stroke%3D%22%2377528b%22%20stroke-width%3D%222.3%22%2F%3E%3Cpath%20d%3D%22M12%2020q12%207%2024%200%22%20stroke%3D%22%23f2c9fa%22%20stroke-width%3D%222%22%20fill%3D%22none%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2227%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22%23e9a5cb%22%20stroke%3D%22%23986390%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M18%2030h12%22%20stroke%3D%22%23fff1d4%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene > .coins-hotspot { --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2221%22%20fill%3D%22%23eaa62d%22%20stroke%3D%22%23ae711f%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2216%22%20fill%3D%22%23ffc956%22%20stroke%3D%22%23ffe8a5%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M19%2031V17l-3%203m10%2011V17m7%2014V17%22%20fill%3D%22none%22%20stroke%3D%22%23bb7a1f%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene > .gems-hotspot { --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22m11%206%2026%200%2010%2014-23%2026L1%2020Z%22%20fill%3D%22%23c36de6%22%20stroke%3D%22%237c3eaa%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%206%2016%2020%201%2020m36-14-5%2014h15M16%2020l8%2026%208-26M11%206h26L24%2020Z%22%20fill%3D%22%23f1b1ff%22%20stroke%3D%22%239f53c2%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22m16%2020%208%2026-23-26Z%22%20fill%3D%22%23a65ed0%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene > .notifications-hotspot { --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M10%2034c5-5%205-8%205-16%200-6%204-10%209-10s9%204%209%2010c0%208%200%2011%205%2016H10Z%22%20fill%3D%22%23d5f5ff%22%20stroke%3D%22%2380c4ef%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2038q4%208%208%200%22%20fill%3D%22%23e6f8ff%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%226%22%20r%3D%223%22%20fill%3D%22%23e6f8ff%22%2F%3E%3C%2Fsvg%3E"); }
+.immersive-scene > .settings-hotspot { --kh-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22m20%205%208%200%202%206%205%203%206-1%204%207-4%205v5l4%205-4%207-6-1-5%203-2%205h-8l-2-5-5-3-6%201-4-7%204-5v-5l-4-5%204-7%206%201%205-3Z%22%20transform%3D%22translate%283%200%29%20scale%28.88%29%22%20fill%3D%22%23ffebca%22%20stroke%3D%22%23c99c65%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%238c5e43%22%20stroke%3D%22%23fff6dc%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
