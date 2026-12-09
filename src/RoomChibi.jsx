@@ -49,22 +49,26 @@ function TurnedAvatar({profile, facing, seated}) {
 // Plaza-only poses: bent knees, feet below the seat and a three-quarter head.
 const plazaSeatIds = ['plaza-bench-left','plaza-bench-back','plaza-bench-right'];
 const cafeSeatIds = ['cafe-seat-middle','cafe-seat-front','cafe-seat-back'];
+const cozySeatIds = ['home-sofa-left', 'home-sofa-right', 'library-reading-left', 'library-reading-chair', 'garden-bench-left', 'garden-bench-right'];
 function PlazaSeatedAvatar({profile, seatId}) {
- const p=normalizeStyle(profile), girl=p.avatar==='akhwat', mirror=seatId==='plaza-bench-right'||seatId==='cafe-seat-front';
+ const p=normalizeStyle(profile), girl=p.avatar==='akhwat', mirror=seatId==='plaza-bench-right'||seatId==='cafe-seat-front'||seatId==='library-reading-chair'||seatId.startsWith('garden-bench-');
  const cafe=cafeSeatIds.includes(seatId);
+ const cozy=cozySeatIds.includes(seatId);
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
  const f=n=>`url(#${id}-${n})`, c=p.shirtColor, h=p.hijabColor, t=p.pantsColor, s=p.shoeColor;
  const family=accessoryFamily(p.accessory), long=['tunic','peplum'].includes(p.shirtModel), wide=['wide','culotte'].includes(p.pantsModel);
  const outline=tint(h,-.40), seam=tint(c,-.28), pantLine=tint(t,-.30);
- return <svg className="v11-direction-art plaza-sitting-art" viewBox={cafe?"0 -65 260 375":"0 0 260 310"} role="img" aria-label="Avatar duduk serong">
+ return <svg className="v11-direction-art plaza-sitting-art" viewBox={cafe?"0 -65 260 375":cozy?"0 0 260 340":"0 0 260 310"} role="img" aria-label="Avatar duduk serong">
   <defs>{[['shirt',c],['hijab',h],['pants',t],['shoe',s]].map(([n,col])=><linearGradient key={n} id={`${id}-${n}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={tint(col,.23)}/><stop offset=".6" stopColor={col}/><stop offset="1" stopColor={tint(col,-.25)}/></linearGradient>)}<linearGradient id={`${id}-skin`} x2=".85" y2="1"><stop stopColor="#ffd9bd"/><stop offset="1" stopColor="#f3a987"/></linearGradient></defs>
   <g transform={mirror?'translate(260 0) scale(-1 1)':undefined} strokeLinejoin="round" strokeLinecap="round">
    {/* Far leg first, with the thigh extending forward and the shin dropping down. */}
+   <g transform={cozy?"translate(0 -66) scale(1 1.3)":undefined}>
    <path d="M104 215Q130 210 157 221L190 237Q197 243 198 258L204 282Q194 291 178 285L166 256L118 247Z" fill={tint(t,-.19)} stroke={pantLine} strokeWidth="2"/>
    <path d="M178 279Q190 284 204 279L216 290Q220 299 208 302L182 301Q176 298 178 279Z" fill={f('shoe')} stroke={tint(s,-.25)} strokeWidth="2"/><path d="M181 297Q195 302 213 296" stroke="#eee9e7" strokeWidth="3" fill="none"/>
    <path d={`M85 220Q112 215 137 226L176 243Q184 249 184 263L${wide?195:188} 291Q171 301 155 290L145 267Q123 263 100 254Q83 249 85 220Z`} fill={f('pants')} stroke={pantLine} strokeWidth="2"/>
    <path d="M155 287Q173 293 188 287L204 299Q210 307 194 309L158 308Q151 305 155 287Z" fill={f('shoe')} stroke={tint(s,-.25)} strokeWidth="2"/><path d="M158 304Q179 310 201 304" fill="none" stroke="#eee9e7" strokeWidth="3"/>
    {p.pantsModel==='cargo'&&<path d="M117 239l24 8-4 16-24-7Z" fill={tint(t,.17)} stroke={pantLine} strokeWidth="1.5"/>}
+   </g>
    <g transform={cafe?"translate(0 -175) scale(1 1.74)":undefined}>
    <path d={`M84 158Q112 150 145 161Q164 179 158 200L${long?174:150} 235Q137 252 99 243Q80 237 77 220L75 190Z`} fill={f('shirt')} stroke={seam} strokeWidth="2.2"/>
    {['stripe','sport','varsity','midnight'].includes(p.shirtModel)&&<path d="M89 197l58 9m-58 9 60 9" stroke={tint(c,.42)} strokeWidth="6"/>}
@@ -82,6 +86,7 @@ function PlazaSeatedAvatar({profile, seatId}) {
    <path d="M87 168Q73 173 77 191L92 220Q101 231 123 231L153 225 151 211 118 216 103 185Q99 170 87 168Z" fill={f('shirt')} stroke={seam} strokeWidth="2"/>
    <path d="M148 212Q158 208 165 212L174 219Q177 225 166 230L150 229Q145 224 148 212Z" fill={f('skin')} stroke="#d19a7c" strokeWidth="1.2"/><path d="M160 216l9 5m-11-1 8 5" stroke="#d19a7c" strokeWidth="1" fill="none"/>
    </g>
+   {seatId.startsWith('library-reading-') && <g transform="translate(125 197) rotate(8)"><path d="M0 0Q17 -8 30 0Q43 -8 59 -2L56 26Q42 21 30 29Q15 21 0 24Z" fill="#77528d" stroke="#5b3a69" strokeWidth="2"/><path d="M3 0Q17 -5 30 3Q43 -5 56 -2L54 21Q42 17 30 25Q17 18 3 22Z" fill="#fff5df" stroke="#c7aa88" strokeWidth="1.1"/><path d="M30 3v22M8 5l15 3m-15 3 15 3m-15 3 15 3m12-11 15-4m-15 10 15-4m-15 10 15-4" fill="none" stroke="#b6a58d" strokeWidth="1.1" strokeLinecap="round"/></g>}
    {/* Rounded head, two visible eyes, off-centre face opening for a three-quarter view. */}
    <g transform={cafe?"translate(0 -65)":undefined}>
    {girl?<>
@@ -144,11 +149,32 @@ const roomStyle=`
 .room-page .scene-cafe .study-move-pad,.room-page .chat-visible .scene-cafe .study-move-pad{right:43%!important;}
 .room-page .scene-cafe .classroom-seat-hotspot.selected{opacity:.75;}
 
+
+/* Home, library, garden: a true seated drawing with chair-specific scale. */
+.room-page .destination-immersive-stage .study-person:has(.cozy-seat-pose){transform:translate(-50%,-100%)!important;transition:none!important;min-width:0!important;max-width:none!important;}
+.room-page .room-chibi.cozy-seat-pose{aspect-ratio:260/340!important;margin:0!important;}
+.room-page .cozy-seat-pose .chibi-shadow{display:none!important;}
+.room-page .cozy-seat-pose .v11-avatar-motion{filter:drop-shadow(0 1px 1px #492b2135);}
+.room-page .scene-home .study-person:has([data-cozy-seat="home-sofa-left"]){width:14.5%!important;}
+.room-page .scene-home .study-person:has([data-cozy-seat="home-sofa-right"]){width:14.0%!important;}
+.room-page .scene-home .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
+.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-left"]){width:15.0%!important;}
+.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-chair"]){width:15.0%!important;}
+.room-page .scene-library .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
+.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-left"]){width:13.0%!important;}
+.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-right"]){width:13.0%!important;}
+.room-page .scene-garden .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
+.room-page .scene-home .classroom-tools-bar{left:40%!important;bottom:7%!important;max-width:38%!important;}
+.room-page .scene-garden .study-move-pad,.room-page .chat-visible .scene-garden .study-move-pad{right:3%!important;bottom:7%!important;}
+.room-page .scene-library .classroom-tools-bar{left:2%!important;bottom:7%!important;}
+
 `;
 export default function RoomChibi({profile,position={},fallback}) {
  const facing=['front','left','right','back'].includes(position.facing)?position.facing:'front', seated=Boolean(position.seatId);
  const cafePose=seated&&cafeSeatIds.includes(position.seatId);
  if(cafePose) return <div className="room-chibi v11-chibi cafe-seat-pose" data-cafe-seat={position.seatId} data-seated="true" data-moving="false"><style>{roomStyle}</style><div className="v11-avatar-motion"><PlazaSeatedAvatar profile={profile} seatId={position.seatId}/></div></div>;
+ const cozyPose=seated&&cozySeatIds.includes(position.seatId);
+ if(cozyPose) return <div className="room-chibi v11-chibi cozy-seat-pose" data-cozy-seat={position.seatId} data-seated="true" data-moving="false"><style>{roomStyle}</style><div className="v11-avatar-motion"><PlazaSeatedAvatar profile={profile} seatId={position.seatId}/></div></div>;
  const plazaPose=seated&&plazaSeatIds.includes(position.seatId);
  if(plazaPose) return <div className="room-chibi v11-chibi plaza-seat-pose" data-plaza-seat={position.seatId} data-seated="true" data-moving="false"><style>{roomStyle}</style><div className="v11-avatar-motion"><PlazaSeatedAvatar profile={profile} seatId={position.seatId}/></div></div>;
  return <div className="room-chibi v11-chibi" data-facing={facing} data-seated={seated} data-moving={Boolean(position.moving&&!seated)}><style>{roomStyle}</style><span className="chibi-shadow"/><div className="v11-avatar-motion">{facing==='front'?cloneElement(fallback,{size:'v11-room-avatar',className:'v11-shared-avatar',seated}):<TurnedAvatar profile={profile} facing={facing} seated={seated}/>}</div></div>;

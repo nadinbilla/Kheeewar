@@ -93,24 +93,24 @@ const destinationBackgrounds = Object.fromEntries(['home','library','cafe','loun
 
 const roomObjects = {
   home: [
-    { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 79, y: 56, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
-    { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 22, y: 67, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
-    { id: 'plant', label: 'Tanaman', icon: '🪴', x: 91, y: 65, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
-    { id: 'television', label: 'Televisi', icon: '📺', x: 48, y: 46, arabic: 'أُشَاهِدُ التِّلْفَازَ فِي الْمَسَاءِ', meaning: 'Saya menonton televisi pada sore hari.' },
-    { id: 'window', label: 'Jendela', icon: '🪟', x: 13, y: 36, arabic: 'أَفْتَحُ النَّافِذَةَ لِيَدْخُلَ الْهَوَاءُ', meaning: 'Saya membuka jendela agar udara masuk.' },
-    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 79, y: 13, arabic: 'السَّاعَةُ عَلَى الْحَائِطِ', meaning: 'Jam itu ada di dinding.' },
-    { id: 'bookshelf', label: 'Rak buku', icon: '📚', x: 43, y: 18, arabic: 'فَوْقَ الرَّفِّ كُتُبٌ مُفِيدَةٌ', meaning: 'Di rak itu ada buku-buku yang bermanfaat.' },
-    { id: 'table', label: 'Meja', icon: '🪵', x: 37, y: 79, arabic: 'هَذِهِ طَاوِلَةٌ فِي وَسَطِ الْغُرْفَةِ', meaning: 'Ini meja di tengah ruangan.' },
+    { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 82.3, y: 56, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
+    { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 8, y: 66, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
+    { id: 'plant', label: 'Tanaman', icon: '🪴', x: 92.4, y: 65, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
+    { id: 'television', label: 'Televisi', icon: '📺', x: 55.4, y: 46, arabic: 'أُشَاهِدُ التِّلْفَازَ فِي الْمَسَاءِ', meaning: 'Saya menonton televisi pada sore hari.' },
+    { id: 'window', label: 'Jendela', icon: '🪟', x: 15.8, y: 36, arabic: 'أَفْتَحُ النَّافِذَةَ لِيَدْخُلَ الْهَوَاءُ', meaning: 'Saya membuka jendela agar udara masuk.' },
+    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 82.3, y: 13, arabic: 'السَّاعَةُ عَلَى الْحَائِطِ', meaning: 'Jam itu ada di dinding.' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '📚', x: 50.8, y: 18, arabic: 'فَوْقَ الرَّفِّ كُتُبٌ مُفِيدَةٌ', meaning: 'Di rak itu ada buku-buku yang bermanfaat.' },
+    { id: 'table', label: 'Meja', icon: '🪵', x: 48, y: 83, arabic: 'هَذِهِ طَاوِلَةٌ فِي وَسَطِ الْغُرْفَةِ', meaning: 'Ini meja di tengah ruangan.' },
   ],
   library: [
-    { id: 'books', label: 'Rak buku', icon: '📚', x: 12, y: 44, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
-    { id: 'table', label: 'Meja baca', icon: '📖', x: 77, y: 77, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
-    { id: 'globe', label: 'Buku geografi', icon: '📚', x: 50, y: 49, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
-    { id: 'right-shelf', label: 'Rak kanan', icon: '📚', x: 87, y: 45, arabic: 'هُنَاكَ كُتُبٌ كَثِيرَةٌ عَلَى الرَّفِّ الْأَيْمَنِ', meaning: 'Ada banyak buku di rak sebelah kanan.' },
-    { id: 'chair', label: 'Kursi baca', icon: '🪑', x: 63, y: 72, arabic: 'هَذَا كُرْسِيٌّ مُرِيحٌ لِلْقِرَاءَةِ', meaning: 'Ini kursi yang nyaman untuk membaca.' },
-    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 50, y: 19, arabic: 'تَدْخُلُ أَشِعَّةُ الشَّمْسِ مِنَ النَّافِذَةِ', meaning: 'Sinar matahari masuk dari jendela.' },
-    { id: 'lamp', label: 'Lampu dinding', icon: '💡', x: 23, y: 47, arabic: 'الْمِصْبَاحُ يُنِيرُ الْمَكَانَ', meaning: 'Lampu itu menerangi tempat ini.' },
-    { id: 'plant', label: 'Tanaman pojok', icon: '🪴', x: 92, y: 70, arabic: 'فِي الزَّاوِيَةِ نَبَاتَةٌ خَضْرَاءُ', meaning: 'Di sudut ada tanaman hijau.' },
+    { id: 'books', label: 'Rak buku', icon: '📚', x: 11, y: 38, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
+    { id: 'table', label: 'Meja baca', icon: '📖', x: 50, y: 79, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
+    { id: 'globe', label: 'Buku geografi', icon: '📚', x: 50, y: 48, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
+    { id: 'right-shelf', label: 'Rak kanan', icon: '📚', x: 88, y: 40, arabic: 'هُنَاكَ كُتُبٌ كَثِيرَةٌ عَلَى الرَّفِّ الْأَيْمَنِ', meaning: 'Ada banyak buku di rak sebelah kanan.' },
+    { id: 'chair', label: 'Kursi baca', icon: '🪑', x: 20, y: 64, arabic: 'هَذَا كُرْسِيٌّ مُرِيحٌ لِلْقِرَاءَةِ', meaning: 'Ini kursi yang nyaman untuk membaca.' },
+    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 50, y: 20, arabic: 'تَدْخُلُ أَشِعَّةُ الشَّمْسِ مِنَ النَّافِذَةِ', meaning: 'Sinar matahari masuk dari jendela.' },
+    { id: 'lamp', label: 'Lampu dinding', icon: '💡', x: 23, y: 43, arabic: 'الْمِصْبَاحُ يُنِيرُ الْمَكَانَ', meaning: 'Lampu itu menerangi tempat ini.' },
+    { id: 'plant', label: 'Tanaman pojok', icon: '🪴', x: 93, y: 68, arabic: 'فِي الزَّاوِيَةِ نَبَاتَةٌ خَضْرَاءُ', meaning: 'Di sudut ada tanaman hijau.' },
   ],
   cafe: [
     { id: 'menu', label: 'Menu café', icon: '📋', x: 20, y: 22, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
@@ -153,14 +153,14 @@ const roomObjects = {
     { id: 'seller-table', label: 'Meja penjual', icon: '🧺', x: 78, y: 45, arabic: 'يَقِفُ الْبَائِعُ خَلْفَ الطَّاوِلَةِ', meaning: 'Penjual berdiri di belakang meja.' },
   ],
   garden: [
-    { id: 'flowers', label: 'Bunga', icon: '🌷', x: 27, y: 61, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
-    { id: 'tree', label: 'Pohon', icon: '🌳', x: 91, y: 18, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
-    { id: 'bench', label: 'Bangku', icon: '🪑', x: 72, y: 46, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
-    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 24, y: 45, arabic: 'فِي الْحَدِيقَةِ نَافُورَةٌ جَمِيلَةٌ', meaning: 'Di taman ada air mancur yang indah.' },
-    { id: 'arch', label: 'Gerbang tanaman', icon: '🌿', x: 49, y: 27, arabic: 'تَحْتَ الْقَوْسِ مَمَرٌّ أَخْضَرُ', meaning: 'Di bawah lengkungan ada jalan hijau.' },
-    { id: 'lamp', label: 'Lampu taman', icon: '🏮', x: 57, y: 29, arabic: 'الْمِصْبَاحُ يَقِفُ قُرْبَ الْمَمَرِّ', meaning: 'Lampu itu berdiri di dekat jalan.' },
-    { id: 'hedge', label: 'Pagar semak', icon: '🌳', x: 73, y: 41, arabic: 'السِّيَاجُ الْأَخْضَرُ مُرَتَّبٌ جِدًّا', meaning: 'Pagar hijau itu sangat rapi.' },
-    { id: 'path', label: 'Jalan setapak', icon: '🛤️', x: 82, y: 76, arabic: 'أَمْشِي فِي الْمَمَرِّ بِهُدُوءٍ', meaning: 'Saya berjalan di jalan setapak dengan tenang.' },
+    { id: 'flowers', label: 'Bunga', icon: '🌷', x: 25.5, y: 61, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
+    { id: 'tree', label: 'Pohon', icon: '🌳', x: 94.9, y: 18, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
+    { id: 'bench', label: 'Bangku', icon: '🪑', x: 91, y: 46, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
+    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 22.7, y: 45, arabic: 'فِي الْحَدِيقَةِ نَافُورَةٌ جَمِيلَةٌ', meaning: 'Di taman ada air mancur yang indah.' },
+    { id: 'arch', label: 'Gerbang tanaman', icon: '🌿', x: 46.3, y: 27, arabic: 'تَحْتَ الْقَوْسِ مَمَرٌّ أَخْضَرُ', meaning: 'Di bawah lengkungan ada jalan hijau.' },
+    { id: 'lamp', label: 'Lampu taman', icon: '🏮', x: 53.6, y: 29, arabic: 'الْمِصْبَاحُ يَقِفُ قُرْبَ الْمَمَرِّ', meaning: 'Lampu itu berdiri di dekat jalan.' },
+    { id: 'hedge', label: 'Pagar semak', icon: '🌳', x: 63, y: 30, arabic: 'السِّيَاجُ الْأَخْضَرُ مُرَتَّبٌ جِدًّا', meaning: 'Pagar hijau itu sangat rapi.' },
+    { id: 'path', label: 'Jalan setapak', icon: '🛤️', x: 60, y: 80, arabic: 'أَمْشِي فِي الْمَمَرِّ بِهُدُوءٍ', meaning: 'Saya berjalan di jalan setapak dengan tenang.' },
   ],
   study: [
     { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 21, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
@@ -923,14 +923,12 @@ const classroomSeats = [
 ];
 const destinationSeats = {
   home: [
-    { id: 'home-sofa-left', label: 'Sofa kiri', x: 12, y: 73, sitX: 13, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'home-sofa-center', label: 'Sofa tengah', x: 19, y: 74, sitX: 20, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'home-sofa-right', label: 'Sofa kanan', x: 26, y: 73, sitX: 26, sitY: 79, hitW: 8, hitH: 10, facing: 'front' }
+    { id: 'home-sofa-left', label: 'Sofa kiri', x: 20, y: 77, sitX: 22.5, sitY: 86.8, hitW: 6, hitH: 7, facing: 'right', exitX: 47, exitY: 91 },
+    { id: 'home-sofa-right', label: 'Sofa kanan', x: 35, y: 72, sitX: 35.8, sitY: 82.8, hitW: 6, hitH: 7, facing: 'right', exitX: 52, exitY: 89 }
   ],
   library: [
-    { id: 'library-reading-left', label: 'Area baca kiri', x: 44, y: 86, sitX: 44, sitY: 91, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'library-reading-center', label: 'Kursi baca tengah', x: 56, y: 86, sitX: 56, sitY: 91, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'library-reading-chair', label: 'Kursi baca kanan', x: 67, y: 80, sitX: 68, sitY: 86, hitW: 8, hitH: 10, facing: 'right' }
+    { id: 'library-reading-left', label: 'Kursi baca kiri', x: 29, y: 77, sitX: 29.4, sitY: 89.2, hitW: 6, hitH: 7, facing: 'right', exitX: 42, exitY: 92 },
+    { id: 'library-reading-chair', label: 'Kursi baca kanan', x: 70, y: 77, sitX: 70.6, sitY: 89.2, hitW: 6, hitH: 7, facing: 'left', exitX: 59, exitY: 92 }
   ],
   cafe: [
     { id: 'cafe-seat-middle', label: 'Sofa kiri meja depan', x: 60.4, y: 83.5, sitX: 63.2, sitY: 91.8, hitW: 6, hitH: 7, facing: 'right' },
@@ -949,9 +947,8 @@ const destinationSeats = {
   ],
   souq: [],
   garden: [
-    { id: 'garden-bench-left', label: 'Bangku taman kiri', x: 73, y: 65, sitX: 73, sitY: 70, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'garden-bench-center', label: 'Bangku taman tengah', x: 80, y: 63, sitX: 80, sitY: 68, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'garden-bench-right', label: 'Bangku taman kanan', x: 87, y: 65, sitX: 87, sitY: 70, hitW: 8, hitH: 10, facing: 'front' }
+    { id: 'garden-bench-left', label: 'Bangku taman kiri', x: 65, y: 55, sitX: 68.4, sitY: 62.9, hitW: 6, hitH: 7, facing: 'left', exitX: 58, exitY: 73 },
+    { id: 'garden-bench-right', label: 'Bangku taman kanan', x: 81, y: 58, sitX: 80.0, sitY: 64.5, hitW: 6, hitH: 7, facing: 'left', exitX: 77, exitY: 77 }
   ],
 };
 
@@ -1102,6 +1099,8 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
     let nextY = current.y;
     let facing = current.facing;
     if (place.id === 'cafe' && current.seatId) { nextX = 50; nextY = current.seatId === 'cafe-seat-back' ? 73 : 88; }
+    const exitSeat = seats.find(seat => seat.id === current.seatId && seat.exitX != null);
+    if (exitSeat) { nextX = exitSeat.exitX; nextY = exitSeat.exitY; }
     if (direction === 'left') { nextX -= stepX; facing = 'left'; }
     if (direction === 'right') { nextX += stepX; facing = 'right'; }
     if (direction === 'up') { nextY -= stepY; facing = 'back'; }
@@ -1139,7 +1138,8 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
   function standUp() {
     const current = playerPositionRef.current;
     const exit = place.id === 'cafe' && current.seatId ? { x: 50, y: current.seatId === 'cafe-seat-back' ? 73 : 88, facing: 'front' } : { y: Math.min(92, current.y + 2.5) };
-    syncPlayerPosition({ ...current, ...exit, seatId: null, moving: false });
+    const exitSeat = seats.find(seat => seat.id === current.seatId && seat.exitX != null);
+    syncPlayerPosition({ ...current, ...exit, ...(exitSeat ? { x: exitSeat.exitX, y: exitSeat.exitY, facing: 'front' } : {}), seatId: null, moving: false });
     setToast('Kamu berdiri dari kursi.');
     window.setTimeout(() => setToast(''), 2000);
   }
@@ -1591,6 +1591,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
           <div className="scene-scene-title study-scene-title"><span className="scene-live-dot" /> DESTINASI 3D <b>{place.name}</b><em className={`room-live-pill ${connectionStatus}`}>{roomStatusLabel}</em></div>
           <button type="button" className="scene-chat-toggle" onClick={() => setShowChat(v => !v)} aria-expanded={showChat}><Users size={16}/> {showChat ? 'Tutup chat' : 'Teman & chat'} <span>{members.length || 1}</span></button>
           <div className="scene-objects-hint study-scene-hint">{isStudyHall ? '✦ Klik bulatan pink untuk belajar dan dengarkan bacaan Arab' : '✦ Klik bulatan pink untuk belajar dan dengarkan bacaan Arab'}</div>
+
 
           {isStudyHall && <div className="classroom-board-writing" aria-live="polite" dir="auto">{classroomBoardText}</div>}
 
