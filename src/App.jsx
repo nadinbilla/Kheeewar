@@ -811,16 +811,20 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
           <button className="immersive-hotspot hotspot-library" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan" />
           <button className="immersive-hotspot hotspot-cafe" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café" />
           <button className="immersive-hotspot hotspot-lounge" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge" />
-          <button className="immersive-hotspot hotspot-plaza" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza" />
+          <button type="button" className="immersive-hotspot hotspot-plaza" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza">
+            <span className="plaza-destination-plaque">
+              <span className="plaza-destination-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 4v10M16 5C10 5 8 8 8 12M16 5c6 0 8 3 8 7M16 8c-3 0-4 2-4 4m4-4c3 0 4 2 4 4" stroke="#fff8ef" strokeWidth="1.8" strokeLinecap="round"/>
+                  <path d="M8 14h16c-.6 3.6-3.4 5-8 5s-7.4-1.4-8-5ZM14 19h4l1 6h-6l1-6ZM4 25h24c-1 3-5.2 4.5-12 4.5S5 28 4 25Z" fill="#fff4e6" stroke="#fffdf8" strokeWidth="1" strokeLinejoin="round"/>
+                </svg>
+              </span>
+              <strong>Plaza</strong>
+            </span>
+          </button>
           <button className="immersive-hotspot hotspot-souq" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq" />
           <button className="immersive-hotspot hotspot-garden" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman" />
           <button className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
-        </div>
-
-        <div className="map-plaza-label" aria-hidden="true">
-          <span>DESTINASI 3D</span>
-          <strong>Plaza</strong>
-          <small>LIVE</small>
         </div>
 
         <nav className="immersive-sidebar" aria-label="Menu utama">
