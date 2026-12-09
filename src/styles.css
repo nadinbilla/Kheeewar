@@ -1151,70 +1151,68 @@
 }
 .destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
 
-/* Destination plaques: matching the Plaza badge, with a soft lift on hover/tap. */
-.destination-hotspots > .immersive-hotspot {
+/* Clean destination plaques: replace the baked-in labels without touching the other map icons. */
+.destination-hotspots .immersive-hotspot {
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  height: 9%;
+  padding: 0;
   overflow: visible;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none;
-  transform: none !important;
-  -webkit-tap-highlight-color: transparent;
 }
+.hotspot-home { left: 16.3%; top: 21.2%; width: 12.4%; }
+.hotspot-library { left: 34.1%; top: 16.5%; width: 16.8%; }
+.hotspot-cafe { left: 56.4%; top: 21.0%; width: 13.8%; }
+.hotspot-lounge { left: 78.8%; top: 23.0%; width: 14.4%; }
+.hotspot-plaza { left: 43.0%; top: 34.0%; width: 15.8%; height: 9%; }
+.hotspot-souq { left: 10.8%; top: 47.4%; width: 15.8%; }
+.hotspot-garden { left: 27.6%; top: 55.7%; width: 18.0%; }
+.hotspot-study { left: 74.0%; top: 47.4%; width: 18.4%; }
 .destination-plaque {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: .38em;
+  justify-content: flex-start;
+  gap: .36em;
   max-width: 100%;
   white-space: nowrap;
-  padding: .08em .78em .08em .08em;
-  border: .13em solid #ffda99;
-  border-radius: 999px;
-  color: #fffaf1;
-  background: linear-gradient(180deg,#8c5c45 0%,#6b4637 48%,#573a2e 100%);
-  box-shadow: 0 0 .28em .08em #ffdb9c,0 0 .75em #ffd7829c,inset 0 .08em .16em #f8d4aa88,0 .18em .25em #4b2c2255;
-  font-size: clamp(7px,min(1.45vw,2.55vh),23px);
+  box-sizing: border-box;
+  font-size: clamp(7px, min(1.38vw, 2.5vh), 23px);
   font-weight: 900;
   line-height: 1;
+  color: #fffaf1;
+  padding: .08em .72em .08em .08em;
+  border: .13em solid #ffda99;
+  border-radius: 999px;
+  background: linear-gradient(180deg,#8c5c45 0%,#6b4637 48%,#573a2e 100%);
+  box-shadow: 0 0 .28em .08em #ffdb9c, 0 0 .75em #ffd7829c, inset 0 .08em .16em #f8d4aa88, 0 .18em .25em #4b2c2255;
   text-shadow: 0 .08em .12em #38221c;
   pointer-events: none;
-  transition: transform .2s cubic-bezier(.2,.8,.2,1),filter .2s;
+  transition: filter .18s, transform .18s;
 }
-.destination-plaque strong { font: inherit; color: inherit; }
+.destination-plaque strong { display: block; min-width: 0; font: inherit; color: inherit; }
 .destination-plaque-icon {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 2.05em;
-  height: 2.05em;
-  border: .08em solid #f9a1c3;
+  flex: 0 0 2.15em;
+  width: 2.15em;
+  height: 2.15em;
   border-radius: 50%;
+  color: #fff8ef;
   background: radial-gradient(circle at 31% 25%,#ffadd4,#eb78ad 44%,#cf518d 80%,#a94579);
-  box-shadow: inset 0 .12em .18em #fff9,0 .08em .16em #4b2c2255;
-  font-size: 1em;
-  line-height: 1;
+  border: .08em solid #f9a1c3;
+  box-shadow: inset 0 .12em .18em #fff9, 0 .08em .16em #4b2c2255;
 }
-.destination-hotspots > .immersive-hotspot:hover .destination-plaque,
-.destination-hotspots > .immersive-hotspot:focus-visible .destination-plaque,
-.destination-hotspots > .immersive-hotspot:active .destination-plaque,
-.destination-hotspots > .immersive-hotspot:hover .plaza-destination-plaque,
-.destination-hotspots > .immersive-hotspot:focus-visible .plaza-destination-plaque,
-.destination-hotspots > .immersive-hotspot:active .plaza-destination-plaque {
-  filter: brightness(1.14) saturate(1.08);
-  transform: translateY(-4px) scale(1.07);
+.destination-plaque-icon svg { width: 1.45em; height: 1.45em; filter: drop-shadow(0 .06em .06em #94456e); }
+.destination-hotspots .immersive-hotspot:hover .destination-plaque,
+.destination-hotspots .immersive-hotspot:focus-visible .destination-plaque {
+  filter: brightness(1.12);
+  transform: translateY(-1px) scale(1.045);
 }
-.destination-hotspots > .immersive-hotspot:focus-visible .destination-plaque,
-.destination-hotspots > .immersive-hotspot:focus-visible .plaza-destination-plaque {
+.destination-hotspots .immersive-hotspot:focus-visible .destination-plaque {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
-.destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
-.destination-hotspots > .immersive-hotspot:disabled .destination-plaque,
-.destination-hotspots > .immersive-hotspot:disabled .plaza-destination-plaque { filter: none; }
-.hotspot-plaza { align-items: flex-start; }
-.hotspot-home,.hotspot-library,.hotspot-cafe,.hotspot-lounge { align-items: center; }
-.hotspot-souq,.hotspot-garden,.hotspot-study { align-items: center; }
+.hotspot-plaza .plaza-destination-plaque { font-size: inherit; }
+@media (max-width: 900px) {
+  .destination-plaque { font-size: clamp(6px, min(1.38vw, 2.5vh), 16px); }
+}

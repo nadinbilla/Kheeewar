@@ -12,10 +12,10 @@ import RoomChibi from './RoomChibi.jsx';
 import ArabicPronunciation from './ArabicPronunciation.jsx';
 import GameMusic from './GameMusic.jsx';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
-  Compass, DoorOpen, Glasses, Globe2, Heart, LockKeyhole, LogOut, Mail,
-  Map, MapPin, MessageCircle, Mic, Pencil, Send, ShieldCheck, Shirt, Sparkles,
-  Store, UserRound, Users, Waves, X,
+  ArrowLeft, ArrowRight, Armchair, BookOpen, Castle, Check, ChevronDown, Coffee,
+  Compass, DoorOpen, Glasses, Globe2, GraduationCap, Heart, House, Landmark, LockKeyhole, LogOut, Mail,
+  Map, MapPin, MessageCircle, Mic, Pencil, Send, ShieldCheck, Shirt, ShoppingCart, Sparkles,
+  Sprout, Store, UserRound, Users, Waves, X,
 } from 'lucide-react';
 
 const PROFILE_KEY = 'kheewar-demo-profile-v1';
@@ -477,6 +477,15 @@ function Avatar({
   );
 }
 
+function DestinationPlaque({ icon: Icon, label }) {
+  return (
+    <span className="destination-plaque">
+      <span className="destination-plaque-icon" aria-hidden="true"><Icon size="1.45em" strokeWidth={2.4} /></span>
+      <strong>{label}</strong>
+    </span>
+  );
+}
+
 function WorldAvatar({ profile, size = 'world-avatar', className = '', seated = false }) {
   const selected = profile || {};
   return (
@@ -807,38 +816,19 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
 
         {/* The destination plaques are part of the map artwork; these transparent hit areas make each one interactive. */}
         <div className="destination-hotspots" aria-label="Destinasi dunia Kheewar">
-          <button type="button" className="immersive-hotspot hotspot-home" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home">
-            <span className="destination-plaque"><span className="destination-plaque-icon">⌂</span><strong>Home</strong></span>
-          </button>
-          <button type="button" className="immersive-hotspot hotspot-library" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan">
-            <span className="destination-plaque"><span className="destination-plaque-icon">▤</span><strong>Perpustakaan</strong></span>
-          </button>
-          <button type="button" className="immersive-hotspot hotspot-cafe" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café">
-            <span className="destination-plaque"><span className="destination-plaque-icon">☕</span><strong>Café</strong></span>
-          </button>
-          <button type="button" className="immersive-hotspot hotspot-lounge" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge">
-            <span className="destination-plaque"><span className="destination-plaque-icon">▰</span><strong>Lounge</strong></span>
-          </button>
+          <button className="immersive-hotspot hotspot-home" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home"><DestinationPlaque icon={House} label="Home" /></button>
+          <button className="immersive-hotspot hotspot-library" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan"><DestinationPlaque icon={BookOpen} label="Perpustakaan" /></button>
+          <button className="immersive-hotspot hotspot-cafe" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café"><DestinationPlaque icon={Coffee} label="Café" /></button>
+          <button className="immersive-hotspot hotspot-lounge" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge"><DestinationPlaque icon={Armchair} label="Lounge" /></button>
           <button type="button" className="immersive-hotspot hotspot-plaza" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza">
-            <span className="plaza-destination-plaque">
-              <span className="plaza-destination-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M16 4v10M16 5C10 5 8 8 8 12M16 5c6 0 8 3 8 7M16 8c-3 0-4 2-4 4m4-4c3 0 4 2 4 4" stroke="#fff8ef" strokeWidth="1.8" strokeLinecap="round"/>
-                  <path d="M8 14h16c-.6 3.6-3.4 5-8 5s-7.4-1.4-8-5ZM14 19h4l1 6h-6l1-6ZM4 25h24c-1 3-5.2 4.5-12 4.5S5 28 4 25Z" fill="#fff4e6" stroke="#fffdf8" strokeWidth="1" strokeLinejoin="round"/>
-                </svg>
-              </span>
+            <span className="destination-plaque plaza-destination-plaque">
+              <span className="destination-plaque-icon plaza-destination-icon" aria-hidden="true"><Landmark size="1.45em" strokeWidth={2.4} /></span>
               <strong>Plaza</strong>
             </span>
           </button>
-          <button type="button" className="immersive-hotspot hotspot-souq" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq">
-            <span className="destination-plaque"><span className="destination-plaque-icon">🛒</span><strong>Souq (Pasar)</strong></span>
-          </button>
-          <button type="button" className="immersive-hotspot hotspot-garden" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman">
-            <span className="destination-plaque"><span className="destination-plaque-icon">🍃</span><strong>Taman (Garden)</strong></span>
-          </button>
-          <button type="button" className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar">
-            <span className="destination-plaque"><span className="destination-plaque-icon">▣</span><strong>Ruang Belajar</strong></span>
-          </button>
+          <button className="immersive-hotspot hotspot-souq" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq"><DestinationPlaque icon={ShoppingCart} label="Souq (Pasar)" /></button>
+          <button className="immersive-hotspot hotspot-garden" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman"><DestinationPlaque icon={Sprout} label="Taman (Garden)" /></button>
+          <button className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar"><DestinationPlaque icon={GraduationCap} label="Ruang Belajar" /></button>
         </div>
 
         <nav className="immersive-sidebar" aria-label="Menu utama">
