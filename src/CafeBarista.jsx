@@ -12,13 +12,27 @@ export const BARISTA_MENU = [
 ];
 export const BARISTA_GREETING = 'أَهْلًا وَسَهْلًا! مَاذَا تُرِيدُ؟';
 export const BARISTA_READY = 'تَفَضَّلْ، هَذَا طَلَبُكَ. بِالْهَنَاءِ وَالشِّفَاءِ!';
-const HOME={x:17.5,y:70,facing:'front',behind:true};
-const PREP={x:19,y:70,facing:'right',behind:true};
-const EXIT={x:53,y:74,facing:'right',behind:true};
-const AISLE={x:54,y:80,facing:'front',behind:false};
-const FRONT={x:54,y:91,facing:'right',behind:false};
-const BACK={x:58,y:66,facing:'right',behind:false};
-const PICKUP={x:19,y:70,facing:'front',behind:true};
+// Coordinates use the unchanged 1600 x 900 Sofa Panjang background.
+// Feet are anchored on the floor, never clipped by the counter.
+const HOME={x:43,y:92,facing:'front'};
+const PREP={x:48,y:88,facing:'right'};
+const AISLE={x:52,y:94,facing:'right'};
+const FRONT_EDGE={x:52,y:99,facing:'right'};
+const FRONT_TURN={x:68,y:99,facing:'right'};
+const FRONT={x:68,y:93,facing:'right'};
+const BACK_AISLE={x:51.5,y:77,facing:'right'};
+const BACK={x:59.5,y:62.2,facing:'right'};
+const TABLES={
+ 'cafe-seat-middle':{label:'Sofa kiri meja depan',x:73.5,y:78.5,route:[AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
+ 'cafe-seat-front':{label:'Sofa kanan meja depan',x:81,y:77,route:[AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
+ 'cafe-seat-back':{label:'Sofa meja belakang',x:71,y:60.5,route:[BACK_AISLE,BACK]},
+};
+function resolveTable(position){
+ if(TABLES[position?.seatId])return position.seatId;
+ // Standing guests get the nearest actual table, not a spot beside the plant.
+ if((position?.y ?? 85)<68)return 'cafe-seat-back';
+ return (position?.x ?? 50)>78?'cafe-seat-front':'cafe-seat-middle';
+}
 
 function MaryamAvatar(){return (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 270" className="maryam-art" aria-hidden="true" fill="none">
 <defs><linearGradient id="hat" x2="0.3" y2="1"><stop stopColor="#b68462"/><stop offset="1" stopColor="#79513d"/></linearGradient><linearGradient id="scarf" x2=".8" y2="1"><stop stopColor="#e3c5a6"/><stop offset="1" stopColor="#b18a6b"/></linearGradient><linearGradient id="skin" x2=".5" y2="1"><stop stopColor="#ffe2c9"/><stop offset="1" stopColor="#f4b18c"/></linearGradient><linearGradient id="apron" x2=".7" y2="1"><stop stopColor="#a66a47"/><stop offset="1" stopColor="#71462f"/></linearGradient></defs>
@@ -62,37 +76,56 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
    if(answer!==item.id){setFeedback('Belum tepat. Pilih kalimat Arab yang sesuai dengan pesananmu.');return;}
    lock.current=true;setOpen(false);setServed(null);setPhase('preparing');setNpc(PREP);
    const orderItem=item;
-   let destination='counter';
-   later(1300,()=>{setPhase('making');});
-   later(3400,()=>{destination=player.current.seatId||'counter';setPhase('carrying');setNpc(destination==='counter'?PICKUP:EXIT);});
-   later(4600,()=>{if(destination!=='counter')setNpc(AISLE);});
-   later(5700,()=>{if(destination!=='counter')setNpc(destination==='cafe-seat-back'?BACK:FRONT);});
-   later(7000,()=>{setServed({item:orderItem,seat:destination});setPhase('served');complete.current?.();});
-   later(8700,()=>{setPhase('returning');if(destination!=='counter')setNpc(AISLE);});
-   later(9800,()=>{if(destination!=='counter')setNpc(EXIT);});
-   later(11000,()=>setNpc(HOME));
-   later(12200,()=>{setPhase('idle');lock.current=false;setItem(null);setAnswer('');setFeedback('');});
+   later(1300,()=>setPhase('making'));
+   later(3400,()=>{
+     // Read the current seat at dispatch: a guest can sit while Maryam prepares.
+     const destination=resolveTable(player.current);
+     const table=TABLES[destination];
+     setPhase('carrying');
+     function walkRoute(route,index,done){
+       if(index>=route.length){done();return;}
+       setNpc(route[index]);later(1250,()=>walkRoute(route,index+1,done));
+     }
+     walkRoute(table.route,0,()=>{
+       setPhase('placing');
+       setServed({item:orderItem,seat:destination,placing:true});
+       later(850,()=>{
+         setServed({item:orderItem,seat:destination,placing:false});
+         setPhase('served');complete.current?.();
+         later(1750,()=>{
+           setPhase('returning');
+           const reverse=table.route.slice(0,-1).reverse().map(point=>({...point,facing:'left'}));
+           walkRoute([...reverse,HOME],0,()=>{
+             setPhase('idle');lock.current=false;setItem(null);setAnswer('');setFeedback('');
+           });
+         });
+       });
+     });
+   });
  }
+
+ // Same depth curve as standing players in RoomScreen.
+ const npcScale=(0.65 + Math.max(0, Math.min(1, (npc.y - 34) / 58)) * 0.43).toFixed(3);
  const moving=['preparing','carrying','returning'].includes(phase), carrying=phase==='carrying';
- const status={idle:'Maryam · Barista',preparing:'Mengambil bahan…',making:'Menyiapkan pesanan…',carrying:'Mengantar pesanan…',served:'Pesanan siap!',returning:'Kembali ke kasir…'}[phase];
+ const status={idle:'Maryam · Barista',preparing:'Mengambil bahan…',making:'Menyiapkan pesanan…',carrying:'Mengantar pesanan…',placing:'Meletakkan pesanan…',served:'Pesanan siap!',returning:'Kembali ke kasir…'}[phase];
  const choices=item? [item,...BARISTA_MENU.filter(m=>m.id!==item.id).slice(0,2)].sort((a,b)=>a.id.localeCompare(b.id)):[];
  return <>
   <div className="kcb-layer" aria-hidden="true">
-   <div className={`kcb-npc-stage ${npc.behind?'kcb-behind-stage':''}`}>
-    <div className={`kcb-npc ${moving?'kcb-walk':''} ${phase==='making'?'kcb-making':''} ${wave?'kcb-wave':''} ${carrying?'kcb-carrying':''}`} style={{left:`${npc.x}%`,top:`${npc.y}%`}}>
-     <div className="kcb-avatar"><MaryamAvatar/>{(carrying||phase==='making')&&<span className="kcb-tray"><span>{item?.icon||'☕'}</span></span>}</div>
+   <div className="kcb-npc-stage">
+    <div className={`kcb-npc ${moving?'kcb-walk':''} ${phase==='making'?'kcb-making':''} ${wave?'kcb-wave':''} ${carrying?'kcb-carrying':''}`} style={{left:`${npc.x}%`,top:`${npc.y}%`,'--maryam-depth':npcScale}}>
+     <div className={`kcb-avatar ${npc.facing==='left'?'kcb-face-left':''}`}><MaryamAvatar/>{(carrying||phase==='making')&&<span className="kcb-tray"><span>{item?.icon||'☕'}</span></span>}</div>
     </div>
    </div>
-   {served&&<div className={`kcb-served ${served.seat==='cafe-seat-back'?'kcb-served-back':served.seat==='counter'?'kcb-served-counter':''}`}>{served.item.icon}<span>✓</span></div>}
+   {served&&<div className={`kcb-served ${served.placing?'kcb-placing':''}`} style={{left:`${TABLES[served.seat].x}%`,top:`${TABLES[served.seat].y}%`}}><span className="kcb-food">{served.item.icon}</span>{!served.placing&&<span className="kcb-food-check">✓</span>}</div>}
   </div>
-  <button ref={trigger} className="kcb-trigger" style={{left:`${npc.x}%`,top:`${Math.max(12,npc.y-38)}%`}} onClick={show} aria-label="Bicara dengan barista Maryam" title="Bicara dengan barista">{status}</button>
+  <button ref={trigger} className="kcb-trigger" style={{left:`${npc.x}%`,top:`max(12%, calc(${npc.y}% - var(--maryam-avatar-height) * ${npcScale} - 10px))`}} onClick={show} aria-label="Bicara dengan barista Maryam" title="Bicara dengan barista">{status}</button>
   <button className="kcb-order-button" onClick={show}>☕ {busy?'Status pesanan':'Pesan ke barista'}</button>
-  {phase==='served'&&<div className="kcb-notice" role="status">{item?.icon} Pesanan siap! {served?.seat==='counter'?'Silakan ambil di kasir.':'Selamat menikmati di meja.'}</div>}
+  {phase==='served'&&<div className="kcb-notice" role="status">{item?.icon} Pesanan siap! {served&&`Di ${TABLES[served.seat].label.toLowerCase()}. Selamat menikmati!`}</div>}
   {open&&<div className="kcb-dialog-backdrop" onClick={close}><section ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Pesanan Café Kheewar" className="kcb-dialog" onClick={e=>e.stopPropagation()}>
    <header><div><small>KHEEWAR CAFÉ · LATIHAN PERCAKAPAN</small><h2>☕ Pesan bersama Maryam</h2></div><button onClick={close} aria-label="Tutup menu">×</button></header>
    {busy?<div className="kcb-status"><strong>{status}</strong><p>{item?.icon} {item?.name}</p><p>{phase==='served'?BARISTA_READY:'Barista sedang melayani pesananmu.'}</p><button onClick={close}>Lihat barista</button></div>:<>
     <div className="kcb-greeting"><b dir="rtl" lang="ar">{BARISTA_GREETING}</b><p>Selamat datang! Apa yang ingin kamu pesan?</p>{!item&&<ArabicPronunciation text={BARISTA_GREETING} roomId="barista" objectId="greeting" onSpeaking={onSpeaking}/>}</div>
-    <p className="kcb-muted">Pilih menu. Gratis untuk latihan bahasa Arab. Duduk sebelum memesan agar pesanan diantar ke meja; jika berdiri, ambil di kasir.</p>
+    <p className="kcb-muted">Pilih menu. Gratis untuk latihan bahasa Arab. Duduk sebelum memesan agar pesanan diantar ke kursimu. Jika masih berdiri, Maryam mengantar ke meja terdekat. Meja tujuan ditentukan saat Maryam mulai mengantar.</p>
     <div className="kcb-menu">{BARISTA_MENU.map(m=><button key={m.id} aria-pressed={item?.id===m.id} onClick={()=>choose(m)}><span>{m.icon}</span><b dir="rtl" lang="ar">{m.arabic}</b><small>{m.name}</small></button>)}</div>
     {item&&<div className="kcb-exercise"><h3>Pesan {item.name} dalam bahasa Arab</h3><p>Pilih kalimat yang benar.</p>{choices.map(m=><button key={m.id} aria-pressed={answer===m.id} onClick={()=>{setAnswer(m.id);setFeedback('');}} dir="rtl" lang="ar">{m.phrase}</button>)}<ArabicPronunciation key={item.id} text={item.phrase} roomId="barista" objectId={item.id} onSpeaking={onSpeaking}/><small>{item.meaning}</small>{feedback&&<p role="alert">{feedback}</p>}<button className="kcb-confirm" disabled={!answer} onClick={order}>Kirim pesanan →</button></div>}
    </>}
