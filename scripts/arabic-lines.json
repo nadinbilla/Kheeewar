@@ -467,5 +467,54 @@
     "label": "Jendela besar",
     "text": "أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا",
     "file": "study-window.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "coffee",
+    "label": "Kopi",
+    "text": "أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ، مِنْ فَضْلِكِ.",
+    "file": "barista-coffee.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "tea",
+    "label": "Teh",
+    "text": "أُرِيدُ كُوبًا مِنَ الشَّايِ، مِنْ فَضْلِكِ.",
+    "file": "barista-tea.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "juice",
+    "label": "Jus",
+    "text": "أُرِيدُ كُوبًا مِنَ الْعَصِيرِ، مِنْ فَضْلِكِ.",
+    "file": "barista-juice.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "cake",
+    "label": "Kue",
+    "text": "أُرِيدُ قِطْعَةً مِنَ الْكَعْكِ، مِنْ فَضْلِكِ.",
+    "file": "barista-cake.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "croissant",
+    "label": "Croissant",
+    "text": "أُرِيدُ كُرُوَاسَانًا، مِنْ فَضْلِكِ.",
+    "file": "barista-croissant.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "milk",
+    "label": "Susu",
+    "text": "أُرِيدُ كُوبًا مِنَ الْحَلِيبِ، مِنْ فَضْلِكِ.",
+    "file": "barista-milk.mp3"
+  },
+  {
+    "room": "barista",
+    "id": "greeting",
+    "label": "Sapaan barista",
+    "text": "أَهْلًا وَسَهْلًا! مَاذَا تُرِيدُ؟",
+    "file": "barista-greeting.mp3"
   }
 ]
