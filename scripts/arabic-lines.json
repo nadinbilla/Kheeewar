@@ -21,41 +21,6 @@
     "file": "home-plant.mp3"
   },
   {
-    "room": "home",
-    "id": "television",
-    "label": "Televisi",
-    "text": "أُشَاهِدُ التِّلْفَازَ فِي الْمَسَاءِ",
-    "file": "home-television.mp3"
-  },
-  {
-    "room": "home",
-    "id": "window",
-    "label": "Jendela",
-    "text": "أَفْتَحُ النَّافِذَةَ لِيَدْخُلَ الْهَوَاءُ",
-    "file": "home-window.mp3"
-  },
-  {
-    "room": "home",
-    "id": "clock",
-    "label": "Jam dinding",
-    "text": "السَّاعَةُ عَلَى الْحَائِطِ",
-    "file": "home-clock.mp3"
-  },
-  {
-    "room": "home",
-    "id": "bookshelf",
-    "label": "Rak buku",
-    "text": "فَوْقَ الرَّفِّ كُتُبٌ مُفِيدَةٌ",
-    "file": "home-bookshelf.mp3"
-  },
-  {
-    "room": "home",
-    "id": "table",
-    "label": "Meja",
-    "text": "هَذِهِ طَاوِلَةٌ فِي وَسَطِ الْغُرْفَةِ",
-    "file": "home-table.mp3"
-  },
-  {
     "room": "library",
     "id": "books",
     "label": "Rak buku",
@@ -72,44 +37,9 @@
   {
     "room": "library",
     "id": "globe",
-    "label": "Buku geografi",
+    "label": "Globe",
     "text": "أُحِبُّ الْجُغْرَافِيَا",
     "file": "library-globe.mp3"
-  },
-  {
-    "room": "library",
-    "id": "right-shelf",
-    "label": "Rak kanan",
-    "text": "هُنَاكَ كُتُبٌ كَثِيرَةٌ عَلَى الرَّفِّ الْأَيْمَنِ",
-    "file": "library-right-shelf.mp3"
-  },
-  {
-    "room": "library",
-    "id": "chair",
-    "label": "Kursi baca",
-    "text": "هَذَا كُرْسِيٌّ مُرِيحٌ لِلْقِرَاءَةِ",
-    "file": "library-chair.mp3"
-  },
-  {
-    "room": "library",
-    "id": "window",
-    "label": "Jendela besar",
-    "text": "تَدْخُلُ أَشِعَّةُ الشَّمْسِ مِنَ النَّافِذَةِ",
-    "file": "library-window.mp3"
-  },
-  {
-    "room": "library",
-    "id": "lamp",
-    "label": "Lampu dinding",
-    "text": "الْمِصْبَاحُ يُنِيرُ الْمَكَانَ",
-    "file": "library-lamp.mp3"
-  },
-  {
-    "room": "library",
-    "id": "plant",
-    "label": "Tanaman pojok",
-    "text": "فِي الزَّاوِيَةِ نَبَاتَةٌ خَضْرَاءُ",
-    "file": "library-plant.mp3"
   },
   {
     "room": "cafe",
@@ -133,46 +63,11 @@
     "file": "cafe-cake.mp3"
   },
   {
-    "room": "cafe",
-    "id": "bread-shelf",
-    "label": "Roti",
-    "text": "هَذِهِ أَرْغِفَةُ خُبْزٍ طَازَجَةٌ",
-    "file": "cafe-bread-shelf.mp3"
-  },
-  {
-    "room": "cafe",
-    "id": "drinks",
-    "label": "Minuman botol",
-    "text": "هُنَاكَ مَشْرُوبَاتٌ بَارِدَةٌ عَلَى الرَّفِّ",
-    "file": "cafe-drinks.mp3"
-  },
-  {
-    "room": "cafe",
-    "id": "lamp",
-    "label": "Lampu gantung",
-    "text": "الْمِصْبَاحُ مُضِيءٌ فَوْقَ الطَّاوِلَةِ",
-    "file": "cafe-lamp.mp3"
-  },
-  {
-    "room": "cafe",
-    "id": "poster",
-    "label": "Lukisan minuman",
-    "text": "أُحِبُّ هَذِهِ الصُّورَةَ عَلَى الْحَائِطِ",
-    "file": "cafe-poster.mp3"
-  },
-  {
-    "room": "cafe",
-    "id": "pastry",
-    "label": "Roti manis",
-    "text": "تِلْكَ الْمُعَجَّنَاتُ شَهِيَّةٌ جِدًّا",
-    "file": "cafe-pastry.mp3"
-  },
-  {
     "room": "lounge",
     "id": "sofa",
     "label": "Sofa",
-    "text": "هَذِهِ أَرِيكَةٌ مُرِيحَةٌ",
-    "file": "lounge-sofa-v14.mp3"
+    "text": "هَذَا أَرِيْكَةٌ مُرِيحَةٌ",
+    "file": "lounge-sofa.mp3"
   },
   {
     "room": "lounge",
@@ -187,97 +82,6 @@
     "label": "Teh hangat",
     "text": "هَلْ تُرِيدُ شَايًا؟",
     "file": "lounge-tea.mp3"
-  },
-  {
-    "room": "lounge",
-    "id": "bookshelf",
-    "label": "Rak buku",
-    "text": "عَلَى الرَّفِّ كُتُبٌ وَزِينَةٌ",
-    "file": "lounge-bookshelf.mp3"
-  },
-  {
-    "room": "lounge",
-    "id": "window",
-    "label": "Jendela",
-    "text": "مِنَ النَّافِذَةِ أَرَى السَّمَاءَ",
-    "file": "lounge-window.mp3"
-  },
-  {
-    "room": "lounge",
-    "id": "center-sofa",
-    "label": "Sofa tengah",
-    "text": "نَجْلِسُ فِي وَسَطِ الْغُرْفَةِ",
-    "file": "lounge-center-sofa.mp3"
-  },
-  {
-    "room": "lounge",
-    "id": "tv",
-    "label": "Televisi",
-    "text": "التِّلْفَازُ فِي الزَّاوِيَةِ",
-    "file": "lounge-tv.mp3"
-  },
-  {
-    "room": "lounge",
-    "id": "plant",
-    "label": "Tanaman besar",
-    "text": "هَذِهِ نَبَاتَةٌ كَبِيرَةٌ بِجَانِبِ التِّلْفَازِ",
-    "file": "lounge-plant.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "fountain",
-    "label": "Air mancur",
-    "text": "النَّافُورَةُ فِي وَسَطِ السَّاحَةِ",
-    "file": "plaza-fountain.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "bench",
-    "label": "Bangku taman",
-    "text": "هَيَّا نَجْلِسُ هُنَا",
-    "file": "plaza-bench.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "flag",
-    "label": "Bendera komunitas",
-    "text": "مِنْ أَيْنَ أَنْتَ؟",
-    "file": "plaza-flag.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "arch",
-    "label": "Gerbang lengkung",
-    "text": "هَذَا مَدْخَلُ الْمَبْنَى",
-    "file": "plaza-arch.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "lantern",
-    "label": "Lentera",
-    "text": "الْمِصْبَاحُ يُضِيءُ الطَّرِيقَ",
-    "file": "plaza-lantern.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "blooms",
-    "label": "Taman bunga",
-    "text": "الْأَزْهَارُ مُلَوَّنَةٌ",
-    "file": "plaza-blooms.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "kiosk",
-    "label": "Kios buku",
-    "text": "تُبَاعُ الْكُتُبُ فِي هَذَا الْمَتْجَرِ",
-    "file": "plaza-kiosk.mp3"
-  },
-  {
-    "room": "plaza",
-    "id": "umbrella",
-    "label": "Payung café",
-    "text": "نَجْلِسُ تَحْتَ الْمِظَلَّةِ",
-    "file": "plaza-umbrella.mp3"
   },
   {
     "room": "souq",
@@ -301,41 +105,6 @@
     "file": "souq-spices.mp3"
   },
   {
-    "room": "souq",
-    "id": "bread",
-    "label": "Tumpukan roti",
-    "text": "هَذَا خُبْزٌ طَازَجٌ",
-    "file": "souq-bread.mp3"
-  },
-  {
-    "room": "souq",
-    "id": "lantern",
-    "label": "Lampion",
-    "text": "تُعَلَّقُ الْفَوَانِيسُ فَوْقَ السُّوقِ",
-    "file": "souq-lantern.mp3"
-  },
-  {
-    "room": "souq",
-    "id": "sign",
-    "label": "Papan toko",
-    "text": "أَقْرَأُ لَافِتَةَ الْمَحَلِّ",
-    "file": "souq-sign.mp3"
-  },
-  {
-    "room": "souq",
-    "id": "oranges",
-    "label": "Jeruk",
-    "text": "هَذِهِ الْبُرْتُقَالَاتُ حُلْوَةٌ",
-    "file": "souq-oranges.mp3"
-  },
-  {
-    "room": "souq",
-    "id": "seller-table",
-    "label": "Meja penjual",
-    "text": "يَقِفُ الْبَائِعُ خَلْفَ الطَّاوِلَةِ",
-    "file": "souq-seller-table.mp3"
-  },
-  {
     "room": "garden",
     "id": "flowers",
     "label": "Bunga",
@@ -355,41 +124,6 @@
     "label": "Bangku",
     "text": "الْجَوُّ لَطِيفٌ الْيَوْمَ",
     "file": "garden-bench.mp3"
-  },
-  {
-    "room": "garden",
-    "id": "fountain",
-    "label": "Air mancur",
-    "text": "فِي الْحَدِيقَةِ نَافُورَةٌ جَمِيلَةٌ",
-    "file": "garden-fountain.mp3"
-  },
-  {
-    "room": "garden",
-    "id": "arch",
-    "label": "Gerbang tanaman",
-    "text": "تَحْتَ الْقَوْسِ مَمَرٌّ أَخْضَرُ",
-    "file": "garden-arch.mp3"
-  },
-  {
-    "room": "garden",
-    "id": "lamp",
-    "label": "Lampu taman",
-    "text": "الْمِصْبَاحُ يَقِفُ قُرْبَ الْمَمَرِّ",
-    "file": "garden-lamp.mp3"
-  },
-  {
-    "room": "garden",
-    "id": "hedge",
-    "label": "Pagar semak",
-    "text": "السِّيَاجُ الْأَخْضَرُ مُرَتَّبٌ جِدًّا",
-    "file": "garden-hedge.mp3"
-  },
-  {
-    "room": "garden",
-    "id": "path",
-    "label": "Jalan setapak",
-    "text": "أَمْشِي فِي الْمَمَرِّ بِهُدُوءٍ",
-    "file": "garden-path.mp3"
   },
   {
     "room": "study",
@@ -467,5 +201,61 @@
     "label": "Jendela besar",
     "text": "أَنْظُرُ إِلَى خَارِجِ النَّافِذَةِ وَأَشْرُدُ قَلِيلًا",
     "file": "study-window.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "fountain",
+    "label": "Air mancur",
+    "text": "النَّافُورَةُ فِي وَسَطِ السَّاحَةِ",
+    "file": "plaza-fountain.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "bench",
+    "label": "Bangku taman",
+    "text": "هَيَّا نَجْلِسُ هُنَا",
+    "file": "plaza-bench.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "flag",
+    "label": "Bendera komunitas",
+    "text": "مِنْ أَيْنَ أَنْتَ؟",
+    "file": "plaza-flag.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "arch",
+    "label": "Gerbang lengkung",
+    "text": "هَذَا مَدْخَلُ الْمَبْنَى",
+    "file": "plaza-arch.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "lantern",
+    "label": "Lentera",
+    "text": "الْمِصْبَاحُ يُضِيءُ الطَّرِيقَ",
+    "file": "plaza-lantern.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "blooms",
+    "label": "Taman bunga",
+    "text": "الْأَزْهَارُ مُلَوَّنَةٌ",
+    "file": "plaza-blooms.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "kiosk",
+    "label": "Kios buku",
+    "text": "تُبَاعُ الْكُتُبُ فِي هَذَا الْمَتْجَرِ",
+    "file": "plaza-kiosk.mp3"
+  },
+  {
+    "room": "plaza",
+    "id": "umbrella",
+    "label": "Payung café",
+    "text": "نَجْلِسُ تَحْتَ الْمِظَلَّةِ",
+    "file": "plaza-umbrella.mp3"
   }
 ]
