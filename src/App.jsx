@@ -12,22 +12,22 @@ import RoomChibi from './RoomChibi.jsx';
 import ArabicPronunciation from './ArabicPronunciation.jsx';
 import GameMusic from './GameMusic.jsx';
 import {
-  ArrowLeft, ArrowRight, Armchair, BookOpen, Castle, Check, ChevronDown, Coffee,
-  Compass, DoorOpen, Glasses, Globe2, GraduationCap, Heart, House, Landmark, LockKeyhole, LogOut, Mail,
-  Map, MapPin, MessageCircle, Mic, Pencil, Send, ShieldCheck, Shirt, ShoppingCart, Sparkles,
-  Sprout, Store, UserRound, Users, Waves, X,
+  ArrowLeft, ArrowRight, BookOpen, Castle, Check, ChevronDown, Coffee,
+  Compass, DoorOpen, Glasses, Globe2, Heart, LockKeyhole, LogOut, Mail,
+  Map, MapPin, MessageCircle, Mic, Pencil, Send, ShieldCheck, Shirt, Sparkles,
+  Store, UserRound, Users, Waves, X,
 } from 'lucide-react';
 
 const PROFILE_KEY = 'kheewar-demo-profile-v1';
 
 const places = [
   { id: 'home', name: 'Home', subtitle: 'Salam, keluarga & perkenalan', type: 'Beginner friendly', count: 8, x: 19, y: 16, icon: '🏡', color: 'rose', level: 'A1–A2', detail: 'Mulai dari rumah: berkenalan, menyebut anggota keluarga, dan bercerita tentang kegiatan sehari-hari.' },
-  { id: 'library', name: 'Perpustakaan', subtitle: 'Buku, cerita & pengetahuan', type: 'Quiet conversation', count: 6, x: 76, y: 16, icon: '📚', color: 'blue', level: 'A1–B2', detail: 'Bicarakan buku favorit, kegiatan membaca, pelajaran, dan pengetahuan baru.' },
-  { id: 'cafe', name: 'Café', subtitle: 'Pesan makanan & minuman', type: 'Daily conversation', count: 7, x: 19, y: 39, icon: '☕', color: 'peach', level: 'A1–B1', detail: 'Latihan memesan minuman, membaca menu, dan mengobrol santai dengan teman.' },
-  { id: 'lounge', name: 'Lounge', subtitle: 'Santai & bertukar cerita', type: 'Social hangout', count: 5, x: 78, y: 39, icon: '🛋️', color: 'purple', level: 'A2–B2', detail: 'Duduk santai, bertukar cerita, membahas hobi, dan mengenal teman baru.' },
+  { id: 'library', name: 'Perpustakaan', subtitle: 'Buku, cerita & pengetahuan', type: 'Quiet conversation', count: 8, x: 76, y: 16, icon: '📚', color: 'blue', level: 'A1–B2', detail: 'Bicarakan buku favorit, kegiatan membaca, pelajaran, dan pengetahuan baru.' },
+  { id: 'cafe', name: 'Café', subtitle: 'Pesan makanan & minuman', type: 'Daily conversation', count: 8, x: 19, y: 39, icon: '☕', color: 'peach', level: 'A1–B1', detail: 'Latihan memesan minuman, membaca menu, dan mengobrol santai dengan teman.' },
+  { id: 'lounge', name: 'Lounge', subtitle: 'Santai & bertukar cerita', type: 'Social hangout', count: 8, x: 78, y: 39, icon: '🛋️', color: 'purple', level: 'A2–B2', detail: 'Duduk santai, bertukar cerita, membahas hobi, dan mengenal teman baru.' },
   { id: 'plaza', name: 'Plaza', subtitle: 'Bertemu komunitas', type: 'Open conversation', count: 9, x: 50, y: 51, icon: '⛲', color: 'mint', level: 'A1–B2', detail: 'Tempat berkumpul untuk menyapa banyak orang dan mengikuti obrolan komunitas.' },
-  { id: 'souq', name: 'Souq / Market', subtitle: 'Belanja & tawar-menawar', type: 'Roleplay room', count: 4, x: 17, y: 63, icon: '🛍️', color: 'gold', level: 'A2–B2', detail: 'Simulasikan percakapan di pasar: bertanya harga, memilih barang, dan menawar.' },
-  { id: 'garden', name: 'Garden', subtitle: 'Alam, tanaman & suasana', type: 'Relaxed conversation', count: 6, x: 78, y: 64, icon: '🌳', color: 'green', level: 'A1–B1', detail: 'Ngobrol santai tentang alam, cuaca, tanaman, dan aktivitas di luar ruangan.' },
+  { id: 'souq', name: 'Souq / Market', subtitle: 'Belanja & tawar-menawar', type: 'Roleplay room', count: 8, x: 17, y: 63, icon: '🛍️', color: 'gold', level: 'A2–B2', detail: 'Simulasikan percakapan di pasar: bertanya harga, memilih barang, dan menawar.' },
+  { id: 'garden', name: 'Garden', subtitle: 'Alam, tanaman & suasana', type: 'Relaxed conversation', count: 8, x: 78, y: 64, icon: '🌳', color: 'green', level: 'A1–B1', detail: 'Ngobrol santai tentang alam, cuaca, tanaman, dan aktivitas di luar ruangan.' },
   { id: 'study', name: 'Study Hall', subtitle: 'Belajar & diskusi kelompok', type: 'Learning room', count: 3, x: 70, y: 82, icon: '🎓', color: 'indigo', level: 'B1–B2', detail: 'Latihan diskusi, bertanya, menjelaskan ide, dan menyampaikan pendapat.' },
 ];
 
@@ -95,21 +95,41 @@ const roomObjects = {
     { id: 'door', label: 'Pintu rumah', icon: '🚪', x: 79, y: 56, arabic: 'هَذَا بَابُ الْبَيْتِ', meaning: 'Ini pintu rumah.' },
     { id: 'sofa', label: 'Ruang keluarga', icon: '🛋️', x: 22, y: 67, arabic: 'هَذِهِ غُرْفَةُ الْجُلُوسِ', meaning: 'Ini ruang keluarga.' },
     { id: 'plant', label: 'Tanaman', icon: '🪴', x: 91, y: 65, arabic: 'هَذِهِ نَبَاتَةٌ جَمِيلَةٌ', meaning: 'Ini tanaman yang indah.' },
+    { id: 'television', label: 'Televisi', icon: '📺', x: 48, y: 46, arabic: 'أُشَاهِدُ التِّلْفَازَ فِي الْمَسَاءِ', meaning: 'Saya menonton televisi pada sore hari.' },
+    { id: 'window', label: 'Jendela', icon: '🪟', x: 13, y: 36, arabic: 'أَفْتَحُ النَّافِذَةَ لِيَدْخُلَ الْهَوَاءُ', meaning: 'Saya membuka jendela agar udara masuk.' },
+    { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 79, y: 13, arabic: 'السَّاعَةُ عَلَى الْحَائِطِ', meaning: 'Jam itu ada di dinding.' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '📚', x: 43, y: 18, arabic: 'فَوْقَ الرَّفِّ كُتُبٌ مُفِيدَةٌ', meaning: 'Di rak itu ada buku-buku yang bermanfaat.' },
+    { id: 'table', label: 'Meja', icon: '🪵', x: 37, y: 79, arabic: 'هَذِهِ طَاوِلَةٌ فِي وَسَطِ الْغُرْفَةِ', meaning: 'Ini meja di tengah ruangan.' },
   ],
   library: [
     { id: 'books', label: 'Rak buku', icon: '📚', x: 12, y: 44, arabic: 'هَذِهِ مَكْتَبَةٌ', meaning: 'Ini rak buku.' },
     { id: 'table', label: 'Meja baca', icon: '📖', x: 77, y: 77, arabic: 'أَقْرَأُ الْكِتَابَ عَلَى الْمَكْتَبِ', meaning: 'Saya membaca buku di meja.' },
-    { id: 'globe', label: 'Globe', icon: '🌍', x: 50, y: 49, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
+    { id: 'globe', label: 'Buku geografi', icon: '📚', x: 50, y: 49, arabic: 'أُحِبُّ الْجُغْرَافِيَا', meaning: 'Saya suka geografi.' },
+    { id: 'right-shelf', label: 'Rak kanan', icon: '📚', x: 87, y: 45, arabic: 'هُنَاكَ كُتُبٌ كَثِيرَةٌ عَلَى الرَّفِّ الْأَيْمَنِ', meaning: 'Ada banyak buku di rak sebelah kanan.' },
+    { id: 'chair', label: 'Kursi baca', icon: '🪑', x: 63, y: 72, arabic: 'هَذَا كُرْسِيٌّ مُرِيحٌ لِلْقِرَاءَةِ', meaning: 'Ini kursi yang nyaman untuk membaca.' },
+    { id: 'window', label: 'Jendela besar', icon: '🪟', x: 50, y: 19, arabic: 'تَدْخُلُ أَشِعَّةُ الشَّمْسِ مِنَ النَّافِذَةِ', meaning: 'Sinar matahari masuk dari jendela.' },
+    { id: 'lamp', label: 'Lampu dinding', icon: '💡', x: 23, y: 47, arabic: 'الْمِصْبَاحُ يُنِيرُ الْمَكَانَ', meaning: 'Lampu itu menerangi tempat ini.' },
+    { id: 'plant', label: 'Tanaman pojok', icon: '🪴', x: 92, y: 70, arabic: 'فِي الزَّاوِيَةِ نَبَاتَةٌ خَضْرَاءُ', meaning: 'Di sudut ada tanaman hijau.' },
   ],
   cafe: [
     { id: 'menu', label: 'Menu café', icon: '📋', x: 20, y: 22, arabic: 'مِنْ فَضْلِكَ، أُرِيدُ قَائِمَةَ الطَّعَامِ', meaning: 'Tolong, saya ingin daftar menu.' },
-    { id: 'coffee', label: 'Kopi', icon: '☕', x: 93, y: 69, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
+    { id: 'coffee', label: 'Kopi', icon: '☕', x: 94, y: 69, arabic: 'أُرِيدُ فِنْجَانًا مِنَ الْقَهْوَةِ', meaning: 'Saya ingin secangkir kopi.' },
     { id: 'cake', label: 'Kue', icon: '🍰', x: 30, y: 45, arabic: 'هَلْ عِنْدَكُمْ كَعْكٌ؟', meaning: 'Apakah kalian punya kue?' },
+    { id: 'bread-shelf', label: 'Roti', icon: '🥖', x: 10, y: 49, arabic: 'هَذِهِ أَرْغِفَةُ خُبْزٍ طَازَجَةٌ', meaning: 'Ini roti-roti yang masih segar.' },
+    { id: 'drinks', label: 'Minuman botol', icon: '🧃', x: 18, y: 48, arabic: 'هُنَاكَ مَشْرُوبَاتٌ بَارِدَةٌ عَلَى الرَّفِّ', meaning: 'Ada minuman dingin di rak.' },
+    { id: 'lamp', label: 'Lampu gantung', icon: '💡', x: 50, y: 14, arabic: 'الْمِصْبَاحُ مُضِيءٌ فَوْقَ الطَّاوِلَةِ', meaning: 'Lampu itu menyala di atas meja.' },
+    { id: 'poster', label: 'Lukisan minuman', icon: '🖼️', x: 55, y: 30, arabic: 'أُحِبُّ هَذِهِ الصُّورَةَ عَلَى الْحَائِطِ', meaning: 'Saya suka gambar ini di dinding.' },
+    { id: 'pastry', label: 'Roti manis', icon: '🧁', x: 58, y: 56, arabic: 'تِلْكَ الْمُعَجَّنَاتُ شَهِيَّةٌ جِدًّا', meaning: 'Kue-kue kecil itu sangat lezat.' },
   ],
   lounge: [
-    { id: 'sofa', label: 'Sofa', icon: '🛋️', x: 16, y: 65, arabic: 'هَذَا أَرِيْكَةٌ مُرِيحَةٌ', meaning: 'Ini sofa yang nyaman.' },
+    { id: 'sofa', audioId: 'sofa-v14', label: 'Sofa', icon: '🛋️', x: 16, y: 65, arabic: 'هَذِهِ أَرِيكَةٌ مُرِيحَةٌ', meaning: 'Ini sofa yang nyaman.' },
     { id: 'lamp', label: 'Lampu', icon: '💡', x: 42, y: 31, arabic: 'الْمَصْبَاحُ جَمِيلٌ', meaning: 'Lampunya indah.' },
     { id: 'tea', label: 'Teh hangat', icon: '🫖', x: 50, y: 70, arabic: 'هَلْ تُرِيدُ شَايًا؟', meaning: 'Apakah kamu ingin teh?' },
+    { id: 'bookshelf', label: 'Rak buku', icon: '📚', x: 26, y: 45, arabic: 'عَلَى الرَّفِّ كُتُبٌ وَزِينَةٌ', meaning: 'Di rak ada buku dan hiasan.' },
+    { id: 'window', label: 'Jendela', icon: '🪟', x: 52, y: 45, arabic: 'مِنَ النَّافِذَةِ أَرَى السَّمَاءَ', meaning: 'Dari jendela saya melihat langit.' },
+    { id: 'center-sofa', label: 'Sofa tengah', icon: '🛋️', x: 48, y: 54, arabic: 'نَجْلِسُ فِي وَسَطِ الْغُرْفَةِ', meaning: 'Kami duduk di tengah ruangan.' },
+    { id: 'tv', label: 'Televisi', icon: '📺', x: 68, y: 58, arabic: 'التِّلْفَازُ فِي الزَّاوِيَةِ', meaning: 'Televisi berada di sudut ruangan.' },
+    { id: 'plant', label: 'Tanaman besar', icon: '🪴', x: 77, y: 42, arabic: 'هَذِهِ نَبَاتَةٌ كَبِيرَةٌ بِجَانِبِ التِّلْفَازِ', meaning: 'Ini tanaman besar di samping televisi.' },
   ],
   plaza: [
     { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 50, y: 46, arabic: 'النَّافُورَةُ فِي وَسَطِ السَّاحَةِ', meaning: 'Air mancur berada di tengah plaza.' },
@@ -125,11 +145,21 @@ const roomObjects = {
     { id: 'fruit', label: 'Buah-buahan', icon: '🍎', x: 25, y: 57, arabic: 'بِكَمْ هَذِهِ التُّفَّاحَةُ؟', meaning: 'Berapa harga apel ini?' },
     { id: 'basket', label: 'Keranjang', icon: '🧺', x: 44, y: 75, arabic: 'أُرِيدُ سَلَّةً مِنَ الْفَوَاكِهِ', meaning: 'Saya ingin sekeranjang buah.' },
     { id: 'spices', label: 'Rempah-rempah', icon: '🫙', x: 65, y: 54, arabic: 'هَلْ يُمْكِنُ أَنْ تُخَفِّضَ السِّعْرَ؟', meaning: 'Bisakah harganya dikurangi?' },
+    { id: 'bread', label: 'Tumpukan roti', icon: '🥖', x: 6, y: 44, arabic: 'هَذَا خُبْزٌ طَازَجٌ', meaning: 'Ini roti yang segar.' },
+    { id: 'lantern', label: 'Lampion', icon: '🏮', x: 18, y: 18, arabic: 'تُعَلَّقُ الْفَوَانِيسُ فَوْقَ السُّوقِ', meaning: 'Lampion-lampion digantung di atas pasar.' },
+    { id: 'sign', label: 'Papan toko', icon: '🏷️', x: 62, y: 13, arabic: 'أَقْرَأُ لَافِتَةَ الْمَحَلِّ', meaning: 'Saya membaca papan nama toko.' },
+    { id: 'oranges', label: 'Jeruk', icon: '🍊', x: 92, y: 71, arabic: 'هَذِهِ الْبُرْتُقَالَاتُ حُلْوَةٌ', meaning: 'Jeruk-jeruk ini manis.' },
+    { id: 'seller-table', label: 'Meja penjual', icon: '🧺', x: 78, y: 45, arabic: 'يَقِفُ الْبَائِعُ خَلْفَ الطَّاوِلَةِ', meaning: 'Penjual berdiri di belakang meja.' },
   ],
   garden: [
     { id: 'flowers', label: 'Bunga', icon: '🌷', x: 27, y: 61, arabic: 'هَذِهِ الْأَزْهَارُ جَمِيلَةٌ', meaning: 'Bunga-bunga ini indah.' },
     { id: 'tree', label: 'Pohon', icon: '🌳', x: 91, y: 18, arabic: 'هَذِهِ شَجَرَةٌ كَبِيرَةٌ', meaning: 'Ini pohon yang besar.' },
-    { id: 'bench', label: 'Bangku', icon: '🪑', x: 76, y: 54, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
+    { id: 'bench', label: 'Bangku', icon: '🪑', x: 72, y: 46, arabic: 'الْجَوُّ لَطِيفٌ الْيَوْمَ', meaning: 'Cuacanya menyenangkan hari ini.' },
+    { id: 'fountain', label: 'Air mancur', icon: '⛲', x: 24, y: 45, arabic: 'فِي الْحَدِيقَةِ نَافُورَةٌ جَمِيلَةٌ', meaning: 'Di taman ada air mancur yang indah.' },
+    { id: 'arch', label: 'Gerbang tanaman', icon: '🌿', x: 49, y: 27, arabic: 'تَحْتَ الْقَوْسِ مَمَرٌّ أَخْضَرُ', meaning: 'Di bawah lengkungan ada jalan hijau.' },
+    { id: 'lamp', label: 'Lampu taman', icon: '🏮', x: 57, y: 29, arabic: 'الْمِصْبَاحُ يَقِفُ قُرْبَ الْمَمَرِّ', meaning: 'Lampu itu berdiri di dekat jalan.' },
+    { id: 'hedge', label: 'Pagar semak', icon: '🌳', x: 73, y: 41, arabic: 'السِّيَاجُ الْأَخْضَرُ مُرَتَّبٌ جِدًّا', meaning: 'Pagar hijau itu sangat rapi.' },
+    { id: 'path', label: 'Jalan setapak', icon: '🛤️', x: 82, y: 76, arabic: 'أَمْشِي فِي الْمَمَرِّ بِهُدُوءٍ', meaning: 'Saya berjalan di jalan setapak dengan tenang.' },
   ],
   study: [
     { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 21, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
@@ -477,15 +507,6 @@ function Avatar({
   );
 }
 
-function DestinationPlaque({ icon: Icon, label }) {
-  return (
-    <span className="destination-plaque">
-      <span className="destination-plaque-icon" aria-hidden="true"><Icon size="1.45em" strokeWidth={2.4} /></span>
-      <strong>{label}</strong>
-    </span>
-  );
-}
-
 function WorldAvatar({ profile, size = 'world-avatar', className = '', seated = false }) {
   const selected = profile || {};
   return (
@@ -607,6 +628,7 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
   const [walkingTo, setWalkingTo] = useState(null);
+  const hasSeatOptions = seats.length > 0;
   const [playerPosition, setPlayerPosition] = useState({ x: 53.8, y: 87.5, scale: 0.92 });
   const [routeProgress, setRouteProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
@@ -816,19 +838,24 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
 
         {/* The destination plaques are part of the map artwork; these transparent hit areas make each one interactive. */}
         <div className="destination-hotspots" aria-label="Destinasi dunia Kheewar">
-          <button className="immersive-hotspot hotspot-home" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home"><DestinationPlaque icon={House} label="Home" /></button>
-          <button className="immersive-hotspot hotspot-library" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan"><DestinationPlaque icon={BookOpen} label="Perpustakaan" /></button>
-          <button className="immersive-hotspot hotspot-cafe" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café"><DestinationPlaque icon={Coffee} label="Café" /></button>
-          <button className="immersive-hotspot hotspot-lounge" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge"><DestinationPlaque icon={Armchair} label="Lounge" /></button>
+          <button className="immersive-hotspot hotspot-home" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'home'))} aria-label="Masuk ke Home" title="Home" />
+          <button className="immersive-hotspot hotspot-library" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'library'))} aria-label="Masuk ke Perpustakaan" title="Perpustakaan" />
+          <button className="immersive-hotspot hotspot-cafe" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'cafe'))} aria-label="Masuk ke Café" title="Café" />
+          <button className="immersive-hotspot hotspot-lounge" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'lounge'))} aria-label="Masuk ke Lounge" title="Lounge" />
           <button type="button" className="immersive-hotspot hotspot-plaza" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'plaza'))} aria-label="Masuk ke Plaza" title="Plaza">
-            <span className="destination-plaque plaza-destination-plaque">
-              <span className="destination-plaque-icon plaza-destination-icon" aria-hidden="true"><Landmark size="1.45em" strokeWidth={2.4} /></span>
+            <span className="plaza-destination-plaque">
+              <span className="plaza-destination-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 4v10M16 5C10 5 8 8 8 12M16 5c6 0 8 3 8 7M16 8c-3 0-4 2-4 4m4-4c3 0 4 2 4 4" stroke="#fff8ef" strokeWidth="1.8" strokeLinecap="round"/>
+                  <path d="M8 14h16c-.6 3.6-3.4 5-8 5s-7.4-1.4-8-5ZM14 19h4l1 6h-6l1-6ZM4 25h24c-1 3-5.2 4.5-12 4.5S5 28 4 25Z" fill="#fff4e6" stroke="#fffdf8" strokeWidth="1" strokeLinejoin="round"/>
+                </svg>
+              </span>
               <strong>Plaza</strong>
             </span>
           </button>
-          <button className="immersive-hotspot hotspot-souq" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq"><DestinationPlaque icon={ShoppingCart} label="Souq (Pasar)" /></button>
-          <button className="immersive-hotspot hotspot-garden" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman"><DestinationPlaque icon={Sprout} label="Taman (Garden)" /></button>
-          <button className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar"><DestinationPlaque icon={GraduationCap} label="Ruang Belajar" /></button>
+          <button className="immersive-hotspot hotspot-souq" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'souq'))} aria-label="Masuk ke Souq" title="Souq" />
+          <button className="immersive-hotspot hotspot-garden" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'garden'))} aria-label="Masuk ke Taman" title="Taman" />
+          <button className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
         </div>
 
         <nav className="immersive-sidebar" aria-label="Menu utama">
@@ -896,33 +923,29 @@ const classroomSeats = [
 ];
 const destinationSeats = {
   home: [
-    { id: 'home-sofa-left', label: 'Sofa kiri', x: 15, y: 73, sitX: 15, sitY: 77, hitW: 7, hitH: 9, facing: 'front' },
-    { id: 'home-sofa-right', label: 'Sofa kanan', x: 29, y: 73, sitX: 29, sitY: 77, hitW: 7, hitH: 9, facing: 'front' }
+    { id: 'home-sofa-left', label: 'Sofa kiri', x: 13, y: 73, sitX: 13, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'home-sofa-right', label: 'Sofa kanan', x: 24, y: 73, sitX: 24, sitY: 79, hitW: 8, hitH: 10, facing: 'front' }
   ],
   library: [
-    { id: 'library-reading-chair', label: 'Kursi baca', x: 66, y: 79, sitX: 66, sitY: 83, hitW: 7, hitH: 9, facing: 'right' },
-    { id: 'library-reading-table', label: 'Bangku baca', x: 49, y: 91, sitX: 49, sitY: 92, hitW: 7, hitH: 9, facing: 'front' }
+    { id: 'library-reading-chair', label: 'Kursi baca', x: 65, y: 79, sitX: 67, sitY: 86, hitW: 8, hitH: 10, facing: 'right' }
   ],
   cafe: [
-    { id: 'cafe-seat-left', label: 'Booth café belakang', x: 78, y: 58, sitX: 78, sitY: 65, hitW: 7, hitH: 9, facing: 'right' },
-    { id: 'cafe-seat-right', label: 'Booth café depan', x: 85, y: 82, sitX: 85, sitY: 86, hitW: 7, hitH: 9, facing: 'left' },
-    { id: 'cafe-counter-seat', label: 'Booth dekat jendela', x: 94, y: 69, sitX: 94, sitY: 74, hitW: 7, hitH: 9, facing: 'left' }
+    { id: 'cafe-seat-back', label: 'Booth café belakang', x: 80, y: 60, sitX: 80, sitY: 66, hitW: 8, hitH: 10, facing: 'left' },
+    { id: 'cafe-seat-front', label: 'Booth café depan', x: 89, y: 81, sitX: 89, sitY: 86, hitW: 8, hitH: 10, facing: 'left' }
   ],
   lounge: [
-    { id: 'lounge-left', label: 'Sofa kiri', x: 18, y: 67, sitX: 18, sitY: 73, hitW: 7, hitH: 9, facing: 'right' },
-    { id: 'lounge-right', label: 'Sofa kanan', x: 84, y: 68, sitX: 84, sitY: 74, hitW: 7, hitH: 9, facing: 'left' },
-    { id: 'lounge-center', label: 'Sofa tengah', x: 50, y: 59, sitX: 50, sitY: 64, hitW: 7, hitH: 9, facing: 'front' }
+    { id: 'lounge-left', label: 'Sofa kiri', x: 17, y: 68, sitX: 17, sitY: 74, hitW: 8, hitH: 10, facing: 'right' },
+    { id: 'lounge-center', label: 'Sofa tengah', x: 50, y: 60, sitX: 50, sitY: 66, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'lounge-right', label: 'Sofa kanan', x: 84, y: 69, sitX: 84, sitY: 75, hitW: 8, hitH: 10, facing: 'left' }
   ],
   plaza: [
-    { id: 'plaza-bench-left', label: 'Bangku kiri', x: 20, y: 78, sitX: 20, sitY: 82, hitW: 7, hitH: 9, facing: 'right' },
-    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 73, y: 53, sitX: 73, sitY: 58, hitW: 7, hitH: 9, facing: 'front' },
-    { id: 'plaza-bench-back', label: 'Bangku dekat gerbang', x: 28, y: 52, sitX: 28, sitY: 57, hitW: 7, hitH: 9, facing: 'front' },
+    { id: 'plaza-bench-left', label: 'Bangku kiri', x: 20, y: 78, sitX: 20, sitY: 82, hitW: 8, hitH: 10, facing: 'right' },
+    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 73, y: 53, sitX: 73, sitY: 59, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'plaza-bench-back', label: 'Bangku dekat gerbang', x: 28, y: 52, sitX: 28, sitY: 58, hitW: 8, hitH: 10, facing: 'front' },
   ],
-  souq: [
-    { id: 'souq-rest', label: 'Tempat istirahat', x: 62, y: 82, sitX: 62, sitY: 86, hitW: 7, hitH: 9, facing: 'front' }
-  ],
+  souq: [],
   garden: [
-    { id: 'garden-bench', label: 'Bangku taman', x: 76, y: 55, sitX: 76, sitY: 62, hitW: 7, hitH: 9, facing: 'front' }
+    { id: 'garden-bench', label: 'Bangku taman', x: 80, y: 64, sitX: 76, sitY: 62, hitW: 8, hitH: 10, facing: 'front' }
   ],
 };
 
@@ -1626,15 +1649,15 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
           <div className="classroom-tools-bar">
             {isStudyHall && <button onClick={openBoardEditor}>✎ Papan tulis</button>}
             <button onClick={() => openPaperEditor(availableSeat)}>📄 Kertas catatan</button>
-            {!playerPosition.seatId && <button disabled={!availableSeat} onClick={() => sitAtSeat(availableSeat)}>🪑 Duduk</button>}
-            {playerPosition.seatId && <button onClick={standUp}>Berdiri</button>}
+            {hasSeatOptions && !playerPosition.seatId && <button disabled={!availableSeat} onClick={() => sitAtSeat(availableSeat)}>🪑 Duduk</button>}
+            {hasSeatOptions && playerPosition.seatId && <button onClick={standUp}>Berdiri</button>}
           </div>
 
           {activeObject && <div className="scene-object-detail study-object-detail pronunciation-popup" key={activeObject.id}>
             <button type="button" className="object-detail-close" onClick={() => setActiveObject(null)} aria-label="Tutup"><X size={14} /></button>
             <div className="pronunciation-heading"><span aria-hidden="true">{activeObject.icon}</span><b>{activeObject.label}</b></div>
             <strong lang="ar" dir="rtl">{activeObject.arabic}</strong><small>{activeObject.meaning}</small>
-            <ArabicPronunciation key={`${place.id}-${activeObject.id}`} text={activeObject.arabic} roomId={roomObjects[place.id] ? place.id : 'plaza'} objectId={activeObject.id} onSpeaking={setIsPronouncing} onComplete={()=>onListen(place.id, activeObject.id)} />
+            <ArabicPronunciation key={`${place.id}-${activeObject.id}`} text={activeObject.arabic} roomId={roomObjects[place.id] ? place.id : 'plaza'} objectId={activeObject.audioId || activeObject.id} onSpeaking={setIsPronouncing} onComplete={()=>onListen(place.id, activeObject.id)} />
             <div className="pronunciation-actions"><button type="button" className="object-use-button" onClick={() => { setDraft(activeObject.arabic); setShowChat(true); }}>Gunakan kalimat</button>
               {isStudyHall && activeObject.id === 'board' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openBoardEditor(); }}>Tulis di papan</button>}
               {isStudyHall && activeObject.id === 'notes' && <button type="button" className="object-use-button" onClick={() => { setActiveObject(null); openPaperEditor(classroomSeats[0]); }}>Buka catatan</button>}
