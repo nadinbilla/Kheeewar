@@ -9,6 +9,7 @@ import { levelInfo, loadProgress, persistProgress, reward, stamp, purchase, dail
 import { useEffect, useMemo, useRef, useState, useCallback, useId } from 'react';
 import { joinDestinationRoom } from './lib/roomRealtime.js';
 import RoomChibi from './RoomChibi.jsx';
+import CafeBarista from './CafeBarista.jsx';
 import ArabicPronunciation from './ArabicPronunciation.jsx';
 import GameMusic from './GameMusic.jsx';
 import {
@@ -954,7 +955,7 @@ const destinationSeats = {
   ],
 };
 
-function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, onListen, onSocial }) {
+function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, onListen, onSocial, onCafeOrder }) {
   const scenario = practiceScenarios[place.id] || practiceScenarios.study;
   const [messages, setMessages] = useState([
     { id: 1, sender: 'Kheewar Guide', text: `أَهْلًا وَسَهْلًا! Selamat datang di ${place.name}. Pilih objek untuk mempelajari kosakata, lalu ajak teman yang sedang berada di ruangan ini untuk bercakap-cakap.`, system: true },
@@ -1195,7 +1196,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
 
   useEffect(() => {
     const handler = (event) => {
-      if (document.querySelector('.v6-reward-overlay')) return;
+      if (document.querySelector('.v6-reward-overlay, .kcb-dialog')) return;
       const tag = event.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const key = event.key.toLowerCase();
@@ -1648,6 +1649,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
             {place.id === 'cafe' && (seatedIds.has('cafe-seat-middle') || seatedIds.has('cafe-seat-front')) && <img src={destinationBackgrounds.cafe} className="study-seat-foreground cafe-front-mask" alt="" aria-hidden="true" />}
 
           </div>
+          {place.id === 'cafe' && <CafeBarista playerPosition={playerPosition} onComplete={onCafeOrder} onSpeaking={setIsPronouncing} renderAvatar={npc => <WorldAvatar profile={npc} size="room-avatar" className="room-world-avatar" />} />}
           <div className="study-move-pad" aria-label="Kontrol gerak avatar">
             <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>
             <div>
@@ -1809,7 +1811,7 @@ export default function App() {
     {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}
     {screen==='customize'&&profile&&<AvatarSetup profile={profile} progress={progress} onSave={saveAvatar} onBack={()=>setScreen('world')}/>}
     {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz} onMarkPanelRead={(key)=>commit(stamp(progressRef.current,key))}/>}
-    {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen} onSocial={social}/>}
+    {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen} onSocial={social} onCafeOrder={()=>grant('cafe:barista:first-order','Pesanan bahasa Arab berhasil!',10,5,0,true)}/>}
     {profile&&<div className="v13-cloud-status" role="status">☁ {cloudStatus}{cloudStatus.startsWith('Belum tersimpan')&&<button onClick={()=>writer.current?.flush()}>Coba simpan lagi</button>}</div>}
     <GameMusic screen={screen}/>
     {notice&&<div className="v6-toast" role="status"><Check size={16}/>{notice}</div>}
