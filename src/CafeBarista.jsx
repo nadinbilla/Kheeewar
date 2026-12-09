@@ -12,20 +12,22 @@ export const BARISTA_MENU = [
 ];
 export const BARISTA_GREETING = 'أَهْلًا وَسَهْلًا! مَاذَا تُرِيدُ؟';
 export const BARISTA_READY = 'تَفَضَّلْ، هَذَا طَلَبُكَ. بِالْهَنَاءِ وَالشِّفَاءِ!';
-// Coordinates use the unchanged 1600 x 900 Sofa Panjang background.
-// Feet are anchored on the floor, never clipped by the counter.
-const HOME={x:43,y:92,facing:'front'};
-const PREP={x:48,y:88,facing:'right'};
-const AISLE={x:52,y:94,facing:'right'};
-const FRONT_EDGE={x:52,y:99,facing:'right'};
-const FRONT_TURN={x:68,y:99,facing:'right'};
-const FRONT={x:68,y:93,facing:'right'};
-const BACK_AISLE={x:51.5,y:77,facing:'right'};
-const BACK={x:59.5,y:62.2,facing:'right'};
+// Coordinates match the V14 Sofa Panjang cafe.webp (1600 x 900).
+// Occlusion belongs to the counter, not to Mary's body. All floor steps are full body.
+const HOME={x:48.5,y:62.8,facing:'front',behind:true};
+const PREP={x:47.7,y:63,facing:'right',behind:true};
+const COUNTER_EXIT={x:53.1,y:67,facing:'right',behind:true};
+const EXIT_FLOOR={x:53.3,y:75,facing:'right',behind:false};
+const AISLE={x:50.5,y:86,facing:'right',behind:false};
+const FRONT_EDGE={x:51.5,y:97.5,facing:'right',behind:false};
+const FRONT_TURN={x:74,y:97.5,facing:'right',behind:false};
+const FRONT={x:74,y:94,facing:'front',behind:false};
+const BACK_AISLE={x:57,y:69,facing:'right',behind:false};
+const BACK={x:60.5,y:64.5,facing:'right',behind:false};
 const TABLES={
- 'cafe-seat-middle':{label:'Sofa kiri meja depan',x:73.5,y:78.5,route:[AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
- 'cafe-seat-front':{label:'Sofa kanan meja depan',x:81,y:77,route:[AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
- 'cafe-seat-back':{label:'Sofa meja belakang',x:71,y:60.5,route:[BACK_AISLE,BACK]},
+ 'cafe-seat-middle':{label:'Sofa kiri meja depan',x:73.5,y:78.5,route:[COUNTER_EXIT,EXIT_FLOOR,AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
+ 'cafe-seat-front':{label:'Sofa kanan meja depan',x:81,y:77,route:[COUNTER_EXIT,EXIT_FLOOR,AISLE,FRONT_EDGE,FRONT_TURN,FRONT]},
+ 'cafe-seat-back':{label:'Sofa meja belakang',x:71,y:60.5,route:[COUNTER_EXIT,EXIT_FLOOR,BACK_AISLE,BACK]},
 };
 function resolveTable(position){
  if(TABLES[position?.seatId])return position.seatId;
@@ -60,7 +62,7 @@ function MaryamAvatar(){return (<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 </svg>);}
 
 export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
- const [open,setOpen]=useState(false),[item,setItem]=useState(null),[answer,setAnswer]=useState(''),[feedback,setFeedback]=useState(''),[phase,setPhase]=useState('idle'),[npc,setNpc]=useState(HOME),[served,setServed]=useState(null),[wave,setWave]=useState(false);
+ const [open,setOpen]=useState(false),[item,setItem]=useState(null),[answer,setAnswer]=useState(''),[feedback,setFeedback]=useState(''),[phase,setPhase]=useState('idle'),[npc,setNpc]=useState(HOME),[served,setServed]=useState(null),[wave,setWave]=useState(false),[behind,setBehind]=useState(true);
  const timers=useRef([]),lock=useRef(false),player=useRef(playerPosition),complete=useRef(onComplete),dialog=useRef(null),trigger=useRef(null),wasNear=useRef(false);
  player.current=playerPosition;complete.current=onComplete;
  const busy=phase!=='idle';
@@ -74,7 +76,7 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
  function order(){
    if(lock.current||busy||!item)return;
    if(answer!==item.id){setFeedback('Belum tepat. Pilih kalimat Arab yang sesuai dengan pesananmu.');return;}
-   lock.current=true;setOpen(false);setServed(null);setPhase('preparing');setNpc(PREP);
+   lock.current=true;setOpen(false);setServed(null);setBehind(true);setPhase('preparing');setNpc(PREP);
    const orderItem=item;
    later(1300,()=>setPhase('making'));
    later(3400,()=>{
@@ -84,7 +86,10 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
      setPhase('carrying');
      function walkRoute(route,index,done){
        if(index>=route.length){done();return;}
-       setNpc(route[index]);later(1250,()=>walkRoute(route,index+1,done));
+       const next=route[index];
+       if(next.behind)setBehind(true);
+       setNpc(next);
+       later(1250,()=>{if(!next.behind)setBehind(false);walkRoute(route,index+1,done);});
      }
      walkRoute(table.route,0,()=>{
        setPhase('placing');
@@ -96,7 +101,7 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
            setPhase('returning');
            const reverse=table.route.slice(0,-1).reverse().map(point=>({...point,facing:'left'}));
            walkRoute([...reverse,HOME],0,()=>{
-             setPhase('idle');lock.current=false;setItem(null);setAnswer('');setFeedback('');
+             setBehind(true);setPhase('idle');lock.current=false;setItem(null);setAnswer('');setFeedback('');
            });
          });
        });
@@ -106,12 +111,13 @@ export default function CafeBarista({playerPosition, onComplete, onSpeaking}) {
 
  // Same depth curve as standing players in RoomScreen.
  const npcScale=(0.65 + Math.max(0, Math.min(1, (npc.y - 34) / 58)) * 0.43).toFixed(3);
- const moving=['preparing','carrying','returning'].includes(phase), carrying=phase==='carrying';
+ const moving=['preparing','carrying','returning'].includes(phase), carrying=phase==='carrying'||phase==='placing';
  const status={idle:'Maryam · Barista',preparing:'Mengambil bahan…',making:'Menyiapkan pesanan…',carrying:'Mengantar pesanan…',placing:'Meletakkan pesanan…',served:'Pesanan siap!',returning:'Kembali ke kasir…'}[phase];
  const choices=item? [item,...BARISTA_MENU.filter(m=>m.id!==item.id).slice(0,2)].sort((a,b)=>a.id.localeCompare(b.id)):[];
  return <>
-  <div className="kcb-layer" aria-hidden="true">
-   <div className="kcb-npc-stage">
+  <div className={`kcb-layer ${behind?'kcb-at-counter':'kcb-on-floor'}`} aria-hidden="true">
+   <div className="kcb-register"><svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 71L72 65 113 74 113 83 12 87 5 80Z" fill="#513629" stroke="#6c4d39" strokeWidth="2"/><path d="M56 48L74 46 79 71 48 73Z" fill="#604234" stroke="#412b24" strokeWidth="2"/><path d="M12 14L96 7 88 50 9 56Z" fill="#785848" stroke="#4c332a" strokeWidth="3" strokeLinejoin="round"/><path d="M18 20L89 13 83 44 16 49Z" fill="#35454a"/><path d="M22 22L82 17" stroke="#a3c2b7" strokeWidth="2" opacity=".7"/><path d="M96 49L111 53 118 72 99 75 90 65Z" fill="#57473f" stroke="#493228" strokeWidth="2"/><path d="M97 54L109 57 112 64 100 63Z" fill="#b7ddd0"/><path d="M101 68L114 70" stroke="#e5c8a9" strokeWidth="2"/></svg></div>
+   <div className={`kcb-npc-stage ${behind?'kcb-counter-mask':''}`}>
     <div className={`kcb-npc ${moving?'kcb-walk':''} ${phase==='making'?'kcb-making':''} ${wave?'kcb-wave':''} ${carrying?'kcb-carrying':''}`} style={{left:`${npc.x}%`,top:`${npc.y}%`,'--maryam-depth':npcScale}}>
      <div className={`kcb-avatar ${npc.facing==='left'?'kcb-face-left':''}`}><MaryamAvatar/>{(carrying||phase==='making')&&<span className="kcb-tray"><span>{item?.icon||'☕'}</span></span>}</div>
     </div>

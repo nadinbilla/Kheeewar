@@ -38,3 +38,17 @@
 .scene-cafe .maryam-art{width:100%;height:100%;display:block}
 @media(max-width:560px){.scene-cafe{--maryam-player-width:clamp(48px,13cqw,78px)}}
 @media(prefers-reduced-motion:reduce){.scene-cafe .kcb-npc{transition:none}}
+
+/* V14 counter station: retain the three-seat cafe.webp and all existing UI. */
+.scene-cafe .kcb-layer{isolation:isolate}
+.scene-cafe .kcb-npc-stage{z-index:2}
+/* The glass display and wooden counter occlude only the behind-counter actor. */
+.scene-cafe .kcb-npc-stage.kcb-counter-mask{clip-path:polygon(0 0,100% 0,100% 100%,52.3% 100%,52.3% 52.1%,44.5% 55.6%,39.4% 30.6%,23% 30%,23% 58.9%,18% 60%,0 61%)!important}
+.scene-cafe .kcb-register{position:absolute;left:50.9%;top:54.1%;width:4.5%;transform:translate(-50%,-100%);z-index:1;pointer-events:none;filter:drop-shadow(1px 2px 1px #4a302644)}
+.scene-cafe .kcb-register svg{width:100%;height:auto;display:block}
+.scene-cafe .kcb-at-counter .kcb-register{z-index:3}
+/* Draw Maryam above the bottom status strip only on the delivery route, so shoes stay visible. The directional pad remains clickable. */
+.scene-cafe .kcb-on-floor{z-index:900}
+.scene-cafe .kcb-served{z-index:4}
+.scene-cafe .study-hotspot[aria-label="Interaksi Roti"]{left:8%!important;top:50%!important}
+.scene-cafe .kcb-npc{clip-path:none!important}
