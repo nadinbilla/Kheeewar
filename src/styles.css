@@ -1151,68 +1151,32 @@
 }
 .destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
 
-/* Clean destination plaques: replace the baked-in labels without touching the other map icons. */
-.destination-hotspots .immersive-hotspot {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  height: 9%;
-  padding: 0;
-  overflow: visible;
+
+/* Final overlap fix: cover the old destination plaques baked into the map art.
+   The live text and icons remain unchanged; this larger matching pill hides only
+   the old plaque edges/text peeking out behind each live label. */
+.destination-hotspots .destination-plaque {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  box-shadow: none;
 }
-.hotspot-home { left: 16.3%; top: 21.2%; width: 12.4%; }
-.hotspot-library { left: 34.1%; top: 16.5%; width: 16.8%; }
-.hotspot-cafe { left: 56.4%; top: 21.0%; width: 13.8%; }
-.hotspot-lounge { left: 78.8%; top: 23.0%; width: 14.4%; }
-.hotspot-plaza { left: 43.0%; top: 34.0%; width: 15.8%; height: 9%; }
-.hotspot-souq { left: 10.8%; top: 47.4%; width: 15.8%; }
-.hotspot-garden { left: 27.6%; top: 55.7%; width: 18.0%; }
-.hotspot-study { left: 74.0%; top: 47.4%; width: 18.4%; }
-.destination-plaque {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: .36em;
-  max-width: 100%;
-  white-space: nowrap;
-  box-sizing: border-box;
-  font-size: clamp(7px, min(1.38vw, 2.5vh), 23px);
-  font-weight: 900;
-  line-height: 1;
-  color: #fffaf1;
-  padding: .08em .72em .08em .08em;
+.destination-hotspots .destination-plaque::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--old-plaque-cover, -7px -12px -12px -12px);
   border: .13em solid #ffda99;
   border-radius: 999px;
   background: linear-gradient(180deg,#8c5c45 0%,#6b4637 48%,#573a2e 100%);
-  box-shadow: 0 0 .28em .08em #ffdb9c, 0 0 .75em #ffd7829c, inset 0 .08em .16em #f8d4aa88, 0 .18em .25em #4b2c2255;
-  text-shadow: 0 .08em .12em #38221c;
+  box-shadow: 0 0 .28em .08em #ffdb9c, 0 0 .75em #ffd7829c,
+              inset 0 .08em .16em #f8d4aa88, 0 .18em .25em #4b2c2255;
   pointer-events: none;
-  transition: filter .18s, transform .18s;
 }
-.destination-plaque strong { display: block; min-width: 0; font: inherit; color: inherit; }
-.destination-plaque-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 2.15em;
-  width: 2.15em;
-  height: 2.15em;
-  border-radius: 50%;
-  color: #fff8ef;
-  background: radial-gradient(circle at 31% 25%,#ffadd4,#eb78ad 44%,#cf518d 80%,#a94579);
-  border: .08em solid #f9a1c3;
-  box-shadow: inset 0 .12em .18em #fff9, 0 .08em .16em #4b2c2255;
-}
-.destination-plaque-icon svg { width: 1.45em; height: 1.45em; filter: drop-shadow(0 .06em .06em #94456e); }
-.destination-hotspots .immersive-hotspot:hover .destination-plaque,
-.destination-hotspots .immersive-hotspot:focus-visible .destination-plaque {
-  filter: brightness(1.12);
-  transform: translateY(-1px) scale(1.045);
-}
-.destination-hotspots .immersive-hotspot:focus-visible .destination-plaque {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-.hotspot-plaza .plaza-destination-plaque { font-size: inherit; }
-@media (max-width: 900px) {
-  .destination-plaque { font-size: clamp(6px, min(1.38vw, 2.5vh), 16px); }
-}
+.hotspot-home .destination-plaque { --old-plaque-cover: -6px -10px -12px -10px; }
+.hotspot-library .destination-plaque { --old-plaque-cover: -6px -12px -15px -12px; }
+.hotspot-cafe .destination-plaque { --old-plaque-cover: -8px -25px -9px -25px; }
+.hotspot-lounge .destination-plaque { --old-plaque-cover: -8px -30px -12px -10px; }
+.hotspot-souq .destination-plaque { --old-plaque-cover: -8px -12px -20px -12px; }
+.hotspot-garden .destination-plaque { --old-plaque-cover: -8px -14px -21px -14px; }
+.hotspot-study .destination-plaque { --old-plaque-cover: -8px -14px -25px -14px; }
