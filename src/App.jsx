@@ -1,3 +1,4 @@
+import { cloudClient, verifiedUser, openCloudAccount, makeCloudWriter } from './lib/cloudSave.js';
 import { quizPool, MODES } from './lib/quizBank.js';
 import { applyQuiz } from './lib/quizRewards.js';
 import { newChatTracker, recordSent, recordReply, newCallClock, updateCallClock, connectedSeconds, callRewards, socialKey } from './lib/socialRewards.js';
@@ -510,8 +511,9 @@ function WelcomeScreen({ onContinue }) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
+  const [info,setInfo]=useState(''),[busy,setBusy]=useState(false);
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     setError('');
     const normalizedEmail = email.trim().toLowerCase();
@@ -523,19 +525,22 @@ function WelcomeScreen({ onContinue }) {
       setError('Kata sandi minimal 8 karakter.');
       return;
     }
-    if (mode === 'signup') {
-      if (findAccount(normalizedEmail) || getInitialProfile()?.email === normalizedEmail) { setError('Profil sudah ada di perangkat ini. Gunakan menu Masuk.'); return; }
-      if (!name.trim()) { setError('Nama panggilan harus diisi.'); return; }
-      if (password !== confirm) { setError('Konfirmasi kata sandi belum sama.'); return; }
-      onContinue({ name: name.trim(), email: normalizedEmail, avatar: 'akhwat', outfit: 'rose', pantsColor: '#617b9a', hairStyle: 'classic', accessory: 'none', accessoryColor: '#e95d91', hijabColor: '#263b5b' });
-      return;
-    }
-    const existing = findAccount(normalizedEmail) || getInitialProfile();
-    if (!existing || existing.email !== normalizedEmail) {
-      setError('Profil lokal belum ditemukan di perangkat ini. Silakan buat akun terlebih dahulu.');
-      return;
-    }
-    onContinue(existing);
+    if(busy)return;
+    setInfo('');
+    if(mode==='signup'&&(!name.trim()||password!==confirm)){setError('Isi nama dan pastikan konfirmasi kata sandi sama.');return;}
+    setBusy(true);
+    try{
+      const c=cloudClient();
+      if(mode==='signup'){
+        const {data,error}=await c.auth.signUp({email:normalizedEmail,password,options:{data:{name:name.trim()}}});
+        if(error)throw error;
+        if(!data.session){setInfo('Cek email untuk konfirmasi akun, lalu masuk kembali dengan email dan kata sandi yang baru.');setMode('login');return;}
+      }else{
+        const {error}=await c.auth.signInWithPassword({email:normalizedEmail,password});if(error)throw error;
+      }
+      await onContinue();
+    }catch(e){setError(e.message||'Tidak dapat masuk. Coba lagi.');}finally{setBusy(false);}
+
   }
 
   return (
@@ -559,7 +564,7 @@ function WelcomeScreen({ onContinue }) {
         <div className="auth-card">
           <div className="auth-card-top">
             <div className="auth-icon"><span className="auth-icon-3d" aria-hidden="true">🌐</span><i aria-hidden="true" /></div>
-            <div><h2>{mode === 'signup' ? 'Mulai petualanganmu' : 'Selamat datang kembali'}</h2><p>{mode === 'signup' ? 'Buat akun Kheewar untuk masuk ke dunia virtual.' : 'Masuk ke akun demo Kheewar milikmu.'}</p></div>
+            <div><h2>{mode === 'signup' ? 'Mulai petualanganmu' : 'Selamat datang kembali'}</h2><p>{mode === 'signup' ? 'Buat akun Kheewar untuk masuk ke dunia virtual.' : 'Masuk ke akun Kheewar milikmu.'}</p></div>
           </div>
           <div className="auth-tabs"><button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); }}>Daftar</button><button className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); }}>Masuk</button></div>
           <form onSubmit={submit} className="auth-form">
@@ -568,9 +573,10 @@ function WelcomeScreen({ onContinue }) {
             <label><span>Kata sandi</span><div className="input-wrap"><span className="input-icon-3d"><LockKeyhole size={15} /></span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 8 karakter" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></div></label>
             {mode === 'signup' && <label><span>Ulangi kata sandi</span><div className="input-wrap"><span className="input-icon-3d"><LockKeyhole size={15} /></span><input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Masukkan ulang kata sandi" autoComplete="new-password" /></div></label>}
             {error && <div className="form-error">{error}</div>}
-            <button className="primary-button auth-submit" type="submit">{mode === 'signup' ? 'Buat akun & pilih avatar' : 'Masuk ke Kheewar'} <ArrowRight size={17} /></button>
+            {info&&<p role="status" className="v13-auth-info">{info}</p>}
+            <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy?'Menghubungkan…':mode === 'signup' ? 'Buat akun & pilih avatar' : 'Masuk ke Kheewar'} <ArrowRight size={17} /></button>
           </form>
-          <div className="privacy-note"><span className="privacy-icon-3d"><ShieldCheck size={14} /></span><span>Prototype: profil disimpan di browser ini. Kata sandi tidak disimpan atau dikirim. Autentikasi akun sungguhan akan dihubungkan ke backend pada tahap berikutnya.</span></div>
+          <div className="privacy-note"><span className="privacy-icon-3d"><ShieldCheck size={14} /></span><span>Akun dilindungi Supabase Auth. Progres disimpan online agar dapat dilanjutkan pada perangkat lain.</span></div>
         </div>
       </section>
       <div className="welcome-bottom"><span>© 2026 Kheewar Virtual World</span><span>تعَلَّمْ · تَحَدَّثْ · تَعَارَفْ</span></div>
@@ -1698,17 +1704,19 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
 }
 
 export default function App() {
-  const [profile,setProfile]=useState(()=>{const p=getInitialProfile();return p?allowedStyle(p,migrateWardrobe(p,loadProgress(p))):null;});
-  const [screen,setScreen]=useState(()=>getInitialProfile()?'world':'welcome');
+  const [profile,setProfile]=useState(null);
+  const [screen,setScreen]=useState('loading');
   const [activePlace,setActivePlace]=useState(places[0]);
-  const [progress,setProgress]=useState(()=>{const p=getInitialProfile();return migrateWardrobe(p,loadProgress(p));});
+  const [progress,setProgress]=useState(()=>loadProgress(null));
+  const [cloudStatus,setCloudStatus]=useState(''),[bootError,setBootError]=useState('');
+  const writer=useRef(null),boot=useRef(null);
   const [notice,setNotice]=useState('');
   const [celebration,setCelebration]=useState([]);
   const profileRef=useRef(profile),progressRef=useRef(progress),timer=useRef(null);
-  profileRef.current=profile;progressRef.current=progress;
+  // refs are updated synchronously by storeProfile/commit/load.
   function flash(message){setNotice(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setNotice(''),3000);}
-  function storeProfile(p){profileRef.current=p;setProfile(p);saveAccount(p);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch{}}
-  function commit(next){if(!profileRef.current)return;progressRef.current=next;setProgress(next);persistProgress(profileRef.current,next);}
+  function storeProfile(p){profileRef.current=p;setProfile(p);saveAccount(p);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch{}writer.current?.save(p,progressRef.current);}
+  function commit(next){if(!profileRef.current||next===progressRef.current)return;progressRef.current=next;setProgress(next);persistProgress(profileRef.current,next);writer.current?.save(profileRef.current,next);}
   function grant(key,label,xp,coins,gems=0,popup=true){
     const r=reward(progressRef.current,key,label,xp,coins,gems);
     if(!r.notice)return;
@@ -1733,15 +1741,33 @@ export default function App() {
   function claim(key){const p=progressRef.current,daily=dailyMissions(p);const d=daily.find(x=>x.key===key);if(d&&d.done>=d.target){grant(key,d.name,d.xp,d.coins,d.gems||0,true);return;}if(key==='daily-bonus'&&daily.filter(x=>!x.optional).every(x=>p.events[x.key])){grant(`daily-bonus:${dayKey()}`,'Semua misi harian',100,100,3,true);return;}if(key.startsWith('mission:')){const id=key.split(':')[1],objs=activeObjects(id);if(objs.length&&objs.every(o=>p.events[`object:${id}:${o.id}`]))grant(key,`Misi ${places.find(x=>x.id===id).name} selesai`,50,60,1,true);}}
   function buy(id){const item=catalog.find(i=>i.id===id);if(!fits(item,profileRef.current?.avatar))return;const next=purchase(progressRef.current,item);if(next===progressRef.current){flash('Saldo tidak cukup atau barang sudah dimiliki.');return;}commit(next);flash(`${item.name} masuk inventori!`);}
   function equip(id,color){const item=catalog.find(i=>i.id===id);if(fits(item,profileRef.current?.avatar)&&owned(progressRef.current,item)){storeProfile(equipModel(profileRef.current,progressRef.current,item,color));flash(`${item.name} dipakai!`);}}
-  useEffect(()=>{if(profile){saveAccount(profile);persistProgress(profile,progressRef.current);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}},[profile]);
-  function continueFromAuth(nextProfile){const identity=nextProfile.id||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():`kh-${Date.now()}-${Math.random().toString(36).slice(2)}`);const p={...nextProfile,id:identity};const next=migrateWardrobe(p,loadProgress(p));storeProfile(allowedStyle(p,next));commit(next);setScreen('customize');}
+  async function continueFromAuth(){
+    const user=await verifiedUser();const data=await openCloudAccount(user);
+    writer.current=makeCloudWriter({client:cloudClient(),userId:user.id,revision:data.revision,onStatus:setCloudStatus});
+    profileRef.current=data.profile;progressRef.current=data.progress;setProfile(data.profile);setProgress(data.progress);
+    saveAccount(data.profile);persistProgress(data.profile,data.progress);
+    try{localStorage.setItem(PROFILE_KEY,JSON.stringify(data.profile));}catch{}
+    setCloudStatus(data.conflict?'Ada cadangan lokal berbeda dari cloud; versi cloud digunakan.':'Tersimpan online');
+    setScreen(data.first?'customize':'world');
+  }
+  useEffect(()=>{
+    if(!boot.current){boot.current=(async()=>{try{const c=cloudClient();const {data,error}=await c.auth.getSession();if(error)throw error;if(!data.session||data.session.user.is_anonymous){setScreen('welcome');return;}await continueFromAuth();}catch(e){setBootError(e.message||'Gagal membaca simpanan.');setScreen('load-error');}})();}
+    let subscription;try{subscription=cloudClient().auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){writer.current=null;profileRef.current=null;setProfile(null);setCelebration([]);setScreen('welcome');}}).data.subscription;}catch{}
+    return ()=>subscription?.unsubscribe();
+  },[]);
   function saveAvatar(nextProfile){storeProfile(allowedStyle(nextProfile,progressRef.current));setScreen('world');flash('Avatar berhasil disimpan.');}
-  function logout(){if(profileRef.current)saveAccount(profileRef.current);localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration([]);setNotice('');}
+  async function logout(){
+    if(writer.current&&!await writer.current.flush()){flash('Progres belum tersimpan. Coba simpan lagi sebelum keluar.');return;}
+    try{const {error}=await cloudClient().auth.signOut({scope:'local'});if(error)throw error;writer.current=null;localStorage.removeItem(PROFILE_KEY);profileRef.current=null;setProfile(null);setScreen('welcome');setCelebration([]);setNotice('');}catch(e){flash(e.message||'Gagal keluar.');}
+  }
   return <>
+    {screen==='loading'&&<main className="v13-loading"><h2>Memuat petualanganmu…</h2><p>Menghubungkan simpanan akun.</p></main>}
+    {screen==='load-error'&&<main className="v13-loading"><h2>Simpanan belum dapat dimuat</h2><p>{bootError}</p><button className="primary-button" onClick={()=>window.location.reload()}>Coba lagi</button><button className="v6-link" onClick={async()=>{try{await cloudClient().auth.signOut({scope:'local'});}catch{}setScreen('welcome');}}>Kembali ke login</button></main>}
     {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}
     {screen==='customize'&&profile&&<AvatarSetup profile={profile} progress={progress} onSave={saveAvatar} onBack={()=>setScreen('world')}/>}
     {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz} onMarkPanelRead={(key)=>commit(stamp(progressRef.current,key))}/>}
     {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen} onSocial={social}/>}
+    {profile&&<div className="v13-cloud-status" role="status">☁ {cloudStatus}{cloudStatus.startsWith('Belum tersimpan')&&<button onClick={()=>writer.current?.flush()}>Coba simpan lagi</button>}</div>}
     <GameMusic screen={screen}/>
     {notice&&<div className="v6-toast" role="status"><Check size={16}/>{notice}</div>}
     <LevelRewards key={celebration[0]?.key||'empty'} notice={celebration[0]} remaining={celebration.length} onClose={()=>setCelebration(q=>q.slice(1))}/>
