@@ -158,11 +158,11 @@ const roomStyle=`
 .room-page .scene-home .study-person:has([data-cozy-seat="home-sofa-left"]){width:14.5%!important;}
 .room-page .scene-home .study-person:has([data-cozy-seat="home-sofa-right"]){width:14.0%!important;}
 .room-page .scene-home .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
-.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-left"]){width:15.0%!important;}
-.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-chair"]){width:15.0%!important;}
+.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-left"]){width:14.5%!important;}
+.room-page .scene-library .study-person:has([data-cozy-seat="library-reading-chair"]){width:14.5%!important;}
 .room-page .scene-library .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
-.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-left"]){width:13.0%!important;}
-.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-right"]){width:13.0%!important;}
+.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-left"]){width:12.0%!important;}
+.room-page .scene-garden .study-person:has([data-cozy-seat="garden-bench-right"]){width:12.0%!important;}
 .room-page .scene-garden .classroom-seat-hotspot.selected{opacity:0!important;pointer-events:none;}
 .room-page .scene-home .classroom-tools-bar{left:40%!important;bottom:7%!important;max-width:38%!important;}
 .room-page .scene-garden .study-move-pad,.room-page .chat-visible .scene-garden .study-move-pad{right:3%!important;bottom:7%!important;}
