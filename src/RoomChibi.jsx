@@ -46,6 +46,57 @@ function TurnedAvatar({profile, facing, seated}) {
  </svg>;
 }
 
+// Plaza-only poses: bent knees, feet below the seat and a three-quarter head.
+const plazaSeatIds = ['plaza-bench-left','plaza-bench-back','plaza-bench-right'];
+function PlazaSeatedAvatar({profile, seatId}) {
+ const p=normalizeStyle(profile), girl=p.avatar==='akhwat', mirror=seatId==='plaza-bench-right';
+ const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const f=n=>`url(#${id}-${n})`, c=p.shirtColor, h=p.hijabColor, t=p.pantsColor, s=p.shoeColor;
+ const family=accessoryFamily(p.accessory), long=['tunic','peplum'].includes(p.shirtModel), wide=['wide','culotte'].includes(p.pantsModel);
+ const outline=tint(h,-.40), seam=tint(c,-.28), pantLine=tint(t,-.30);
+ return <svg className="v11-direction-art plaza-sitting-art" viewBox="0 0 260 310" role="img" aria-label="Avatar duduk serong di bangku Plaza">
+  <defs>{[['shirt',c],['hijab',h],['pants',t],['shoe',s]].map(([n,col])=><linearGradient key={n} id={`${id}-${n}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor={tint(col,.23)}/><stop offset=".6" stopColor={col}/><stop offset="1" stopColor={tint(col,-.25)}/></linearGradient>)}<linearGradient id={`${id}-skin`} x2=".85" y2="1"><stop stopColor="#ffd9bd"/><stop offset="1" stopColor="#f3a987"/></linearGradient></defs>
+  <g transform={mirror?'translate(260 0) scale(-1 1)':undefined} strokeLinejoin="round" strokeLinecap="round">
+   {/* Far leg first, with the thigh extending forward and the shin dropping down. */}
+   <path d="M104 215Q130 210 157 221L190 237Q197 243 198 258L204 282Q194 291 178 285L166 256L118 247Z" fill={tint(t,-.19)} stroke={pantLine} strokeWidth="2"/>
+   <path d="M178 279Q190 284 204 279L216 290Q220 299 208 302L182 301Q176 298 178 279Z" fill={f('shoe')} stroke={tint(s,-.25)} strokeWidth="2"/><path d="M181 297Q195 302 213 296" stroke="#eee9e7" strokeWidth="3" fill="none"/>
+   <path d={`M85 220Q112 215 137 226L176 243Q184 249 184 263L${wide?195:188} 291Q171 301 155 290L145 267Q123 263 100 254Q83 249 85 220Z`} fill={f('pants')} stroke={pantLine} strokeWidth="2"/>
+   <path d="M155 287Q173 293 188 287L204 299Q210 307 194 309L158 308Q151 305 155 287Z" fill={f('shoe')} stroke={tint(s,-.25)} strokeWidth="2"/><path d="M158 304Q179 310 201 304" fill="none" stroke="#eee9e7" strokeWidth="3"/>
+   {p.pantsModel==='cargo'&&<path d="M117 239l24 8-4 16-24-7Z" fill={tint(t,.17)} stroke={pantLine} strokeWidth="1.5"/>}
+   <path d={`M84 158Q112 150 145 161Q164 179 158 200L${long?174:150} 235Q137 252 99 243Q80 237 77 220L75 190Z`} fill={f('shirt')} stroke={seam} strokeWidth="2.2"/>
+   {['stripe','sport','varsity','midnight'].includes(p.shirtModel)&&<path d="M89 197l58 9m-58 9 60 9" stroke={tint(c,.42)} strokeWidth="6"/>}
+   {['cardigan','linen','denim','utility','formal','polo','sailor'].includes(p.shirtModel)&&<g fill={tint(c,.38)} stroke={seam} strokeWidth="1.5"><path d="M121 162l18 1-9 19-12-9Z"/><path d="M141 182l-3 48" fill="none"/>{[192,205,218].map(y=><circle key={y} cx="139" cy={y} r="2.4"/>)}</g>}
+   {p.shirtModel==='star'&&<path d="M131 180l4 10 11 1-8 7 3 10-10-5-9 5 2-10-8-7 11-1Z" fill="#fff1b0"/>}
+   {p.shirtModel==='bow'&&<path d="M126 185l-16-8v20l16-7 17 7v-20Z" fill={tint(c,.35)} stroke={seam}/>}
+   {p.shirtModel==='hoodie'&&<path d="M88 160Q109 187 140 163" fill="none" stroke={seam} strokeWidth="6"/>}
+   {p.shirtModel==='floral'&&<g fill="#fff0c8">{[[100,186],[133,202],[115,224],[147,232]].map(([x,y])=><g key={x}>{[0,72,144,216,288].map(a=><ellipse key={a} cx={x} cy={y-4} rx="2.8" ry="4.5" transform={`rotate(${a} ${x} ${y})`}/>)}<circle cx={x} cy={y} r="2.5" fill={seam}/></g>)}</g>}
+   {family==='bag'&&<g transform="translate(-12 -34) scale(.87)"><AvatarAccessories accessory={p.accessory} color={p.accessoryColor} type={p.avatar}/></g>}
+   {/* Sleeves and hands rest on the lap, rather than hanging like a standing sprite. */}
+   <path d="M142 170Q154 166 161 181L170 208 156 218 145 198Z" fill={tint(c,-.15)} stroke={seam} strokeWidth="2"/>
+   <path d="M154 209Q165 204 174 211L179 218Q173 226 159 224L151 217Z" fill={f('skin')} stroke="#d19a7c" strokeWidth="1.2"/>
+   <path d="M87 168Q73 173 77 191L92 220Q101 231 123 231L153 225 151 211 118 216 103 185Q99 170 87 168Z" fill={f('shirt')} stroke={seam} strokeWidth="2"/>
+   <path d="M148 212Q158 208 165 212L174 219Q177 225 166 230L150 229Q145 224 148 212Z" fill={f('skin')} stroke="#d19a7c" strokeWidth="1.2"/><path d="M160 216l9 5m-11-1 8 5" stroke="#d19a7c" strokeWidth="1" fill="none"/>
+   {/* Rounded head, two visible eyes, off-centre face opening for a three-quarter view. */}
+   {girl?<>
+    <path d="M43 97Q30 47 69 20Q113 -5 156 14Q194 27 200 75Q207 118 195 141L211 179Q182 206 133 199L61 193Q37 173 43 133Z" fill={f('hijab')} stroke={outline} strokeWidth="2"/>
+    <path d="M92 58Q126 35 163 56Q193 70 194 105Q195 139 171 157Q151 174 119 158Q88 145 80 113Q73 84 92 58Z" fill={f('skin')}/>
+    <path d="M77 91Q71 45 111 30Q153 15 182 52Q194 65 195 91Q176 49 147 48Q112 45 90 67Z" fill={h} stroke={outline} strokeWidth="1.6"/>
+    <path d={`M79 120Q91 158 124 168Q164 185 195 146L${p.hijabModel==='khimar'?218:205} ${p.hijabModel==='khimar'?218:184}Q150 ${p.hijabModel==='square'?215:204} 79 189Q51 179 52 147Z`} fill={f('hijab')} stroke={outline} strokeWidth="1.8"/>
+    <path d="M62 71Q66 35 104 23M70 162Q110 199 172 187" stroke={tint(h,-.18)} strokeWidth="1.5" fill="none" opacity=".75"/>
+    {p.hijabModel==='pleated'&&[81,97,113,129].map(x=><path key={x} d={`M${x} 169l7 19`} fill="none" stroke={tint(h,-.22)}/>)}
+   </>:<>
+    <ellipse cx="64" cy="104" rx="14" ry="19" fill={f('skin')}/><path d="M63 55Q93 19 143 27Q196 32 203 84Q211 132 174 160Q137 179 96 155Q57 138 56 97Z" fill={f('skin')}/>
+    <path d={p.hairStyle==='spiky'?'M54 92L43 52 65 55 66 24 90 33 112 7 132 29 155 12 171 31 190 22 205 65 200 87 179 70 158 81 140 69 116 83 93 71 74 96Z':p.hairStyle==='middle'?'M54 98Q40 42 78 22Q110 3 132 32Q164 6 188 32Q210 49 200 88Q168 87 132 51Q103 92 54 98Z':'M54 99Q38 49 74 22Q100 3 123 17Q147 4 172 19Q211 31 201 88Q185 82 178 68Q163 82 145 69Q129 82 114 70Q100 83 83 76L70 101Z'} fill="#25232a" stroke="#18161a" strokeWidth="2"/>
+    {p.hairStyle==='curly'&&[0,1,2,3,4].map(i=><circle key={i} cx={73+i*26} cy={37+Math.abs(2-i)*5} r="20" fill="#25232a"/>)}<path d="M70 43Q107 17 151 30" fill="none" stroke="#67616b" opacity=".25" strokeWidth="4"/>
+   </>}
+   <ellipse cx="115" cy="103" rx="15" ry="10" fill="#fffaf4"/><ellipse cx="118" cy="103" rx="11" ry="11.8" fill="#111116"/><circle cx="114" cy="99" r="3.2" fill="white"/>
+   <ellipse cx="174" cy="100" rx="12" ry="9" fill="#fffaf4"/><ellipse cx="177" cy="100" rx="9" ry="10.3" fill="#111116"/><circle cx="174" cy="96" r="2.8" fill="white"/>
+   <ellipse cx="108" cy="125" rx="11" ry="6" fill="#ee8f91" opacity=".22"/><ellipse cx="180" cy="120" rx="8" ry="5" fill="#ee8f91" opacity=".22"/><ellipse cx="152" cy="123" rx="5" ry="3.4" fill="#e99b83" opacity=".7"/><path d="M141 137Q152 147 163 135" fill="none" stroke="#bd7774" strokeWidth="2.6"/>
+   {family!=='bag'&&<g transform="translate(23 1) scale(.83 .87)"><AvatarAccessories accessory={p.accessory} color={p.accessoryColor} type={p.avatar}/></g>}
+  </g>
+ </svg>;
+}
+
 const roomStyle=`
 .room-chibi.v11-chibi{aspect-ratio:260/360;position:relative;display:block;width:100%;isolation:isolate}
 .room-chibi.v11-chibi[data-seated="true"]{aspect-ratio:260/326;margin-top:0!important}
@@ -60,8 +111,23 @@ const roomStyle=`
 @keyframes v11-walk{from{translate:0 0;rotate:-1.3deg}to{translate:0 -3%;rotate:1.3deg}}
 @keyframes v11-step{from{rotate:-8deg}to{rotate:8deg}}
 @media(prefers-reduced-motion:reduce){.v11-chibi *{animation:none!important}}
+/* Only Plaza's seated characters use these anchors. No map/HUD selector changes. */
+.room-page .scene-plaza .study-person:has(.plaza-seat-pose){transform:translate(-50%,-100%)!important;transition:none!important;min-width:0!important;max-width:none!important;}
+.room-page .scene-plaza .study-person:has([data-plaza-seat="plaza-bench-left"]){left:22.1%!important;top:88.3%!important;width:15.2%!important;}
+.room-page .scene-plaza .study-person:has([data-plaza-seat="plaza-bench-back"]){left:28.2%!important;top:57.7%!important;width:7.8%!important;}
+.room-page .scene-plaza .study-person:has([data-plaza-seat="plaza-bench-right"]){left:72.4%!important;top:58.2%!important;width:7.8%!important;}
+.room-page .scene-plaza .room-chibi.plaza-seat-pose{aspect-ratio:260/310!important;margin:0!important;}
+.room-page .scene-plaza .plaza-seat-pose .chibi-shadow{display:none!important;}
+.room-page .scene-plaza .plaza-seat-pose .v11-avatar-motion{filter:drop-shadow(0 1px 1px #492b2135);}
+.room-page .scene-plaza .classroom-seat-hotspot[aria-label*="Bangku kiri"]{left:14.8%!important;top:73.2%!important;}
+.room-page .scene-plaza .classroom-seat-hotspot[aria-label*="Bangku dekat gerbang"]{left:24.1%!important;top:53.5%!important;}
+.room-page .scene-plaza .classroom-seat-hotspot[aria-label*="Bangku kanan"]{left:76.4%!important;top:54.8%!important;}
+.room-page .scene-plaza .classroom-seat-hotspot.selected{opacity:.75;}
+
 `;
 export default function RoomChibi({profile,position={},fallback}) {
  const facing=['front','left','right','back'].includes(position.facing)?position.facing:'front', seated=Boolean(position.seatId);
+ const plazaPose=seated&&plazaSeatIds.includes(position.seatId);
+ if(plazaPose) return <div className="room-chibi v11-chibi plaza-seat-pose" data-plaza-seat={position.seatId} data-seated="true" data-moving="false"><style>{roomStyle}</style><div className="v11-avatar-motion"><PlazaSeatedAvatar profile={profile} seatId={position.seatId}/></div></div>;
  return <div className="room-chibi v11-chibi" data-facing={facing} data-seated={seated} data-moving={Boolean(position.moving&&!seated)}><style>{roomStyle}</style><span className="chibi-shadow"/><div className="v11-avatar-motion">{facing==='front'?cloneElement(fallback,{size:'v11-room-avatar',className:'v11-shared-avatar',seated}):<TurnedAvatar profile={profile} facing={facing} seated={seated}/>}</div></div>;
 }
