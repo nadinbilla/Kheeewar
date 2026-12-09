@@ -1150,3 +1150,71 @@
   outline-offset: 2px;
 }
 .destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
+
+/* Destination plaques: matching the Plaza badge, with a soft lift on hover/tap. */
+.destination-hotspots > .immersive-hotspot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: visible;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.destination-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38em;
+  max-width: 100%;
+  white-space: nowrap;
+  padding: .08em .78em .08em .08em;
+  border: .13em solid #ffda99;
+  border-radius: 999px;
+  color: #fffaf1;
+  background: linear-gradient(180deg,#8c5c45 0%,#6b4637 48%,#573a2e 100%);
+  box-shadow: 0 0 .28em .08em #ffdb9c,0 0 .75em #ffd7829c,inset 0 .08em .16em #f8d4aa88,0 .18em .25em #4b2c2255;
+  font-size: clamp(7px,min(1.45vw,2.55vh),23px);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 .08em .12em #38221c;
+  pointer-events: none;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1),filter .2s;
+}
+.destination-plaque strong { font: inherit; color: inherit; }
+.destination-plaque-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.05em;
+  height: 2.05em;
+  border: .08em solid #f9a1c3;
+  border-radius: 50%;
+  background: radial-gradient(circle at 31% 25%,#ffadd4,#eb78ad 44%,#cf518d 80%,#a94579);
+  box-shadow: inset 0 .12em .18em #fff9,0 .08em .16em #4b2c2255;
+  font-size: 1em;
+  line-height: 1;
+}
+.destination-hotspots > .immersive-hotspot:hover .destination-plaque,
+.destination-hotspots > .immersive-hotspot:focus-visible .destination-plaque,
+.destination-hotspots > .immersive-hotspot:active .destination-plaque,
+.destination-hotspots > .immersive-hotspot:hover .plaza-destination-plaque,
+.destination-hotspots > .immersive-hotspot:focus-visible .plaza-destination-plaque,
+.destination-hotspots > .immersive-hotspot:active .plaza-destination-plaque {
+  filter: brightness(1.14) saturate(1.08);
+  transform: translateY(-4px) scale(1.07);
+}
+.destination-hotspots > .immersive-hotspot:focus-visible .destination-plaque,
+.destination-hotspots > .immersive-hotspot:focus-visible .plaza-destination-plaque {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.destination-hotspots > .immersive-hotspot:disabled { cursor: default; }
+.destination-hotspots > .immersive-hotspot:disabled .destination-plaque,
+.destination-hotspots > .immersive-hotspot:disabled .plaza-destination-plaque { filter: none; }
+.hotspot-plaza { align-items: flex-start; }
+.hotspot-home,.hotspot-library,.hotspot-cafe,.hotspot-lounge { align-items: center; }
+.hotspot-souq,.hotspot-garden,.hotspot-study { align-items: center; }
