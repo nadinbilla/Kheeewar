@@ -587,7 +587,7 @@ function AvatarSetup({ profile, progress, onSave, onBack }) {
  return <main className="setup-page v7-studio"><header className="simple-header"><Brand onClick={onBack}/><button className="text-back" onClick={onBack}><ArrowLeft size={16}/> Kembali</button></header><div className="setup-heading"><div className="eyebrow"><Sparkles size={14}/> AVATAR STUDIO</div><h1>Gaya kamu, dunia kamu!</h1><p>Semua warna gratis. Koleksi model baru bisa dibuka lewat Toko.</p></div><section className="avatar-studio"><div className="avatar-preview-panel v7-preview"><div className="preview-label"><span>LIVE PREVIEW</span><span className="preview-live"><i/> {draft.avatar==='ikhwan'?'IKHWAN':'AKHWAT'}</span></div><div className="avatar-preview-stage"><div className="preview-orbit orbit-a"/><div className="preview-orbit orbit-b"/><WorldAvatar profile={draft} size="hero-avatar"/><div className="preview-spark spark-a">✦</div></div><div className="preview-user"><div><b>{profile.name}</b><span>Gaya pilihanmu</span></div><span className="ready-pill">✓ Siap menjelajah</span></div></div><div className="customize-panel"><div className="v7-section-title">01 · Pilih karakter</div><div className="character-choices">{['akhwat','ikhwan'].map(t=><button key={t} className={`character-choice ${draft.avatar===t?'selected':''}`} onClick={()=>switchType(t)}><WorldAvatar profile={{...draft,avatar:t}} size="choice-avatar"/><span><b>{t==='akhwat'?'Akhwat':'Ikhwan'}</b><small>Pilih karakter</small></span>{draft.avatar===t&&<Check size={16}/>}</button>)}</div><div className="v7-section-title">02 · Warna gratis</div>{colorRow('shirtColor','Warna baju')}{colorRow('pantsColor','Warna celana')}{colorRow('shoeColor','Warna sepatu')}{draft.avatar==='akhwat'&&colorRow('hijabColor','Warna kerudung')}<div className="v7-section-title">03 · Koleksi model yang dimiliki</div><p className="v7-studio-note">Pilih model yang sudah dibeli di Toko, atau gunakan model dasar tanpa biaya.</p>{modelRow('shirtModel','Model baju')}{modelRow('pantsModel','Model celana')}{draft.avatar==='akhwat'?modelRow('hijabModel','Model kerudung'):modelRow('hairStyle','Model rambut')}{modelRow('accessory','Aksesori')}{draft.accessory!=='none'&&colorRow('accessoryColor','Warna aksesori (gratis setelah dibeli)')}<button className="primary-button save-avatar-button" onClick={()=>onSave(allowedStyle(draft,progress))}>Simpan avatar & masuk dunia <ArrowRight size={17}/></button></div></section></main>;
 }
 
-function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onClaim, onBuy, onEquip, onQuiz }) {
+function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onClaim, onBuy, onEquip, onQuiz, onMarkPanelRead }) {
   const [showDestinations, setShowDestinations] = useState(false);
   const [activePanel, setActivePanel] = useState(null);
   const [toast, setToast] = useState('');
@@ -664,14 +664,44 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
   ];
 
   const level = levelInfo(progress.xp);
+
+  const claimableMissions = (() => {
+    const daily = dailyMissions(progress);
+    const keys = daily.filter(item => item.done >= item.target && !progress.events[item.key]).map(item => item.key);
+    const baseDailyDone = daily.filter(item => !item.optional).every(item => progress.events[item.key]);
+    if (baseDailyDone && !progress.events[`daily-bonus:${dayKey()}`]) keys.push('daily-bonus');
+    places.forEach(place => {
+      const objects = (roomObjects[place.id] || []).filter(obj => obj.arabic && obj.meaning);
+      if (objects.length && objects.every(obj => progress.events[`object:${place.id}:${obj.id}`]) && !progress.events[`mission:${place.id}`]) {
+        keys.push(`mission:${place.id}`);
+      }
+    });
+    return keys;
+  })();
+
+  const missionsReadKey = claimableMissions.length ? `ui-read:missions:${claimableMissions.join('|')}` : '';
+  const hasMissionBadge = Boolean(missionsReadKey) && !progress.events[missionsReadKey];
+  const latestHistoryKey = progress.history[0]?.date ? `ui-read:notifications:${progress.history[0].date}` : '';
+  const hasNotificationsBadge = Boolean(latestHistoryKey) && !progress.events[latestHistoryKey];
+
+  const openPanel = (id) => {
+    if (!id) {
+      setActivePanel(null);
+      return;
+    }
+    setActivePanel(id);
+    if (id === 'missions' && missionsReadKey) onMarkPanelRead?.(missionsReadKey);
+    if (id === 'notifications' && latestHistoryKey) onMarkPanelRead?.(latestHistoryKey);
+  };
+
   const handleMenu = (id) => {
     if (id === 'home') {
-      setActivePanel(null);
+      openPanel(null);
       setShowDestinations(false);
       showToast('Kamu sedang berada di Beranda Kheewar.');
       return;
     }
-    setActivePanel(id);
+    openPanel(id);
   };
 
   const selectedWorldOutfit = {color:normalizeStyle(profile).shirtColor};
@@ -781,17 +811,30 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
           <button className="immersive-hotspot hotspot-study" disabled={Boolean(walkingTo)} onClick={() => walkToDestination(places.find(p => p.id === 'study'))} aria-label="Masuk ke Ruang Belajar" title="Ruang Belajar" />
         </div>
 
+        <div className="map-plaza-label" aria-hidden="true">
+          <span>DESTINASI 3D</span>
+          <strong>Plaza</strong>
+          <small>LIVE</small>
+        </div>
+
         <nav className="immersive-sidebar" aria-label="Menu utama">
-          {menuItems.map(item => (
-            <button key={item.id} className={`immersive-hotspot side-${item.id}`} onClick={() => handleMenu(item.id)} aria-label={item.label} title={item.label} />
-          ))}
+          {menuItems.map(item => {
+            const showBadge = (item.id === 'missions' && hasMissionBadge) || (item.id === 'notifications' && hasNotificationsBadge);
+            return (
+              <button key={item.id} className={`immersive-hotspot side-${item.id}`} onClick={() => handleMenu(item.id)} aria-label={item.label} title={item.label}>
+                {showBadge && <span className="hotspot-alert-dot" aria-hidden="true" />}
+              </button>
+            );
+          })}
         </nav>
 
         <span className="v6-hud-balance coins" aria-label={`${progress.coins} koin`}>{progress.coins.toLocaleString('id-ID')}</span>
         <span className="v6-hud-balance gems" aria-label={`${progress.gems} permata`}>{progress.gems.toLocaleString('id-ID')}</span>
-        <button className="immersive-hotspot coins-hotspot" onClick={() => setActivePanel('store')} aria-label="Toko koin" title="Toko koin" />
-        <button className="immersive-hotspot gems-hotspot" onClick={() => setActivePanel('store')} aria-label="Toko permata" title="Toko permata" />
-        <button className="immersive-hotspot notifications-hotspot" onClick={() => setActivePanel('notifications')} aria-label="Notifikasi" title="Notifikasi" />
+        <button className="immersive-hotspot coins-hotspot" onClick={() => openPanel('store')} aria-label="Toko koin" title="Toko koin" />
+        <button className="immersive-hotspot gems-hotspot" onClick={() => openPanel('store')} aria-label="Toko permata" title="Toko permata" />
+        <button className="immersive-hotspot notifications-hotspot" onClick={() => openPanel('notifications')} aria-label="Notifikasi" title="Notifikasi">
+          {hasNotificationsBadge && <span className="hotspot-alert-dot hotspot-alert-dot-bell" aria-hidden="true" />}
+        </button>
         <button className="immersive-hotspot settings-hotspot" onClick={() => setActivePanel('settings')} aria-label="Pengaturan" title="Pengaturan" />
         <button className="immersive-hotspot choose-destination-hotspot" disabled={Boolean(walkingTo)} onClick={() => setShowDestinations(true)} aria-label="Pilih destinasi" title="Pilih Destinasi" />
 
@@ -816,7 +859,7 @@ function MapScreen({ profile, progress, onOpenRoom, onCustomize, onLogout, onCla
         </div>
       )}
 
-      {activePanel && <AdventurePanel key={activePanel} panel={activePanel} close={()=>setActivePanel(null)} profile={profile} progress={progress} catalog={catalog} places={places} roomObjects={roomObjects} onClaim={onClaim} onBuy={onBuy} onEquip={onEquip} onQuiz={onQuiz} onVisit={walkToDestination} onCustomize={onCustomize} onLogout={onLogout} AvatarView={WorldAvatar} onPanel={setActivePanel} />}
+      {activePanel && <AdventurePanel key={activePanel} panel={activePanel} close={()=>openPanel(null)} profile={profile} progress={progress} catalog={catalog} places={places} roomObjects={roomObjects} onClaim={onClaim} onBuy={onBuy} onEquip={onEquip} onQuiz={onQuiz} onVisit={walkToDestination} onCustomize={onCustomize} onLogout={onLogout} AvatarView={WorldAvatar} onPanel={openPanel} />}
       {toast && <div className="immersive-toast">✦ {toast}</div>}
     </main>
   );
@@ -1666,12 +1709,21 @@ export default function App() {
   function flash(message){setNotice(message);clearTimeout(timer.current);timer.current=setTimeout(()=>setNotice(''),3000);}
   function storeProfile(p){profileRef.current=p;setProfile(p);saveAccount(p);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch{}}
   function commit(next){if(!profileRef.current)return;progressRef.current=next;setProgress(next);persistProgress(profileRef.current,next);}
-  function grant(key,label,xp,coins,gems=0,popup=false){const r=reward(progressRef.current,key,label,xp,coins,gems);if(!r.notice)return;commit(r.progress);setCelebration(q=>[...q,{...r.notice,totalXP:r.progress.xp,totalCoins:r.progress.coins,totalGems:r.progress.gems,key}]);}
-  function social(r){if(!profileRef.current)return;grant(socialKey(dayKey(),r.id),r.label,r.xp,r.coins,r.gems);}
-  function event(kind,room,id,label,xp,coins){const suffix=`${room}${id?':'+id:''}`;commit(stamp(progressRef.current,`daily-${kind}:${dayKey()}:${suffix}`));grant(`${kind}:${suffix}`,label,xp,coins);}
-  const openRoom=useCallback(place=>{setActivePlace(place);setScreen('room');event('visit',place.id,null,`Tiba di ${place.name}`,20,15);},[]);
-  function learn(room,id){if(activeObjects(room).some(o=>o.id===id))event('object',room,id,'Kalimat baru ditemukan',5,5);}
-  function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5);}
+  function grant(key,label,xp,coins,gems=0,popup=true){
+    const r=reward(progressRef.current,key,label,xp,coins,gems);
+    if(!r.notice)return;
+    commit(r.progress);
+    if(popup){
+      setCelebration(q=>[...q,{...r.notice,totalXP:r.progress.xp,totalCoins:r.progress.coins,totalGems:r.progress.gems,key}]);
+    } else {
+      flash(`${label} · +${r.notice.xp} XP · 🪙 ${r.notice.coins}${r.notice.gems?` · 💎 ${r.notice.gems}`:''}`);
+    }
+  }
+  function social(r){if(!profileRef.current)return;grant(socialKey(dayKey(),r.id),r.label,r.xp,r.coins,r.gems,true);}
+  function event(kind,room,id,label,xp,coins,popup=true){const suffix=`${room}${id?':'+id:''}`;commit(stamp(progressRef.current,`daily-${kind}:${dayKey()}:${suffix}`));grant(`${kind}:${suffix}`,label,xp,coins,0,popup);}
+  const openRoom=useCallback(place=>{setActivePlace(place);setScreen('room');event('visit',place.id,null,`Tiba di ${place.name}`,20,15,true);},[]);
+  function learn(room,id){if(activeObjects(room).some(o=>o.id===id))event('object',room,id,'Kalimat baru ditemukan',5,5,false);}
+  function listen(room,id){if(activeObjects(room).some(o=>o.id===id))grant(`listen:${room}:${id}`,'Bacaan selesai didengar',10,5,0,true);}
   function quiz(room,id,variant,correct){
     const q=quizPool(places,roomObjects,progressRef.current).available.find(o=>o.room===room&&o.id===id);
     if(!q||!MODES[variant]||!(q.practice?['meaning','arabic','cloze','order']:['meaning','arabic','object','room']).includes(variant))return;
@@ -1688,7 +1740,7 @@ export default function App() {
   return <>
     {screen==='welcome'&&<WelcomeScreen onContinue={continueFromAuth}/>}
     {screen==='customize'&&profile&&<AvatarSetup profile={profile} progress={progress} onSave={saveAvatar} onBack={()=>setScreen('world')}/>}
-    {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz}/>}
+    {screen==='world'&&profile&&<MapScreen profile={profile} progress={progress} onOpenRoom={openRoom} onCustomize={()=>setScreen('customize')} onLogout={logout} onClaim={claim} onBuy={buy} onEquip={equip} onQuiz={quiz} onMarkPanelRead={(key)=>commit(stamp(progressRef.current,key))}/>}
     {screen==='room'&&profile&&<RoomScreen profile={profile} progress={progress} place={activePlace} onBack={()=>setScreen('world')} onCustomize={()=>setScreen('customize')} onLearn={learn} onListen={listen} onSocial={social}/>}
     <GameMusic screen={screen}/>
     {notice&&<div className="v6-toast" role="status"><Check size={16}/>{notice}</div>}
