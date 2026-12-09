@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState, useCallback, useId } from 'react'
 import { joinDestinationRoom } from './lib/roomRealtime.js';
 import RoomChibi from './RoomChibi.jsx';
 import CafeBarista from './CafeBarista.jsx';
+import StudyTeacher from './StudyTeacher.jsx';
 import ArabicPronunciation from './ArabicPronunciation.jsx';
 import GameMusic from './GameMusic.jsx';
 import {
@@ -163,7 +164,7 @@ const roomObjects = {
     { id: 'path', label: 'Jalan setapak', icon: '🛤️', x: 59, y: 80, arabic: 'أَمْشِي فِي الْمَمَرِّ بِهُدُوءٍ', meaning: 'Saya berjalan di jalan setapak dengan tenang.' },
   ],
   study: [
-    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 50, y: 21, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
+    { id: 'board', label: 'Papan tulis', icon: '🧑‍🏫', x: 27.8, y: 30.5, arabic: 'اُكْتُبْ عَلَى السَّبُّورَةِ كَلِمَةَ هُدُوءٍ', meaning: 'Tulislah kata tenang di papan tulis.' },
     { id: 'clock', label: 'Jam dinding', icon: '🕒', x: 0, y: 0, arabic: 'السَّاعَةُ فَوْقَ السَّبُّورَةِ وَصَوْتُهَا وَاضِحٌ', meaning: 'Jam berada di atas papan dan bunyi detaknya terdengar jelas.' },
     { id: 'teacherDesk', label: 'Meja guru', icon: '👩‍🏫', x: 50, y: 46, arabic: 'هَذَا مَكْتَبُ الْمُعَلِّمِ', meaning: 'Ini meja guru.' },
     { id: 'studentDesk', label: 'Meja dan kursi', icon: '🪑', x: 14, y: 62, arabic: 'الطَّاوِلَاتُ وَالْكَرَاسِيُّ مُرَتَّبَةٌ فِي صُفُوفٍ', meaning: 'Meja dan kursi tersusun rapi dalam barisan.' },
@@ -1650,6 +1651,7 @@ function RoomScreen({ profile, place, progress, onBack, onCustomize, onLearn, on
             {place.id === 'cafe' && (seatedIds.has('cafe-seat-middle') || seatedIds.has('cafe-seat-front')) && <img src={destinationBackgrounds.cafe} className="study-seat-foreground cafe-front-mask" alt="" aria-hidden="true" />}
 
           </div>
+          {isStudyHall && <StudyTeacher boardText={classroomBoardText} onSpeaking={setIsPronouncing} onOpen={() => setActiveObject(null)} />}
           {place.id === 'cafe' && <CafeBarista playerPosition={playerPosition} onComplete={onCafeOrder} onSpeaking={setIsPronouncing} renderAvatar={npc => <WorldAvatar profile={npc} size="room-avatar" className="room-world-avatar" />} />}
           <div className="study-move-pad" aria-label="Kontrol gerak avatar">
             <button onClick={() => movePlayer('up')} aria-label="Maju">↑</button>

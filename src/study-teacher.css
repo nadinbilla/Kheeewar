@@ -1,0 +1,15 @@
+/* Study Hall only. Character is separate from background. */
+.scene-study .kt-teacher{position:absolute;left:56%;top:40%;width:12.4%;transform:translate(-50%,-100%);z-index:9;pointer-events:none;line-height:0;overflow:visible;filter:drop-shadow(0 1px 1px #171d1840)}
+.scene-study .kt-teacher svg{display:block;width:100%;height:auto;overflow:visible}
+.scene-study .kt-name,.scene-study .kt-manual{position:absolute;z-index:14;left:63%;top:41%;transform:translate(-50%,-50%);border:1px solid #fff9e1;background:#584234eb;color:#fffaf0;font:700 clamp(8px,1.05cqw,14px)/1.2 system-ui,sans-serif;padding:.5em .8em;border-radius:999px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #30251e45}
+.scene-study .kt-manual{top:46%;left:67%;background:#386a52}
+.scene-study .kt-name:hover,.scene-study .kt-manual:hover{background:#386a52}
+.scene-study .kt-lesson-active{position:absolute;z-index:8;left:28.7%;top:8.5%;width:22.8%;height:25%;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;box-sizing:border-box}
+.scene-study .kt-chalk-text{font-family:'Amiri','Noto Naskh Arabic',Georgia,serif;font-size:clamp(12px,2.15cqw,34px);font-weight:700;line-height:1.55;color:#fff8df;text-shadow:0 1px 2px #142d21;white-space:normal;overflow-wrap:normal}
+.scene-study:has(.kt-lesson-active) .classroom-board-writing{visibility:hidden}
+.scene-study .kt-controls{position:absolute;z-index:850;top:46%;left:64%;width:27%;max-width:330px;padding:clamp(6px,1cqw,14px);border:1px solid #e3c997;border-radius:13px;background:#fff9ecf5;color:#5a4535;box-shadow:0 5px 16px #30251e45;box-sizing:border-box;font:500 clamp(9px,1.1cqw,14px)/1.35 system-ui,sans-serif}
+.kt-control-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.kt-control-heading button{border:0;border-radius:50%;background:#f4e3cc;color:#73503e;width:1.7em;height:1.7em;padding:0;cursor:pointer;font-size:1.1em}.kt-translation{margin-top:.45em}.kt-status{font-size:.85em;color:#7b6c55;margin:.5em 0}.kt-actions{display:flex;gap:5px;flex-wrap:wrap}.kt-actions button{flex:1;border:0;background:#3b7158;color:#fffaf0;border-radius:8px;padding:.55em .65em;font-family:inherit;font-weight:700;font-size:.9em;cursor:pointer}.kt-actions button:disabled{opacity:.5;cursor:default}
+.kt-writing-arm{transform-origin:50px 132px;animation:kt-chalk .55s ease-in-out infinite alternate}.kt-reading .kt-mouth{transform-origin:91px 109px;animation:kt-talk .36s ease-in-out infinite alternate}
+@keyframes kt-chalk{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}@keyframes kt-talk{from{transform:scaleY(.42)}to{transform:scaleY(1)}}
+@media(max-width:560px){.scene-study .kt-controls{top:43%;left:57%;width:39%;padding:5px;font-size:9px}.scene-study .kt-name{left:64%;font-size:7px}.scene-study .kt-manual{font-size:7px}.scene-study .kt-chalk-text{font-size:clamp(10px,2.4cqw,16px)}}
+@media(prefers-reduced-motion:reduce){.kt-writing-arm,.kt-reading .kt-mouth{animation:none}}
