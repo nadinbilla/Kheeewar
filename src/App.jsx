@@ -922,15 +922,19 @@ const classroomSeats = [
 ];
 const destinationSeats = {
   home: [
-    { id: 'home-sofa-left', label: 'Sofa kiri', x: 13, y: 73, sitX: 13, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'home-sofa-right', label: 'Sofa kanan', x: 24, y: 73, sitX: 24, sitY: 79, hitW: 8, hitH: 10, facing: 'front' }
+    { id: 'home-sofa-left', label: 'Sofa kiri', x: 12, y: 73, sitX: 13, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'home-sofa-center', label: 'Sofa tengah', x: 19, y: 74, sitX: 20, sitY: 79, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'home-sofa-right', label: 'Sofa kanan', x: 26, y: 73, sitX: 26, sitY: 79, hitW: 8, hitH: 10, facing: 'front' }
   ],
   library: [
-    { id: 'library-reading-chair', label: 'Kursi baca', x: 65, y: 79, sitX: 67, sitY: 86, hitW: 8, hitH: 10, facing: 'right' }
+    { id: 'library-reading-left', label: 'Area baca kiri', x: 44, y: 86, sitX: 44, sitY: 91, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'library-reading-center', label: 'Kursi baca tengah', x: 56, y: 86, sitX: 56, sitY: 91, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'library-reading-chair', label: 'Kursi baca kanan', x: 67, y: 80, sitX: 68, sitY: 86, hitW: 8, hitH: 10, facing: 'right' }
   ],
   cafe: [
-    { id: 'cafe-seat-back', label: 'Booth café belakang', x: 80, y: 60, sitX: 80, sitY: 66, hitW: 8, hitH: 10, facing: 'left' },
-    { id: 'cafe-seat-front', label: 'Booth café depan', x: 89, y: 81, sitX: 89, sitY: 86, hitW: 8, hitH: 10, facing: 'left' }
+    { id: 'cafe-seat-back', label: 'Booth café belakang', x: 78, y: 58, sitX: 79, sitY: 65, hitW: 8, hitH: 10, facing: 'left' },
+    { id: 'cafe-seat-middle', label: 'Booth café tengah', x: 83, y: 70, sitX: 84, sitY: 76, hitW: 8, hitH: 10, facing: 'left' },
+    { id: 'cafe-seat-front', label: 'Booth café depan', x: 89, y: 82, sitX: 89, sitY: 87, hitW: 8, hitH: 10, facing: 'left' }
   ],
   lounge: [
     { id: 'lounge-left', label: 'Sofa kiri', x: 17, y: 68, sitX: 17, sitY: 74, hitW: 8, hitH: 10, facing: 'right' },
@@ -938,13 +942,15 @@ const destinationSeats = {
     { id: 'lounge-right', label: 'Sofa kanan', x: 84, y: 69, sitX: 84, sitY: 75, hitW: 8, hitH: 10, facing: 'left' }
   ],
   plaza: [
-    { id: 'plaza-bench-left', label: 'Bangku kiri', x: 20, y: 78, sitX: 20, sitY: 82, hitW: 8, hitH: 10, facing: 'right' },
-    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 73, y: 53, sitX: 73, sitY: 59, hitW: 8, hitH: 10, facing: 'front' },
-    { id: 'plaza-bench-back', label: 'Bangku dekat gerbang', x: 28, y: 52, sitX: 28, sitY: 58, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'plaza-bench-left', label: 'Bangku kiri depan', x: 17, y: 81, sitX: 18, sitY: 86, hitW: 8, hitH: 10, facing: 'right' },
+    { id: 'plaza-bench-back', label: 'Bangku dekat gerbang', x: 31, y: 55, sitX: 31, sitY: 60, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'plaza-bench-right', label: 'Bangku kanan', x: 73, y: 58, sitX: 73, sitY: 63, hitW: 8, hitH: 10, facing: 'front' },
   ],
   souq: [],
   garden: [
-    { id: 'garden-bench', label: 'Bangku taman', x: 80, y: 64, sitX: 76, sitY: 62, hitW: 8, hitH: 10, facing: 'front' }
+    { id: 'garden-bench-left', label: 'Bangku taman kiri', x: 73, y: 65, sitX: 73, sitY: 70, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'garden-bench-center', label: 'Bangku taman tengah', x: 80, y: 63, sitX: 80, sitY: 68, hitW: 8, hitH: 10, facing: 'front' },
+    { id: 'garden-bench-right', label: 'Bangku taman kanan', x: 87, y: 65, sitX: 87, sitY: 70, hitW: 8, hitH: 10, facing: 'front' }
   ],
 };
 
